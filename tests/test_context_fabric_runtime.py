@@ -409,8 +409,21 @@ class ResolverTests(unittest.TestCase):
             # Upstream moves on; HEAD no longer matches the module's parent-base.
             (parent_source / "tf" / "2.0" / "word.tf").write_text("moved\n", encoding="utf-8")
             GitStoreTests._commit(parent_source, "move on")
-            with self.assertRaisesRegex(ValueError, "requires parent 'fixture' at revision"):
-                resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            # The module constraint selects its own parent revision, not the
+            # default corpus selection. Populate the current default first.
+            latest = resolver.prepare("fixture").source_revision
+            self.assertNotEqual(reviewed, latest)
+            scoped = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            self.assertEqual(scoped.source_revision, reviewed)
+            self.assertEqual((scoped.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n")
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+                self.assertEqual(
+                    resolver.prepare_with_modules("fixture", modules=["fixture-local"]).source_revision,
+                    reviewed,
+                )
+            with self.assertRaisesRegex(ValueError, "revision"):
+                resolver.prepare_with_modules("fixture", source_revision=latest, modules=["fixture-local"])
 
             with self.assertRaisesRegex(ValueError, "immutable commit id"):
                 resolver.prepare_with_modules(
@@ -425,6 +438,40 @@ class ResolverTests(unittest.TestCase):
                 (prepared.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n"
             )
             self.assertTrue((prepared.path / "addon.tf").is_file())
+
+    def test_module_required_parent_can_be_acquired_on_cold_cache(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = GitStoreTests()._make_repository(root)
+            reviewed = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            (source / "tf" / "2.0" / "word.tf").write_text("new default\n", encoding="utf-8")
+            GitStoreTests._commit(source, "move default")
+            latest = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            store = GitStore(root / "cache")
+            local = store.local_feature_module_path("fixture-local", "tf/2.0")
+            local.mkdir(parents=True)
+            (local / "addon.tf").write_text("local\n", encoding="utf-8")
+            catalog = self._local_module_catalog(source, dependencies=(
+                {"repository": str(source), "ref": reviewed, "role": "parent-base"},
+            ))
+            resolver = ContextFabricResolver(catalog, store)
+            with store.source_policy("require-fresh"):
+                prepared = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            self.assertEqual(prepared.source_revision, reviewed)
+            self.assertEqual((prepared.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n")
+            self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+                self.assertEqual(
+                    resolver.prepare_with_modules("fixture", modules=["fixture-local"]).source_revision,
+                    reviewed,
+                )
 
     def test_collection_members_are_discovered_and_loaded_individually(self):
         with tempfile.TemporaryDirectory() as tmp:
