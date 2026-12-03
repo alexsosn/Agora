@@ -238,7 +238,7 @@ class TerminalObservationSafetyTests(unittest.TestCase):
 
             def spawn(command, **_kwargs):
                 payload = json.loads(command[command.index("--payload") + 1])
-                self.assertEqual(payload["artifact_path"], str(output))
+                self.assertEqual(payload["artifact_path"], str(output.resolve()))
                 self.assertEqual(payload["path"], str(source))
                 output.write_bytes(b"x" * 7)
                 return process
@@ -256,7 +256,7 @@ class TerminalObservationSafetyTests(unittest.TestCase):
             self.assertEqual(result.observed_compiled_bytes, 7)
             self.assertTrue(process.waited)
             self.assertTrue(observed_disks)
-            self.assertEqual(set(observed_disks), {stage})
+            self.assertEqual(set(observed_disks), {stage.resolve()})
 
     def test_explicit_artifact_final_size_includes_partial_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
