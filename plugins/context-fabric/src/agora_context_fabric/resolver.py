@@ -569,8 +569,8 @@ class ContextFabricResolver:
     ) -> PreparedCorpus:
         """Acquire a catalog-required immutable Git parent, without moving its default."""
         resource = self.catalog.get(resource_id)
-        if resource.kind != "corpus" or resource.acquisition_strategy != "repository":
-            raise ValueError("exact module parent acquisition requires a Git corpus resource")
+        if resource.kind != "corpus":
+            raise ValueError("exact module parent acquisition requires a corpus resource")
         if not _IMMUTABLE_REVISION_RE.fullmatch(required_revision):
             raise ValueError("required parent revision must be an immutable commit id")
         required_revision = required_revision.casefold()
@@ -579,6 +579,16 @@ class ContextFabricResolver:
                 raise ValueError("source_revision must be an immutable commit id")
             if source_revision.casefold() != required_revision:
                 raise ValueError(f"required parent revision {required_revision!r} conflicts with {source_revision!r}")
+        if resource.acquisition_strategy != "repository":
+            # Local imports and release archives have content identities rather
+            # than Git commits. Never route them through remote Git acquisition.
+            prepared = self.prepare(
+                resource_id, version=version, source_revision=required_revision,
+            )
+            if prepared.source_revision != required_revision:
+                raise ValueError(f"required parent revision {required_revision!r} does not match the prepared corpus")
+            return prepared
+        if source_revision is not None:
             repo, revision = self._resource_repo(resource, required_revision)
         else:
             policy = self.store.current_source_policy()
