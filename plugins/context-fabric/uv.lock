@@ -14,6 +14,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "cfabric-mcp" },
+    { name = "context-fabric" },
     { name = "cryptography", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
     { name = "portalocker", extra = ["win32"] },
     { name = "pyyaml" },
@@ -22,6 +23,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "cfabric-mcp", specifier = "==0.1.7" },
+    { name = "context-fabric", specifier = "==0.5.7" },
     { name = "cryptography", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = "<43" },
     { name = "portalocker", extras = ["win32"], specifier = "==4.3.0" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
