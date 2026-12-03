@@ -99,7 +99,7 @@ class ColdCompileSupervisorContractTests(unittest.TestCase):
         from agora_context_fabric.cold_compile import ColdCompileSupervisor
 
         return ColdCompileSupervisor(
-            cfm_version="1",
+            output_directory=lambda path: path / ".cfm" / "1",
             poll_interval=0,
             terminate_grace_seconds=0,
             popen=popen,

@@ -77,7 +77,7 @@ class TerminalObservationSafetyTests(unittest.TestCase):
     @staticmethod
     def _supervisor(*, popen, disk_usage, monotonic=None):
         return ColdCompileSupervisor(
-            cfm_version="1",
+            output_directory=lambda path: path / ".cfm" / "1",
             poll_interval=0,
             terminate_grace_seconds=0,
             popen=popen,
