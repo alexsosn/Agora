@@ -593,6 +593,50 @@ class ResolverTests(unittest.TestCase):
                     parent.id, modules=[module.id]
                 ).modules[0].source_revision, new_module_revision)
 
+    def test_required_parent_connectivity_fallback_never_uses_default_revision(self):
+        import subprocess
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = GitStoreTests()._make_repository(root)
+            reviewed = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            (source / "tf/2.0/word.tf").write_text("new default\n", encoding="utf-8")
+            GitStoreTests._commit(source, "move default")
+            store = GitStore(root / "cache")
+            catalog = self._local_module_catalog(source, dependencies=(
+                {"repository": str(source), "ref": reviewed, "role": "parent-base"},
+            ))
+            module = store.local_feature_module_path("fixture-local", "tf/2.0")
+            module.mkdir(parents=True)
+            (module / "addon.tf").write_text("local\n", encoding="utf-8")
+            resolver = ContextFabricResolver(catalog, store)
+            default = resolver.prepare("fixture").source_revision
+            self.assertNotEqual(reviewed, default)
+            network_error = subprocess.CalledProcessError(
+                128, ["git", "fetch"], stderr="Could not resolve host: example.invalid",
+            )
+            with patch.object(store, "_select_scoped", side_effect=network_error):
+                with store.source_policy("prefer-fresh"):
+                    with self.assertRaisesRegex(RuntimeError, "no cached selected"):
+                        resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            prepared = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            self.assertEqual(prepared.source_revision, reviewed)
+            with patch.object(store, "_select_scoped", side_effect=network_error):
+                with store.source_policy("prefer-fresh") as policy:
+                    cached = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+                    self.assertEqual(cached.source_revision, reviewed)
+                    self.assertFalse(policy.allow_network)
+                    self.assertEqual(policy.selections["fixture"].source_resolution, "cached")
+                    self.assertFalse(policy.selections["fixture"].source_revision_verified)
+                with store.source_policy("require-fresh"):
+                    with self.assertRaisesRegex(RuntimeError, "fresh upstream resolution failed"):
+                        resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, default)
+
     def test_collection_members_are_discovered_and_loaded_individually(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
