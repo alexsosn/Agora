@@ -37,12 +37,12 @@ class BhsaAleppoAlignment314Tests(unittest.TestCase):
         self.assertIn("מקרא על פי המסורה", row["licenses"]["notes"])
         self.assertEqual(row["verification"]["status"], "community")
 
-    def test_parent_pin_does_not_narrow_versions_and_native_aleppo_is_unchanged(self):
+    def test_module_pin_never_changes_default_bhsa_and_native_aleppo_is_unchanged(self):
         resources = yaml.safe_load((ROOT / "registry/resources.yaml").read_text())
         by_id = {row["id"]: row for row in resources["resources"]}
         parent = by_id["bhsa"]
         self.assertEqual(parent["upstream"]["repository"], "ETCBC/bhsa")
-        self.assertEqual(parent["upstream"]["ref"], BHSA_PIN)
+        self.assertNotIn("ref", parent["upstream"], "optional module must not pin the default corpus")
         self.assertNotIn("tf_path", parent["upstream"])
         self.assertEqual(parent["licenses"]["data"], "CC-BY-NC-4.0")
         self.assertEqual(by_id["aleppo"]["kind"], "corpus")
