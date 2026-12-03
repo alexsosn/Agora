@@ -375,7 +375,7 @@ class ResolverTests(unittest.TestCase):
             resolver = ContextFabricResolver(
                 self._local_module_catalog(parent_source, dependencies=dependencies), store
             )
-            with self.assertRaisesRegex(ValueError, "requires parent 'fixture' at revision"):
+            with self.assertRaisesRegex(RuntimeError, "required revision"):
                 resolver.prepare_with_modules("fixture", modules=["fixture-local"])
 
             actual = resolver.prepare("fixture").source_revision
@@ -465,6 +465,10 @@ class ResolverTests(unittest.TestCase):
                 prepared = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
             self.assertEqual(prepared.source_revision, reviewed)
             self.assertEqual((prepared.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n")
+            with store.source_policy("offline"):
+                with self.assertRaisesRegex(RuntimeError, "no cached selected revision"):
+                    resolver.prepare("fixture")
+                self.assertEqual(resolver.prepare_with_modules("fixture", modules=["fixture-local"]).source_revision, reviewed)
             self.assertEqual(resolver.prepare("fixture").source_revision, latest)
             with store.source_policy("offline"):
                 self.assertEqual(resolver.prepare("fixture").source_revision, latest)
