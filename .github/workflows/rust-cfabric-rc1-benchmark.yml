@@ -7,6 +7,9 @@ on:
       - 'scripts/benchmark_rust_context_fabric_rc1.py'
       - 'tests/test_rust_cfabric_rc1_benchmark.py'
       - 'scripts/probe_rust_cfabric_mcp.py'
+      - 'plugins/context-fabric/src/agora_context_fabric/cold_compile.py'
+      - 'plugins/context-fabric/src/agora_context_fabric/compile_worker.py'
+      - 'tests/test_context_fabric_load_safety_terminal_observations.py'
       - 'scripts/context_fabric_mcp_result.py'
   workflow_dispatch:
 
@@ -81,7 +84,7 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/rust-cuc" rev-parse HEAD)" = 0408967b1808c1f22c69e299d302b1e7b5e26354
       - name: Real upstream stdio count and cache regression probe
         run: |
-          "$RUNNER_TEMP/rust-mcp/bin/python" -m scripts.probe_rust_cfabric_mcp "$RUNNER_TEMP/rust-cuc/tf/0.2.8"
+          PYTHONPATH=plugins/context-fabric/src "$RUNNER_TEMP/rust-mcp/bin/python" -m scripts.probe_rust_cfabric_mcp "$RUNNER_TEMP/rust-cuc/tf/0.2.8" --explicit-compile
       - name: Independently probe unmodified Agora startup with candidate pair
         if: always()
         run: |
