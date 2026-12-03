@@ -626,10 +626,14 @@ class GitStore(_CoreGitStore):
         # commit; otherwise consult the separately retained immutable ref.
         try:
             actual = self.selected_revision(repo)
-            if actual.casefold() == scoped_revision:
-                return actual
         except subprocess.CalledProcessError:
             pass
+        else:
+            if actual.casefold() == scoped_revision:
+                # A successful scoped reuse must remain reachable even after
+                # a later ordinary refresh moves the default selection.
+                self._run("update-ref", f"refs/agora/required/{scoped_revision}", actual, cwd=repo)
+                return actual
         actual = self._run(
             "rev-parse", "--verify", f"refs/agora/required/{scoped_revision}^{{commit}}", cwd=repo,
         )
