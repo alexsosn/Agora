@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import time
 from contextlib import contextmanager
@@ -605,6 +606,37 @@ class GitStore(_CoreGitStore):
         self._run("update-ref", self.SELECTED_REF, selected, cwd=repo)
         return selected
 
+    def _select_scoped(self, repo: Path, revision: str) -> str:
+        # Keep a durable ref for the required commit, without changing the
+        # resource's default selection (including offline selection).
+        self._run_refresh(
+            "fetch", "--quiet", "--filter=blob:none", "--depth", "1",
+            "origin", revision, cwd=repo,
+        )
+        actual = self._run("rev-parse", "FETCH_HEAD^{commit}", cwd=repo)
+        if actual.casefold() != revision:
+            raise RuntimeError(f"required source revision {revision!r} resolved to {actual!r}")
+        self._run("update-ref", f"refs/agora/required/{revision}", actual, cwd=repo)
+        return actual
+
+    def _cached_selection_revision(self, repo: Path, scoped_revision: str | None) -> str:
+        if scoped_revision is None:
+            return self.selected_revision(repo)
+        # Reuse an existing default snapshot only if it is exactly the required
+        # commit; otherwise consult the separately retained immutable ref.
+        try:
+            actual = self.selected_revision(repo)
+            if actual.casefold() == scoped_revision:
+                return actual
+        except subprocess.CalledProcessError:
+            pass
+        actual = self._run(
+            "rev-parse", "--verify", f"refs/agora/required/{scoped_revision}^{{commit}}", cwd=repo,
+        )
+        if actual.casefold() != scoped_revision:
+            raise RuntimeError(f"cached required revision {scoped_revision!r} has unexpected identity {actual!r}")
+        return actual
+
     @contextmanager
     def source_policy(self, source_mode: str | None = None) -> Iterator[SourcePolicyState]:
         mode = self.validate_source_mode(source_mode)
@@ -630,7 +662,13 @@ class GitStore(_CoreGitStore):
         cache_key: str | None = None,
         ref: str | None = None,
         source_mode: str | None = None,
+        scoped: bool = False,
     ) -> MetadataSelection:
+        scoped_revision = None
+        if scoped:
+            if not isinstance(ref, str) or re.fullmatch(r"(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})", ref) is None:
+                raise ValueError("scoped source revision must be an immutable commit id")
+            scoped_revision = ref.casefold()
         requested_mode = self.validate_source_mode(source_mode)
         state = self.current_source_policy()
         mode: SourceMode = requested_mode
@@ -650,10 +688,11 @@ class GitStore(_CoreGitStore):
                         "preparation is required before it can be used offline"
                     )
                 try:
-                    revision = self.selected_revision(destination)
+                    revision = self._cached_selection_revision(destination, scoped_revision)
                 except subprocess.CalledProcessError as exc:
                     raise RuntimeError(
-                        f"resource {key!r} has no cached selected revision for offline use; "
+                        f"resource {key!r} has no cached selected revision for offline use "
+                        f"(required revision: {scoped_revision!r}); "
                         "network-enabled preparation is required"
                     ) from exc
                 selection = MetadataSelection(
@@ -691,15 +730,17 @@ class GitStore(_CoreGitStore):
                     ) from exc
 
             try:
-                revision = self._select(destination, ref)
+                revision = (self._select_scoped(destination, scoped_revision)
+                            if scoped_revision is not None else self._select(destination, ref))
             except subprocess.CalledProcessError as exc:
                 if mode == "require-fresh" or not self._is_connectivity_failure(exc):
                     qualifier = "fresh upstream resolution" if mode == "require-fresh" else "upstream refresh"
                     raise RuntimeError(
-                        f"{qualifier} failed for resource {key!r}; cached state was not substituted"
+                        f"{qualifier} failed for resource {key!r} (required revision: "
+                        f"{scoped_revision!r}); cached state was not substituted"
                     ) from exc
                 try:
-                    revision = self.selected_revision(destination)
+                    revision = self._cached_selection_revision(destination, scoped_revision)
                 except subprocess.CalledProcessError:
                     raise RuntimeError(
                         f"upstream refresh failed for resource {key!r} and no cached selected "
