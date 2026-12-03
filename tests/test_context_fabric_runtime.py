@@ -34,7 +34,7 @@ class CatalogTests(unittest.TestCase):
             scope = yaml.safe_load(fh)
         self.assertTrue(set(scope["required_resources"]).issubset(catalog.ids()))
         modules = catalog.search(kind="feature-module")
-        self.assertEqual(len(modules), 23)
+        self.assertEqual(len(modules), 24)
         self.assertEqual(catalog.get("bhsa-cantillation-trees").parent, "bhsa")
         self.assertEqual(catalog.get("bhsa-cantillation-trees").parent_versions, ("2021",))
 
@@ -375,7 +375,7 @@ class ResolverTests(unittest.TestCase):
             resolver = ContextFabricResolver(
                 self._local_module_catalog(parent_source, dependencies=dependencies), store
             )
-            with self.assertRaisesRegex(ValueError, "requires parent 'fixture' at revision"):
+            with self.assertRaisesRegex(RuntimeError, "required revision"):
                 resolver.prepare_with_modules("fixture", modules=["fixture-local"])
 
             actual = resolver.prepare("fixture").source_revision
@@ -409,8 +409,21 @@ class ResolverTests(unittest.TestCase):
             # Upstream moves on; HEAD no longer matches the module's parent-base.
             (parent_source / "tf" / "2.0" / "word.tf").write_text("moved\n", encoding="utf-8")
             GitStoreTests._commit(parent_source, "move on")
-            with self.assertRaisesRegex(ValueError, "requires parent 'fixture' at revision"):
-                resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            # The module constraint selects its own parent revision, not the
+            # default corpus selection. Populate the current default first.
+            latest = resolver.prepare("fixture").source_revision
+            self.assertNotEqual(reviewed, latest)
+            scoped = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            self.assertEqual(scoped.source_revision, reviewed)
+            self.assertEqual((scoped.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n")
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+                self.assertEqual(
+                    resolver.prepare_with_modules("fixture", modules=["fixture-local"]).source_revision,
+                    reviewed,
+                )
+            with self.assertRaisesRegex(ValueError, "revision"):
+                resolver.prepare_with_modules("fixture", source_revision=latest, modules=["fixture-local"])
 
             with self.assertRaisesRegex(ValueError, "immutable commit id"):
                 resolver.prepare_with_modules(
@@ -425,6 +438,238 @@ class ResolverTests(unittest.TestCase):
                 (prepared.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n"
             )
             self.assertTrue((prepared.path / "addon.tf").is_file())
+
+    def test_module_required_parent_can_be_acquired_on_cold_cache(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = GitStoreTests()._make_repository(root)
+            reviewed = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            (source / "tf" / "2.0" / "word.tf").write_text("new default\n", encoding="utf-8")
+            GitStoreTests._commit(source, "move default")
+            latest = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            store = GitStore(root / "cache")
+            local = store.local_feature_module_path("fixture-local", "tf/2.0")
+            local.mkdir(parents=True)
+            (local / "addon.tf").write_text("local\n", encoding="utf-8")
+            catalog = self._local_module_catalog(source, dependencies=(
+                {"repository": str(source), "ref": reviewed, "role": "parent-base"},
+            ))
+            resolver = ContextFabricResolver(catalog, store)
+            with store.source_policy("require-fresh"):
+                prepared = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            self.assertEqual(prepared.source_revision, reviewed)
+            self.assertEqual((prepared.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n")
+            with store.source_policy("offline"):
+                with self.assertRaisesRegex(RuntimeError, "no cached selected revision"):
+                    resolver.prepare("fixture")
+                self.assertEqual(resolver.prepare_with_modules("fixture", modules=["fixture-local"]).source_revision, reviewed)
+            self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+                self.assertEqual(
+                    resolver.prepare_with_modules("fixture", modules=["fixture-local"]).source_revision,
+                    reviewed,
+                )
+
+    def test_offline_module_reuse_retains_required_ref_after_default_refresh(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = GitStoreTests()._make_repository(root)
+            reviewed = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            store = GitStore(root / "cache")
+            local = store.local_feature_module_path("fixture-local", "tf/2.0")
+            local.mkdir(parents=True)
+            (local / "addon.tf").write_text("local\n", encoding="utf-8")
+            catalog = self._local_module_catalog(source, dependencies=(
+                {"repository": str(source), "ref": reviewed, "role": "parent-base"},
+            ))
+            resolver = ContextFabricResolver(catalog, store)
+            self.assertEqual(resolver.prepare("fixture").source_revision, reviewed)
+            # No previous online opt-in has created a scoped ref.
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare_with_modules(
+                    "fixture", modules=["fixture-local"]
+                ).source_revision, reviewed)
+            (source / "tf" / "2.0" / "word.tf").write_text("new default\n", encoding="utf-8")
+            GitStoreTests._commit(source, "move default")
+            latest = resolver.prepare("fixture").source_revision
+            self.assertNotEqual(reviewed, latest)
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+                reopened = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+                self.assertEqual(reopened.source_revision, reviewed)
+                self.assertEqual((reopened.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n")
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+
+    def test_conflicting_module_parent_revisions_fail_before_acquisition(self):
+        from dataclasses import replace
+        from unittest.mock import Mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = self._local_module_catalog(root, dependencies=(
+                {"repository": str(root), "ref": "a" * 40, "role": "parent-base"},
+            ))
+            parent = catalog.get("fixture")
+            first = catalog.get("fixture-local")
+            other = replace(first, id="other", dependencies=(
+                {"repository": str(root), "ref": "b" * 40, "role": "parent-base"},
+            ))
+            store = Mock()
+            resolver = ContextFabricResolver(Catalog((parent, first, other)), store)
+            # Preflight itself is pure: conflicting pins cannot cause acquisition.
+            with self.assertRaisesRegex(ValueError, "incompatible parent revisions"):
+                resolver._module_parent_requirements(
+                    parent.id, (first.id, other.id), "2.0", None,
+                )
+            store.assert_not_called()
+            self.assertEqual(store.method_calls, [])
+            same = replace(other, dependencies=first.dependencies)
+            resolver = ContextFabricResolver(Catalog((parent, first, same)), store)
+            self.assertEqual(
+                resolver._module_parent_requirements(parent.id, (first.id, same.id), None, None),
+                ("a" * 40, "2.0"),
+            )
+
+    def test_scoped_module_can_use_historical_version_despite_new_default_path(self):
+        from dataclasses import replace
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = GitStoreTests()._make_repository(root)
+            reviewed = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            tf = source / "tf" / "3.0"
+            tf.mkdir()
+            (tf / "otype.tf").write_text("@node\n", encoding="utf-8")
+            (tf / "word.tf").write_text("new version\n", encoding="utf-8")
+            GitStoreTests._commit(source, "promote corpus")
+            latest = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            base_catalog = self._local_module_catalog(source, dependencies=(
+                {"repository": str(source), "ref": reviewed, "role": "parent-base"},
+            ))
+            catalog = Catalog((
+                replace(base_catalog.get("fixture"), ref=latest, tf_path="tf/3.0"),
+                base_catalog.get("fixture-local"),
+            ))
+            store = GitStore(root / "cache")
+            local = store.local_feature_module_path("fixture-local", "tf/2.0")
+            local.mkdir(parents=True)
+            (local / "addon.tf").write_text("local\n", encoding="utf-8")
+            resolver = ContextFabricResolver(catalog, store)
+            self.assertEqual(resolver.prepare("fixture").version, "3.0")
+            with store.source_policy("require-fresh") as policy:
+                scoped = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+                self.assertEqual(policy.selections["fixture"].revision, reviewed)
+                self.assertTrue(policy.selections["fixture"].source_revision_verified)
+            self.assertEqual((scoped.version, scoped.source_revision), ("2.0", reviewed))
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+                self.assertEqual(resolver.prepare_with_modules(
+                    "fixture", modules=["fixture-local"]
+                ).source_revision, reviewed)
+            with self.assertRaisesRegex(ValueError, "not compatible"):
+                resolver.prepare_with_modules("fixture", version="3.0", modules=["fixture-local"])
+
+    def test_registry_pinned_module_never_accepts_stale_cached_module_source(self):
+        from dataclasses import replace
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parent_source = GitStoreTests()._make_repository(root)
+            module_source = GitStoreTests()._make_module_repository(root)
+            parent_revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=parent_source, text=True
+            ).strip()
+            old_module_revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=module_source, text=True
+            ).strip()
+            store = GitStore(root / "cache")
+            base = self._local_module_catalog(parent_source, dependencies=(
+                {"repository": str(parent_source), "ref": parent_revision, "role": "parent-base"},
+            ))
+            parent = base.get("fixture")
+            module = replace(base.get("fixture-local"), repository=str(module_source),
+                             acquisition_strategy="repository", ref=old_module_revision)
+            resolver = ContextFabricResolver(Catalog((parent, module)), store)
+            initial = resolver.prepare_with_modules(parent.id, modules=[module.id])
+            self.assertEqual(initial.modules[0].source_revision, old_module_revision)
+            (module_source / "tf/2.0/addon.tf").write_text("new module\n", encoding="utf-8")
+            GitStoreTests._commit(module_source, "promote module")
+            new_module_revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=module_source, text=True
+            ).strip()
+            new_module = replace(module, ref=new_module_revision)
+            resolver = ContextFabricResolver(Catalog((parent, new_module)), store)
+            with store.source_policy("offline"):
+                with self.assertRaisesRegex((ValueError, RuntimeError), "revision"):
+                    resolver.prepare_with_modules(parent.id, modules=[module.id])
+            updated = resolver.prepare_with_modules(parent.id, modules=[module.id])
+            self.assertEqual(updated.modules[0].source_revision, new_module_revision)
+            self.assertEqual((updated.path / "addon.tf").read_text(encoding="utf-8"), "new module\n")
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare_with_modules(
+                    parent.id, modules=[module.id]
+                ).modules[0].source_revision, new_module_revision)
+
+    def test_required_parent_connectivity_fallback_never_uses_default_revision(self):
+        import subprocess
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = GitStoreTests()._make_repository(root)
+            reviewed = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            (source / "tf/2.0/word.tf").write_text("new default\n", encoding="utf-8")
+            GitStoreTests._commit(source, "move default")
+            store = GitStore(root / "cache")
+            catalog = self._local_module_catalog(source, dependencies=(
+                {"repository": str(source), "ref": reviewed, "role": "parent-base"},
+            ))
+            module = store.local_feature_module_path("fixture-local", "tf/2.0")
+            module.mkdir(parents=True)
+            (module / "addon.tf").write_text("local\n", encoding="utf-8")
+            resolver = ContextFabricResolver(catalog, store)
+            default = resolver.prepare("fixture").source_revision
+            self.assertNotEqual(reviewed, default)
+            network_error = subprocess.CalledProcessError(
+                128, ["git", "fetch"], stderr="Could not resolve host: example.invalid",
+            )
+            with patch.object(store, "_select_scoped", side_effect=network_error):
+                with store.source_policy("prefer-fresh"):
+                    with self.assertRaisesRegex(RuntimeError, "no cached selected"):
+                        resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            prepared = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            self.assertEqual(prepared.source_revision, reviewed)
+            with patch.object(store, "_select_scoped", side_effect=network_error):
+                with store.source_policy("prefer-fresh") as policy:
+                    cached = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+                    self.assertEqual(cached.source_revision, reviewed)
+                    self.assertFalse(policy.allow_network)
+                    self.assertEqual(policy.selections["fixture"].source_resolution, "cached")
+                    self.assertFalse(policy.selections["fixture"].source_revision_verified)
+                with store.source_policy("require-fresh"):
+                    with self.assertRaisesRegex(RuntimeError, "fresh upstream resolution failed"):
+                        resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, default)
 
     def test_collection_members_are_discovered_and_loaded_individually(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -564,7 +809,8 @@ class ServiceTests(unittest.TestCase):
         )
 
         modules = service.list_resources(kind="feature-module")
-        self.assertEqual(len(modules), 23)
+        self.assertEqual(len(modules), 24)
+        self.assertIn("bhsa-aleppo-alignment", {item["id"] for item in modules})
 
         dead = service.list_resources(query="dead sea", kind="corpus")
         self.assertEqual([item["id"] for item in dead], ["dss"])
@@ -586,7 +832,12 @@ class ServiceTests(unittest.TestCase):
                     "repository": "openscriptures/morphhb",
                     "ref": "3d15126fb1ef74867fc1434be1942e837932691f",
                     "role": "source-data",
-                }
+                },
+                {
+                    "repository": "ETCBC/bhsa",
+                    "ref": "4db00e2157915495e1a4d3d57e41223df24775da",
+                    "role": "parent-base",
+                },
             ],
         )
 

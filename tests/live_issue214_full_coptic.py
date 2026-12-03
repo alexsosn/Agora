@@ -31,6 +31,16 @@ EXPECTED_SLOTS = 2_394_354
 EXPECTED_MIN_TF_FILES = 120  # previously observed 130 native TF features
 
 
+def assert_query_count(response: object, template: str, expected: int) -> None:
+    """Reject semantic errors and wrong/truncated counts on MCP success."""
+    assert isinstance(response, dict), "MCP search returned a non-object result"
+    assert "error" not in response, "MCP search returned a semantic error"
+    assert response.get("template") == template, "MCP search returned the wrong template"
+    actual = response.get("total_count")
+    assert type(actual) is int, "MCP search count must be an integer"
+    assert actual == expected, f"MCP count {actual} differs from native count {expected}"
+
+
 def validate_registered_output(root: Path, install_root: Path) -> Path:
     plugin = select_plugin(load_registry(), "copticscriptorium-tf")
     assert plugin["repository"] == "alexsosn/CopticScriptorium-TF"
@@ -194,11 +204,18 @@ async def verify_context_fabric(source: Path) -> None:
             logical_name = loaded["logical_name"]
             description = await call("describe_corpus", corpus=logical_name)
             assert description, "Context-Fabric could not describe full native TF"
-            count = await call(
-                "search", corpus=logical_name, template="word",
-                return_type="count",
-            )
-            assert count is not None, "Context-Fabric did not return a query result"
+            # The initial search and identical cache-hit search must both
+            # report the native total, not the 10,000-result pagination cap.
+            for phase in ("initial", "repeat"):
+                count = await call(
+                    "search", corpus=logical_name, template="word",
+                    return_type="count",
+                )
+                assert_query_count(count, "word", EXPECTED_SLOTS)
+                print(json.dumps({"stage": "context-fabric-count",
+                                  "phase": phase,
+                                  "total_count": count["total_count"]}),
+                      flush=True)
             await call("unload_corpus", logical_name=logical_name)
             removed = await call("remove_cached_corpus", resource_id=rid)
             assert removed.get("complete"), removed

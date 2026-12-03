@@ -66,7 +66,7 @@ LOAD_CASES = {
         modules=("bhsa-cantillation-trees",), version="2021",
         # Exactly the recorded source commits from upstream sources.json.
         expected_parent_revision="4db00e2157915495e1a4d3d57e41223df24775da",
-        expected_module_revision="445413fa5267b5c1c637d523f07f8a4cf0b3dded",
+        expected_module_revision="8ce0eba93ec71dd95f34136d536ec6c4da325b0d",
     ),
 }
 
