@@ -484,11 +484,28 @@ class ContextFabricResolver:
         # without consulting upstream HEAD, e.g. the exact commit a feature
         # module declares as its parent-base after the corpus has moved on.
         repo, revision = self._resource_repo(resource, source_revision)
-        relative = self._select_resource_root(
-            resource,
-            self.store.dataset_roots(repo, revision),
-            version,
-        )
+        return self._prepare_repository_corpus(resource, repo, revision, version)
+
+    def _prepare_repository_corpus(
+        self, resource: ResourceSpec, repo: Path, revision: str,
+        version: str | None, *, scoped: bool = False,
+    ) -> PreparedCorpus:
+        roots = self.store.dataset_roots(repo, revision)
+        if scoped and version is not None:
+            # The catalog's default path describes its default revision, not
+            # every historical revision selected by a module.
+            candidates = [root for root in roots if dataset_version(root) == version]
+            configured = resource.tf_path
+            if configured in candidates:
+                relative = configured
+            elif len(candidates) == 1:
+                relative = candidates[0]
+            elif len(candidates) > 1:
+                raise ValueError(f"ambiguous parent dataset roots for version {version!r}: {candidates}")
+            else:
+                raise ValueError(f"required parent revision {revision!r} has no dataset version {version!r}")
+        else:
+            relative = self._select_resource_root(resource, roots, version)
         resolved_version = dataset_version(relative)
         local = self.store.materialize(repo, relative, revision)
         logical_name = resource.id if version is None else f"{resource.id}@{resolved_version}"
@@ -501,6 +518,79 @@ class ContextFabricResolver:
             version=resolved_version,
             source_revision=revision,
         )
+
+    def _module_parent_requirements(
+        self, resource_id: str, module_ids: tuple[str, ...], version: str | None,
+        source_revision: str | None,
+    ) -> tuple[str | None, str | None]:
+        required: set[str] = set()
+        compatible: set[str] | None = None
+        seen: set[str] = set()
+        parent = self.catalog.get(resource_id)
+        if parent.kind != "corpus":
+            raise ValueError("feature modules can currently be selected only for corpus resources")
+        for module_id in module_ids:
+            if module_id in seen:
+                raise ValueError(f"feature module {module_id!r} was selected more than once")
+            seen.add(module_id)
+            module = self.catalog.get(module_id)
+            if module.kind != "feature-module":
+                raise ValueError(f"resource {module_id!r} is not a feature module")
+            if module.parent != resource_id:
+                raise ValueError(f"feature module {module_id!r} belongs to {module.parent!r}, not {resource_id!r}")
+            versions = set(module.parent_versions)
+            compatible = versions if compatible is None else compatible & versions
+            if not compatible or (version is not None and version not in compatible):
+                raise ValueError(f"selected feature modules are not compatible with a common parent version: {version!r}")
+            for dependency in module.dependencies:
+                if dependency.get("role") != "parent-base":
+                    continue
+                ref = dependency.get("ref")
+                if not isinstance(ref, str) or not _IMMUTABLE_REVISION_RE.fullmatch(ref):
+                    raise ValueError(f"module {module_id!r} requires an immutable commit id")
+                required.add(ref.casefold())
+        if len(required) > 1:
+            raise ValueError(f"selected feature modules require incompatible parent revisions: {sorted(required)}")
+        revision = next(iter(required), None)
+        if revision is not None and source_revision is not None:
+            if not _IMMUTABLE_REVISION_RE.fullmatch(source_revision):
+                raise ValueError("source_revision must be an immutable commit id")
+            if source_revision.casefold() != revision:
+                raise ValueError(f"selected modules require parent {resource_id!r} at revision {revision!r}, not {source_revision!r}")
+        # Keep legacy unpinned modules' version behavior. A scoped module can
+        # select its unique compatible version independently of the default.
+        if revision is not None and version is None and compatible and len(compatible) == 1:
+            version = next(iter(compatible))
+        return revision, version
+
+    def prepare_required_parent(
+        self, resource_id: str, *, version: str | None, required_revision: str,
+        source_revision: str | None = None,
+    ) -> PreparedCorpus:
+        """Acquire a catalog-required immutable Git parent, without moving its default."""
+        resource = self.catalog.get(resource_id)
+        if resource.kind != "corpus" or resource.acquisition_strategy != "repository":
+            raise ValueError("exact module parent acquisition requires a Git corpus resource")
+        if not _IMMUTABLE_REVISION_RE.fullmatch(required_revision):
+            raise ValueError("required parent revision must be an immutable commit id")
+        required_revision = required_revision.casefold()
+        if source_revision is not None:
+            if not _IMMUTABLE_REVISION_RE.fullmatch(source_revision):
+                raise ValueError("source_revision must be an immutable commit id")
+            if source_revision.casefold() != required_revision:
+                raise ValueError(f"required parent revision {required_revision!r} conflicts with {source_revision!r}")
+            repo, revision = self._resource_repo(resource, required_revision)
+        else:
+            policy = self.store.current_source_policy()
+            selection = self.store.select_metadata(
+                resource.repository, cache_key=resource.id, ref=required_revision,
+                scoped=True, source_mode=("offline" if policy and not policy.allow_network
+                                          else policy.mode if policy else None),
+            )
+            repo, revision = selection.repo, selection.revision
+        if revision.casefold() != required_revision:
+            raise ValueError(f"requires parent {resource_id!r} at revision {required_revision!r}, got {revision!r}")
+        return self._prepare_repository_corpus(resource, repo, revision, version, scoped=True)
 
     def _prepare_feature_modules(
         self,
@@ -643,13 +733,25 @@ class ContextFabricResolver:
         # transaction (including module composition) must not race with deletion
         # of source paths it is actively reading.
         with self.store.cache_transition():
-            prepared = self.prepare(
-                resource_id,
-                member_id=member_id,
-                version=version,
-                source_revision=source_revision,
-            )
             module_ids = tuple(modules or ())
+            required, effective_version = (
+                self._module_parent_requirements(resource_id, module_ids, version, source_revision)
+                if module_ids else (None, version)
+            )
+            if required is not None:
+                if member_id is not None:
+                    raise ValueError("feature modules cannot be selected for collection members")
+                prepared = self.prepare_required_parent(
+                    resource_id, version=effective_version, required_revision=required,
+                    source_revision=source_revision,
+                )
+                if version is None:
+                    prepared = replace(prepared, logical_name=resource_id)
+            else:
+                prepared = self.prepare(
+                    resource_id, member_id=member_id, version=version,
+                    source_revision=source_revision,
+                )
             if not module_ids:
                 return prepared
             selected = self._prepare_feature_modules(prepared, module_ids)
