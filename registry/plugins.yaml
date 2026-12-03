@@ -11,7 +11,7 @@ plugins:
   runtime:
     mode: local
     type: python
-    notes: Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.7; corpora remain external and are materialized only when selected.
+    notes: Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.9 with the Context-Fabric 0.5.8 Python engine; corpora remain external and are materialized only when selected.
     # One cold prepare/load call must be allowed to outlive the default
     # server-side guardrails (15 min acquisition + 60 min compile); a shorter
     # client tool-call timeout cancels the work and no retry can finish (#182).
@@ -41,14 +41,14 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.13
-            resolution: [cfabric-mcp==0.1.7, 'PyYAML>=6.0,<7']
-            environment: {kind: uv-lock, path: plugins/context-fabric/uv.lock, sha256: 758a825a46337e3ddc394781e17333690b3d4b5ca4c7e80762343a2bfacc42d9}
+            resolution: [cfabric-mcp==0.1.9, context-fabric==0.5.8, 'PyYAML>=6.0,<7']
+            environment: {kind: uv-lock, path: plugins/context-fabric/uv.lock, sha256: 31fc29da4ef33b1ed75eaac44609f45883d5c51d5fca81e4f0d5b67c3a466f16}
         - check_id: mcp-live/context-fabric-claude
           inputs: &context_live_inputs
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13
-            resolution: [cfabric-mcp==0.1.7, 'PyYAML>=6.0,<7', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-lock, path: plugins/context-fabric/uv.lock, sha256: 758a825a46337e3ddc394781e17333690b3d4b5ca4c7e80762343a2bfacc42d9}
+            resolution: [cfabric-mcp==0.1.9, context-fabric==0.5.8, 'PyYAML>=6.0,<7', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-lock, path: plugins/context-fabric/uv.lock, sha256: 31fc29da4ef33b1ed75eaac44609f45883d5c51d5fca81e4f0d5b67c3a466f16}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
       codex:
         status: verified
@@ -63,16 +63,10 @@ plugins:
         - check_id: platform-startup/context-fabric-windows-x86-64
           inputs: *context_live_inputs
     known_issues:
-    - id: context-fabric/search-count-cache-cap
-      severity: advisory
-      signature: count-only search can report the 10000-result cache ceiling as an exact total
-      summary: cfabric-mcp 0.1.7 truncates cached search results at 10,000 before deriving return_type=count, so a reported count of 10,000 is only a lower bound for larger result sets.
-      upstream:
-      - repository: Context-Fabric/context-fabric
     - id: context-fabric/cuc-text-format-discovery
       severity: advisory
       signature: generic text-format discovery omits CUC sign and usign feature representations
-      summary: cfabric-mcp 0.1.7 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
+      summary: cfabric-mcp 0.1.9 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
       upstream:
       - repository: Context-Fabric/context-fabric
     notes:
@@ -89,16 +83,16 @@ plugins:
   runtime:
     mode: local
     type: python
-    notes: Claude and Codex launch the upstream perseus-mcp 1.0.2 package directly through uvx; Agora does not vendor or fork the server. Intel macOS additionally constrains cryptography below 43 because no CPython macOS x86_64 wheel is published after 42.x.
+    notes: Claude and Codex launch the upstream perseus-mcp 1.1.0 package directly through uvx; Agora does not vendor or fork the server. Intel macOS additionally constrains cryptography below 43 because no CPython macOS x86_64 wheel is published after 42.x.
     launch:
       claude:
         command: uvx
-        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, perseus-mcp==1.0.2, --with, 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"', perseus-mcp]
+        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, perseus-mcp==1.1.0, --with, 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"', perseus-mcp]
       codex:
         type: stdio
         cwd: .
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, perseus-mcp==1.0.2, --with, 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"', perseus-mcp]
+        args: [--constraint, runtime-constraints.txt, --from, perseus-mcp==1.1.0, --with, 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"', perseus-mcp]
   data_mode: remote
   capabilities: [corpus-discovery, passage-retrieval, full-text-search]
   licenses: {software: MIT, data: upstream-dependent}
@@ -113,14 +107,14 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: uvx
-            resolution: [perseus-mcp==1.0.2, 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"']
-            environment: {kind: uv-constraints, path: plugins/perseus/runtime-constraints.txt, sha256: fd9eda54b119fe8d232578dfedb3be3a666a0ebd0866e70e85ad9dbb9f2d744a}
+            resolution: [perseus-mcp==1.1.0, 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"']
+            environment: {kind: uv-constraints, path: plugins/perseus/runtime-constraints.txt, sha256: b2b5da622aee2296c24168f8f2f09dedcd617b2d1e6821a2e17d5d9e9a5077a4}
         - check_id: mcp-live/perseus-claude
           inputs: &perseus_live_inputs
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [perseus-mcp==1.0.2, 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-constraints, path: plugins/perseus/runtime-constraints.txt, sha256: fd9eda54b119fe8d232578dfedb3be3a666a0ebd0866e70e85ad9dbb9f2d744a}
+            resolution: [perseus-mcp==1.1.0, 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/perseus/runtime-constraints.txt, sha256: b2b5da622aee2296c24168f8f2f09dedcd617b2d1e6821a2e17d5d9e9a5077a4}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
       codex:
         status: verified
@@ -138,12 +132,12 @@ plugins:
     - id: perseus/legacy-cts-malformed-navigation
       severity: advisory
       signature: legacy CTS metadata and valid-reference endpoints can return malformed non-XML responses for valid discovered editions
-      summary: perseus-mcp 1.0.2 does not validate malformed legacy CTS GetLabel/GetValidReff responses at the provider boundary, so metadata and derived navigation helpers can fail for otherwise valid discovered editions.
+      summary: Legacy CTS metadata and valid-reference responses can be malformed for otherwise valid discovered editions. Perseus MCP 1.1.0 improves validation and fallbacks; navigation still depends on the references available from the provider.
       upstream:
       - repository: tonyjurg/Perseus-mcp
-        url: https://github.com/tonyjurg/Perseus-mcp/releases/tag/v1.0.2
+        url: https://github.com/tonyjurg/Perseus-mcp/releases/tag/v1.1.0
     notes:
-    - Both clients use the pinned upstream perseus-mcp 1.0.2 package.
+    - Both clients use the pinned upstream perseus-mcp 1.1.0 package.
     - Generated client paths use the same bounded representative Homer discovery contract through the generic MCP harness.
     - Upstream CTS/Scaife availability remains an external dependency.
 
@@ -275,20 +269,20 @@ plugins:
   disciplines: [semitic-linguistics, syriac-studies, biblical-studies, digital-philology]
   upstream:
     repository: alexsosn/CAL-MCP
-    homepage: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.1.0
+    homepage: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.2.1
   runtime:
     mode: local
     type: python
-    notes: Upstream cal-mcp 0.1.0 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
+    notes: Upstream cal-mcp 0.2.1 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
     launch:
       claude:
         command: uvx
-        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, cal-mcp==0.1.0, cal-mcp]
+        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, cal-mcp==0.2.1, cal-mcp]
       codex:
         type: stdio
         cwd: .
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, cal-mcp==0.1.0, cal-mcp]
+        args: [--constraint, runtime-constraints.txt, --from, cal-mcp==0.2.1, cal-mcp]
   data_mode: remote
   capabilities: [dictionary-lookup, lexeme-lookup, passage-retrieval, structured-search]
   licenses: {software: MIT, data: upstream-dependent, service_terms: upstream-dependent}
@@ -303,8 +297,8 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.11 + uvx
-            resolution: [cal-mcp==0.1.0]
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 830cb05e4e7664b405dddef8ae0634fbc68b0f05e499432ed2c75a5691edbd7a}
+            resolution: [cal-mcp==0.2.1]
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 3c212d804f792f3e713cfa9760dc5f92c95fd0fc8ebd1f94ad8d4441bd175939}
       codex:
         status: verified
         transport: stdio
@@ -313,17 +307,16 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.11 + uvx
-            resolution: [cal-mcp==0.1.0]
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 830cb05e4e7664b405dddef8ae0634fbc68b0f05e499432ed2c75a5691edbd7a}
+            resolution: [cal-mcp==0.2.1]
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 3c212d804f792f3e713cfa9760dc5f92c95fd0fc8ebd1f94ad8d4441bd175939}
         - check_id: mcp-live/cal-codex
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [cal-mcp==0.1.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 830cb05e4e7664b405dddef8ae0634fbc68b0f05e499432ed2c75a5691edbd7a}
+            resolution: [cal-mcp==0.2.1, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 3c212d804f792f3e713cfa9760dc5f92c95fd0fc8ebd1f94ad8d4441bd175939}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - Published upstream 0.1.0 wheel/sdist and 36-tool stdio release validation are not proof of Agora-generated Claude/Codex launch paths.
-    - Live generated Codex stdio launch, 36-tool discovery, and one CAL found/provenance-bearing lexical lookup succeeded in Agora Actions run 38234918961; exact HTTP-start count was not directly observable at stdio shutdown.
-    - Claude remains community until its generated client path has independently verified live evidence; aggregate plugin status remains community.
+    - The generated Codex stdio path discovered 37 tools and returned one provenance-bearing CAL lexicon entry with 0.2.1.
+    - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.

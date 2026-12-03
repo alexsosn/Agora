@@ -9,7 +9,7 @@ resources:
   disciplines: [biblical-studies, semitic-linguistics]
   period: 1000-200 BCE
   description: Biblia Hebraica Stuttgartensia Amstelodamensis.
-  upstream: {repository: ETCBC/bhsa, ref: 4db00e2157915495e1a4d3d57e41223df24775da}
+  upstream: {repository: ETCBC/bhsa}
   acquisition: {strategy: repository, lazy: true}
   licenses:
     data: CC-BY-NC-4.0
@@ -211,8 +211,8 @@ resources:
   disciplines: [biblical-studies, classics]
   period: 100-400 CE
   description: Tischendorf 8th Edition Greek New Testament.
-  upstream: {repository: codykingham/tischendorf_tf, ref: ca96bd44f38fd716d4a1faa6d451f3716f0dce46, tf_path: tf/2.8}
-  acquisition: {strategy: repository, lazy: true, notes: Pin the exact canonical 2.8 Text-Fabric parent revision required by the optional Tischendorf morphology module; unreviewed upstream commits need explicit promotion.}
+  upstream: {repository: codykingham/tischendorf_tf}
+  acquisition: {strategy: repository, lazy: true}
   licenses:
     data: public-domain
     redistribution: permitted

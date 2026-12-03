@@ -52,7 +52,21 @@ def main():
         assert set(store.feature_files(repo, module.tf_path, revision)) == {"aleppo.tf"}
         native = service.prepare("aleppo", source_mode="require-fresh")
         assert native["source_revision"] == ALEPPO_PIN and native["version"] == "1.0"
-        parent = service.prepare("bhsa", version="2021", source_mode="require-fresh")
+        assert catalog.get("bhsa").ref is None, "optional module globally pinned BHSA"
+        default_parent = service.prepare("bhsa", source_mode="require-fresh")
+        assert not (Path(default_parent["path"]) / "aleppo.tf").exists()
+        # Fetch the module's required historical parent without changing the
+        # default; use that exact cached corpus as the independent oracle.
+        prepared = service.prepare("bhsa", version="2021", modules=[MODULE],
+                                   source_mode="require-fresh")
+        assert prepared["source_revision"] == BHSA_PIN
+        assert prepared["modules"][0]["source_revision"] == ALEPPO_PIN
+        assert Path(prepared["path"], "aleppo.tf").is_file()
+        default_after = service.prepare("bhsa", source_mode="offline")
+        assert default_after["source_revision"] == default_parent["source_revision"]
+        assert default_after["version"] == default_parent["version"]
+        parent = service.prepare("bhsa", version="2021", source_revision=BHSA_PIN,
+                                 source_mode="offline")
         assert parent["source_revision"] == BHSA_PIN and parent["version"] == "2021"
         parent_path = Path(parent["path"])
         assert not (parent_path / "aleppo.tf").exists()
@@ -76,7 +90,7 @@ def main():
         finally:
             service.unload(loaded["logical_name"])
 
-        base = service.load("bhsa", version="2021", features=["g_cons", "book", "chapter", "verse", "g_word_utf8"],
+        base = service.load("bhsa", version="2021", source_revision=BHSA_PIN, features=["g_cons", "book", "chapter", "verse", "g_word_utf8"],
                             source_mode="offline")
         try:
             assert base["source_revision"] == BHSA_PIN
@@ -97,13 +111,8 @@ def main():
         finally:
             service.unload(base["logical_name"])
 
-        # Offline mode requires a materialized module snapshot, not just Git metadata.
-        prepared = service.prepare("bhsa", version="2021", modules=[MODULE],
-                                   source_mode="require-fresh")
-        assert prepared["source_revision"] == BHSA_PIN
-        assert prepared["modules"][0]["source_revision"] == ALEPPO_PIN
-        assert Path(prepared["path"], "aleppo.tf").is_file()
-
+        # The earlier preparation materialized the exact parent and module.
+        # Both offline reloads must keep the ordinary default untouched.
         for iteration in range(2):
             if iteration:
                 service = ContextFabricService(catalog, ContextFabricResolver(catalog, store),
@@ -131,6 +140,10 @@ def main():
                 assert not (parent_path / "aleppo.tf").exists()
             finally:
                 service.unload(combined["logical_name"])
+        default_final = service.prepare("bhsa", source_mode="offline")
+        assert default_final["source_revision"] == default_parent["source_revision"]
+        assert default_final["version"] == default_parent["version"]
+        assert not (Path(default_final["path"]) / "aleppo.tf").exists()
         print(json.dumps({"forward": len(forward), "reverse": len(reverse),
                           "missing_bhsa": len(absent), "offline_reload": "passed",
                           "parent_unchanged": True}, sort_keys=True), flush=True)
