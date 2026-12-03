@@ -165,6 +165,23 @@ class ContextFabricResolver:
         kwargs = {"cache_key": resource.id}
         if resource.ref is not None:
             kwargs["ref"] = resource.ref
+        # A registered exact module/corpus pin is an identity contract,
+        # not a hint. In particular a cached former default is not an
+        # admissible fallback after the registry pin is changed.
+        if resource.ref and _IMMUTABLE_REVISION_RE.fullmatch(resource.ref):
+            policy = self.store.current_source_policy()
+            selection = self.store.select_metadata(
+                resource.repository, cache_key=resource.id, ref=resource.ref,
+                source_mode=("offline" if policy and not policy.allow_network
+                             else policy.mode if policy else None),
+            )
+            if selection.revision.casefold() != resource.ref.casefold():
+                raise ValueError(
+                    f"resource {resource.id!r} requires source revision {resource.ref!r}, "
+                    f"but the cached revision is {selection.revision!r}; "
+                    "prepare the required revision with network access"
+                )
+            return selection.repo, selection.revision
         repo = self.store.ensure_metadata(resource.repository, **kwargs)
         return repo, self.store.selected_revision(repo)
 
