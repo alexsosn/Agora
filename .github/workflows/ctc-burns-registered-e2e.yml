@@ -38,11 +38,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: alexsosn/CTC-TF
-          ref: ed6c7059803ff1adee057f5bd94d3ca661aac187
+          ref: 039810645f0b606cef07b733ab3867ebb9f1fe12
           path: ctc-source
           persist-credentials: false
       - name: Verify pinned upstream producer revision
-        run: test "$(git -C ctc-source rev-parse HEAD)" = ed6c7059803ff1adee057f5bd94d3ca661aac187
+        run: test "$(git -C ctc-source rev-parse HEAD)" = 039810645f0b606cef07b733ab3867ebb9f1fe12
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

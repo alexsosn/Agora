@@ -102,6 +102,7 @@ SMOKE_CASES: dict[str, SmokeCase] = {
             "cal_text_page",
             "cal_token_analysis",
             "cal_bibliography_lemma",
+            "cal_bibliography_recent",
         },
         tool_call=("cal_lexicon_lookup", {"query": "br", "lemma_key": "br N"}),
     ),
@@ -922,10 +923,15 @@ async def smoke_plugin(
         if connection.transport == "stdio":
             if connection.command is None or connection.cwd is None:
                 raise ValueError(f"plugin {plugin_id!r} has incomplete stdio connection metadata")
+            child_env = connection.env
+            smoke_budget = os.environ.get("CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS")
+            if plugin_id == "cal" and smoke_budget is not None:
+                # The SDK only inherits a small set of environment variables.
+                child_env = {**(child_env or {}), "CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS": smoke_budget}
             server_params = StdioServerParameters(
                 command=connection.command,
                 args=list(connection.args),
-                env=connection.env,
+                env=child_env,
             )
             with _working_directory(connection.cwd):
                 async with stdio_client(server_params) as (read, write):

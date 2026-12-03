@@ -79,16 +79,16 @@ Agora intentionally does not vendor third-party runtimes or corpora.
 The current local MCP launch configurations use `uv`/`uvx`:
 
 - Context-Fabric uses `uv run` against the bundled plugin project;
-- Perseus uses `uvx` to run pinned upstream `perseus-mcp==1.0.2`;
+- Perseus uses `uvx` to run pinned upstream `perseus-mcp==1.1.0`;
 - Codex's Sefaria bridge uses `uvx` with pinned `mcp-proxy==0.12.0` and its MCP-SDK compatibility constraint;
 - SEDRA uses `uv run` against the bundled adapter project;
-- CAL uses `uvx` to launch pinned `cal-mcp==0.1.0` as a local stdio server.
+- CAL uses `uvx` to launch pinned `cal-mcp==0.2.1` as a local stdio server.
 
 Install `uv` using Astral's supported installation method for your operating system if it is not already available on `PATH`.
 
 ### Python
 
-The Context-Fabric plugin currently requires Python 3.13. The SEDRA adapter and published `cal-mcp==0.1.0` require Python 3.11 or later. `uv` can manage project Python environments, but a compatible interpreter must be obtainable on the machine.
+The Context-Fabric plugin currently requires Python 3.13. The SEDRA adapter and published `cal-mcp==0.2.1` require Python 3.11 or later. `uv` can manage project Python environments, but a compatible interpreter must be obtainable on the machine.
 
 ### Network access
 
