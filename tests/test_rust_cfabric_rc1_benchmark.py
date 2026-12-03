@@ -80,4 +80,34 @@ class BenchmarkHarnessTests(unittest.TestCase):
         assert out["warm_n"] == 0
         assert out["warm_median"] is None
         assert out["known_failures"] == 2
-    
+
+
+class RustMcpProbeTests(unittest.TestCase):
+    def test_exact_native_count_guard_rejects_truncation_and_error_payloads(self):
+        from scripts.probe_rust_cfabric_mcp import require_exact_count
+        expected = 27770
+        require_exact_count({"total_count": expected, "template": "word"}, expected)
+        for payload in (
+            {"total_count": 10000},
+            {"total_count": expected, "error": "failed"},
+            {"total_count": str(expected)},
+            {"total_count": float(expected)},
+            {"total_count": True},
+            {},
+        ):
+            with self.subTest(payload=payload):
+                with self.assertRaises(ValueError):
+                    require_exact_count(payload, expected)
+
+    def test_native_otype_oracle_reads_word_range_not_search_result(self):
+        from scripts.probe_rust_cfabric_mcp import native_word_count
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "otype.tf"
+            path.write_text("@node\n@valueType=str\n\n1-5\tsign\n6-8\tword\n", encoding="utf-8")
+            self.assertEqual(native_word_count(path), 3)
+            path.write_text("@node\n\n1-5\tsign\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                native_word_count(path)
+            path.write_text("@node\n\n1-5\tsign\n5-8\tword\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                native_word_count(path)

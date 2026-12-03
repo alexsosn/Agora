@@ -6,6 +6,8 @@ on:
       - '.github/workflows/rust-cfabric-rc1-benchmark.yml'
       - 'scripts/benchmark_rust_context_fabric_rc1.py'
       - 'tests/test_rust_cfabric_rc1_benchmark.py'
+      - 'scripts/probe_rust_cfabric_mcp.py'
+      - 'scripts/context_fabric_mcp_result.py'
   workflow_dispatch:
 
 permissions:
@@ -42,7 +44,7 @@ jobs:
 
   agora-runtime-compatibility:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +53,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install unchanged Agora plugin dependencies
-        run: python -m pip install -e plugins/context-fabric
+        run: python -m pip install -e plugins/context-fabric context-fabric==0.5.8
       - name: Check pinned Agora baseline startup
         run: |
           python - <<'PY'
@@ -63,17 +65,34 @@ jobs:
               build_runtime(Path(cache), plugin_root=Path("plugins/context-fabric"))
           print("Baseline OK: cfabric", version("context-fabric"), "cfabric-mcp", version("cfabric-mcp"))
           PY
-      - name: Force install Rust pre-release without changing Agora source or pins
-        run: python -m pip install --no-deps --force-reinstall context-fabric==0.6.0rc1
-      - name: Probe actual Agora startup contract against Rust release
+      - name: Install published Rust candidate pair in separate environment
         run: |
-          python - <<'PY'
+          python -m venv "$RUNNER_TEMP/rust-mcp"
+          "$RUNNER_TEMP/rust-mcp/bin/python" -m pip install \
+            context-fabric==0.6.0 cfabric-mcp==0.2.0rc1 \
+            'PyYAML>=6,<7' 'portalocker[win32]==4.3.0'
+          "$RUNNER_TEMP/rust-mcp/bin/python" -m pip check
+      - name: Acquire exact native CUC research corpus
+        run: |
+          git init "$RUNNER_TEMP/rust-cuc"
+          git -C "$RUNNER_TEMP/rust-cuc" remote add origin https://github.com/DT-UCPH/cuc.git
+          git -C "$RUNNER_TEMP/rust-cuc" fetch --depth 1 origin 0408967b1808c1f22c69e299d302b1e7b5e26354
+          git -C "$RUNNER_TEMP/rust-cuc" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/rust-cuc" rev-parse HEAD)" = 0408967b1808c1f22c69e299d302b1e7b5e26354
+      - name: Real upstream stdio count and cache regression probe
+        run: |
+          "$RUNNER_TEMP/rust-mcp/bin/python" -m scripts.probe_rust_cfabric_mcp "$RUNNER_TEMP/rust-cuc/tf/0.2.8"
+      - name: Independently probe unmodified Agora startup with candidate pair
+        if: always()
+        run: |
+          PYTHONPATH=plugins/context-fabric/src "$RUNNER_TEMP/rust-mcp/bin/python" - <<'PY'
           from pathlib import Path
           from tempfile import TemporaryDirectory
           from importlib.metadata import version
           import json
           result = {"engine_version": version("context-fabric"),
-                    "cfabric_mcp_version": version("cfabric-mcp")}
+                    "cfabric_mcp_version": version("cfabric-mcp"),
+                    "scope": "unmodified Agora source; research startup only"}
           try:
               from agora_context_fabric.server import build_runtime
               with TemporaryDirectory() as cache:
@@ -91,5 +110,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: agora-rust-rc1-compatibility
-          path: agora-rust-rc1-compatibility.json
+          path: |
+            agora-rust-rc1-compatibility.json
+            rust-mcp-cuc-probe.json
           if-no-files-found: warn
