@@ -208,11 +208,16 @@ async def verify_context_fabric(source: Path, expected_apst: int) -> None:
             logical_name = loaded["logical_name"]
             description = await call("describe_corpus", corpus=logical_name)
             assert description, "Context-Fabric could not describe full native TF"
-            count = await call(
-                "search", corpus=logical_name, template="word",
-                return_type="count",
-            )
-            assert_query_count(count, "word", EXPECTED_SLOTS)
+            for phase in ("initial", "repeat"):
+                count = await call(
+                    "search", corpus=logical_name, template="word",
+                    return_type="count",
+                )
+                assert_query_count(count, "word", EXPECTED_SLOTS)
+                print(json.dumps({"stage": "context-fabric-count",
+                                  "phase": phase,
+                                  "total_count": count["total_count"]}),
+                      flush=True)
             pos_count = await call(
                 "search", corpus=logical_name, template="word pos=APST",
                 return_type="count",

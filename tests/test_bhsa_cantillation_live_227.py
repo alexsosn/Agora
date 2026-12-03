@@ -28,7 +28,7 @@ class BhsaCantillationRealSourceRedTests(unittest.TestCase):
         )
         self.assertEqual(
             case.expected_module_revision,
-            "445413fa5267b5c1c637d523f07f8a4cf0b3dded",
+            "8ce0eba93ec71dd95f34136d536ec6c4da325b0d",
         )
         self.assertIn("bhsa", smoke.LOAD_CASES)
         self.assertEqual(smoke.LOAD_CASES["bhsa"].modules, ())
@@ -71,7 +71,7 @@ class BhsaCantillationRealSourceRedTests(unittest.TestCase):
         base = {
             "logical_name": "bhsa@2021+bhsa-cantillation-trees",
             "source_revision": "4db00e2157915495e1a4d3d57e41223df24775da",
-            "modules": [{"source_revision": "445413fa5267b5c1c637d523f07f8a4cf0b3dded"}],
+            "modules": [{"source_revision": "8ce0eba93ec71dd95f34136d536ec6c4da325b0d"}],
         }
         for changes, diagnostic in (
             ({"source_revision": "a" * 40}, "source revision"),
@@ -84,7 +84,7 @@ class BhsaCantillationRealSourceRedTests(unittest.TestCase):
         loaded = {
             "logical_name": "bhsa@2021+bhsa-cantillation-trees",
             "source_revision": "a" * 40,
-            "modules": [{"source_revision": "445413fa5267b5c1c637d523f07f8a4cf0b3dded"}],
+            "modules": [{"source_revision": "8ce0eba93ec71dd95f34136d536ec6c4da325b0d"}],
         }
         call = self._assert_rejected_revision(loaded, "source revision")
         self.assertEqual(call.args, ("bhsa",))

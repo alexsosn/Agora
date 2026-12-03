@@ -1,12 +1,4 @@
-"""Registry invariant: a declared `parent-base` ref must equal the parent's pin.
-
-`ContextFabricResolver._check_parent_base` compares a feature module's declared
-`parent-base` ref against the revision of the prepared parent by exact (case
-insensitive) equality. Nothing previously tied that declared ref to the parent
-corpus's own `upstream.ref`, so promoting one without the other left every
-generation and validation gate green while `load_corpus(parent, modules=[...])`
-failed for every user at run time.
-"""
+"""A module's exact parent revision is independent of the corpus default."""
 
 from __future__ import annotations
 
@@ -81,29 +73,41 @@ class ParentBasePinAlignmentTests(unittest.TestCase):
 
     # --- the regressions this invariant exists to prevent -------------------
 
-    def test_promoting_the_parent_pin_alone_is_rejected(self):
-        """A `cuc` promotion that forgets `cuc-burns` must fail validation."""
+    def test_promoting_the_parent_pin_alone_is_valid(self):
+        """A default corpus promotion must not require changing an optional module."""
         root = self.make_root()
         self._set_parent_pin(root, "a" * 40)
         errors = self._errors(root, MISMATCH)
-        self.assertTrue(errors, validate_registry(root))
-        self.assertTrue(any("cuc-burns" in error for error in errors), errors)
+        self.assertEqual(errors, [], validate_registry(root))
 
-    def test_moving_the_module_parent_base_alone_is_rejected(self):
-        """The reverse de-sync must fail too."""
+    def test_moving_the_module_parent_base_alone_is_valid(self):
+        """A module may independently require a different immutable commit."""
         root = self.make_root()
         self._set_parent_base(root, "b" * 40)
         errors = self._errors(root, MISMATCH)
-        self.assertTrue(errors, validate_registry(root))
-        self.assertTrue(any("cuc-burns" in error for error in errors), errors)
+        self.assertEqual(errors, [], validate_registry(root))
 
-    def test_parent_base_requires_the_parent_to_be_pinned(self):
-        """An exact-equality runtime check against a floating parent is a time bomb."""
+    def test_parent_base_permits_floating_parent(self):
+        """Floating defaults are valid with exact module-specific requirements."""
         root = self.make_root()
         self._drop_parent_pin(root)
         errors = self._errors(root, UNPINNED)
-        self.assertTrue(errors, validate_registry(root))
-        self.assertTrue(any("cuc-burns" in error for error in errors), errors)
+        self.assertEqual(errors, [], validate_registry(root))
+
+    def test_module_parent_base_requires_immutable_commit(self):
+        root = self.make_root()
+        self._set_parent_base(root, "main")
+        self.assertTrue(self._errors(root, "parent-base ref must be an immutable"))
+
+    def test_module_parent_base_requires_matching_repository(self):
+        root = self.make_root()
+        document = self._load(root, "registry/feature-modules.yaml")
+        module = next(item for item in document["resources"] if item["id"] == "cuc-burns")
+        for dependency in module["upstream"]["dependencies"]:
+            if dependency.get("role") == "parent-base":
+                dependency["repository"] = "example/wrong"
+        self._write(root, "registry/feature-modules.yaml", document)
+        self.assertTrue(self._errors(root, "must match parent repository"))
 
     # --- guards against over-enforcement -----------------------------------
 

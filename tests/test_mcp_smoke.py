@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import os
+import sys
 import unittest
 from types import SimpleNamespace
 from datetime import datetime, timezone
+from unittest.mock import patch
 
 from scripts.smoke_mcp_plugin import (
     ROOT,
@@ -13,6 +16,7 @@ from scripts.smoke_mcp_plugin import (
     build_error_report,
     build_trace_metadata,
     load_plugin_launch,
+    smoke_plugin,
 )
 
 
@@ -57,6 +61,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "cal_text_page",
                 "cal_token_analysis",
                 "cal_bibliography_lemma",
+                "cal_bibliography_recent",
             },
         )
 
@@ -85,7 +90,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.0.2",
+                "perseus-mcp==1.1.0",
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -148,9 +153,25 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(launch.command, "uvx")
         self.assertEqual(
             launch.args,
-            ("--constraint", "runtime-constraints.txt", "--from", "cal-mcp==0.1.0", "cal-mcp"),
+            ("--constraint", "runtime-constraints.txt", "--from", "cal-mcp==0.2.1", "cal-mcp"),
         )
         self.assertEqual(launch.cwd, ROOT / "plugins/cal")
+
+    def test_cal_forwards_workflow_smoke_budget_to_stdio_child(self):
+        def capture_child(parameters):
+            self.assertEqual(parameters.env, {"CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS": "25"})
+            raise RuntimeError("captured CAL launch")
+
+        modules = {
+            "mcp": SimpleNamespace(ClientSession=object, StdioServerParameters=SimpleNamespace),
+            "mcp.client.stdio": SimpleNamespace(stdio_client=capture_child),
+        }
+        with (
+            patch.dict(sys.modules, modules),
+            patch.dict(os.environ, {"CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS": "25"}),
+            self.assertRaisesRegex(RuntimeError, "captured CAL launch"),
+        ):
+            asyncio.run(smoke_plugin("cal", check_id="mcp-live/cal-codex"))
 
     def test_cal_live_check_requires_found_status_and_provenance(self):
         class FakeSession:
@@ -263,7 +284,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(trace["launch"]["args"], list(launch.args))
         self.assertEqual(trace["launch"]["cwd"], "plugins/perseus")
         self.assertEqual(trace["verification_inputs"]["source"]["revision"], "self")
-        self.assertIn("perseus-mcp==1.0.2", trace["verification_inputs"]["resolution"])
+        self.assertIn("perseus-mcp==1.1.0", trace["verification_inputs"]["resolution"])
 
     def test_trace_metadata_remains_useful_outside_github_actions(self):
         trace = build_trace_metadata(
