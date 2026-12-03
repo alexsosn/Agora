@@ -111,3 +111,39 @@ class RustMcpProbeTests(unittest.TestCase):
             path.write_text("@node\n\n1-5\tsign\n5-8\tword\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 native_word_count(path)
+
+    def test_statistics_guard_requires_full_distribution(self):
+        from scripts.probe_rust_cfabric_mcp import require_full_statistics
+        payload = {"total_count": 3, "nodes": {"0_word": {
+            "type": "word", "count": 3,
+            "distributions": {"otype": [{"value": "word", "count": 3}]},
+        }}}
+        require_full_statistics(payload, 3)
+        import copy
+        for key in ("count", "distributions"):
+            truncated = copy.deepcopy(payload)
+            if key == "count":
+                truncated["nodes"]["0_word"]["count"] = 2
+            else:
+                truncated["nodes"]["0_word"]["distributions"]["otype"][0]["count"] = 2
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                require_full_statistics(truncated, 3)
+
+    def test_csv_guard_rejects_duplicate_wrong_and_missing_node_ids(self):
+        from scripts.probe_rust_cfabric_mcp import verify_csv_export
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "words.csv"
+            payload = {"file_path": str(path), "total_count": 3, "rows_written": 3}
+            header = "node0_node,node0_otype,node0_text,node0_section_ref\n"
+            expected = {6, 7, 8}
+            path.write_text(header + "6,word,a,r\n7,word,b,r\n8,word,c,r\n", encoding="utf-8")
+            self.assertEqual(verify_csv_export(path, payload, expected), 3)
+            for rows in (
+                "6,word,a,r\n7,word,b,r\n7,word,b,r\n",
+                "6,word,a,r\n7,word,b,r\n9,word,c,r\n",
+                "6,word,a,r\n7,word,b,r\n",
+                "6,sign,a,r\n7,word,b,r\n8,word,c,r\n",
+            ):
+                path.write_text(header + rows, encoding="utf-8")
+                with self.subTest(rows=rows), self.assertRaises(ValueError):
+                    verify_csv_export(path, payload, expected)
