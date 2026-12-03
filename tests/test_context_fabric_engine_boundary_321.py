@@ -11,12 +11,12 @@ class PythonEngineBoundaryTests(unittest.TestCase):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
         engine = next(p for p in lock["package"] if p["name"] == "context-fabric")
-        self.assertEqual(engine["version"], "0.5.7")
-        self.assertIn("context-fabric==0.5.7", project["project"]["dependencies"])
+        self.assertEqual(engine["version"], "0.5.8")
+        self.assertIn("context-fabric==0.5.8", project["project"]["dependencies"])
         self.assertIn("cfabric-mcp==0.1.7", project["project"]["dependencies"])
         package = next(p for p in lock["package"] if p["name"] == "agora-context-fabric")
         self.assertIn({"name": "context-fabric"}, package["dependencies"])
-        self.assertIn({"name": "context-fabric", "specifier": "==0.5.7"},
+        self.assertIn({"name": "context-fabric", "specifier": "==0.5.8"},
                       package["metadata"]["requires-dist"])
 
 
