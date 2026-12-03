@@ -175,12 +175,12 @@ resources:
       module: alexsosn/BHSA-cantillation-trees/tf
       tf_path: tf/2021
       dependencies:
-        - repository: ETCBC/bhsa
-          ref: 4db00e2157915495e1a4d3d57e41223df24775da
-          role: parent-base
         - repository: openscriptures/morphhb
           ref: 3d15126fb1ef74867fc1434be1942e837932691f
           role: source-data
+        - repository: ETCBC/bhsa
+          ref: 4db00e2157915495e1a4d3d57e41223df24775da
+          role: parent-base
     acquisition: {strategy: repository, lazy: true}
     licenses: {data: upstream-dependent, redistribution: unknown}
     verification: {status: community}
