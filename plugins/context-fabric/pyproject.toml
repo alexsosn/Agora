@@ -10,7 +10,7 @@ requires-python = ">=3.13"
 dependencies = [
   "cfabric-mcp==0.1.7",
   # The legacy adapter imports Python CFM internals removed by Rust 0.6.0.
-  "context-fabric==0.5.7",
+  "context-fabric==0.5.8",
   "PyYAML>=6.0,<7",
   "portalocker[win32]==4.3.0",
   # cryptography ships no CPython macOS x86_64 wheel after 42.x, so Intel Macs
