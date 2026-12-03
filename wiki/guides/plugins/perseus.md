@@ -14,7 +14,7 @@ The local plugin connects to remote Perseus and Scaife scholarly text services. 
 
 ## What connects or runs
 
-Claude and Codex launch the upstream perseus-mcp 1.0.2 package directly through uvx; Agora does not vendor or fork the server. Intel macOS additionally constrains cryptography below 43 because no CPython macOS x86_64 wheel is published after 42.x.
+Claude and Codex launch the upstream perseus-mcp 1.1.0 package directly through uvx; Agora does not vendor or fork the server. Intel macOS additionally constrains cryptography below 43 because no CPython macOS x86_64 wheel is published after 42.x.
 
 ## Local and remote behavior
 
@@ -55,7 +55,7 @@ Passage retrieval and Scaife-backed discovery/search remain separate supported p
 Registered plugin-level advisories:
 
 - `perseus/cts-scaife-inventory-routing` — Merged CTS/Scaife author discovery may return Scaife-only works; CTS get_author_resources/get_work_resources can report no match even when Scaife-native tools can retrieve the work.
-- `perseus/legacy-cts-malformed-navigation` — perseus-mcp 1.0.2 does not validate malformed legacy CTS GetLabel/GetValidReff responses at the provider boundary, so metadata and derived navigation helpers can fail for otherwise valid discovered editions.
+- `perseus/legacy-cts-malformed-navigation` — Legacy CTS metadata and valid-reference responses can be malformed for otherwise valid discovered editions. Perseus MCP 1.1.0 improves validation and fallbacks; navigation still depends on the references available from the provider.
 
 ## Disk, memory, and network
 
