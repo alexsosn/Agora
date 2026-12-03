@@ -477,6 +477,80 @@ class ResolverTests(unittest.TestCase):
                     reviewed,
                 )
 
+    def test_conflicting_module_parent_revisions_fail_before_acquisition(self):
+        from dataclasses import replace
+        from unittest.mock import Mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = self._local_module_catalog(root, dependencies=(
+                {"repository": str(root), "ref": "a" * 40, "role": "parent-base"},
+            ))
+            parent = catalog.get("fixture")
+            first = catalog.get("fixture-local")
+            other = replace(first, id="other", dependencies=(
+                {"repository": str(root), "ref": "b" * 40, "role": "parent-base"},
+            ))
+            store = Mock()
+            resolver = ContextFabricResolver(Catalog((parent, first, other)), store)
+            # Preflight itself is pure: conflicting pins cannot cause acquisition.
+            with self.assertRaisesRegex(ValueError, "incompatible parent revisions"):
+                resolver._module_parent_requirements(
+                    parent.id, (first.id, other.id), "2.0", None,
+                )
+            store.assert_not_called()
+            self.assertEqual(store.method_calls, [])
+            same = replace(other, dependencies=first.dependencies)
+            resolver = ContextFabricResolver(Catalog((parent, first, same)), store)
+            self.assertEqual(
+                resolver._module_parent_requirements(parent.id, (first.id, same.id), None, None),
+                ("a" * 40, "2.0"),
+            )
+
+    def test_scoped_module_can_use_historical_version_despite_new_default_path(self):
+        from dataclasses import replace
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = GitStoreTests()._make_repository(root)
+            reviewed = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            tf = source / "tf" / "3.0"
+            tf.mkdir()
+            (tf / "otype.tf").write_text("@node\n", encoding="utf-8")
+            (tf / "word.tf").write_text("new version\n", encoding="utf-8")
+            GitStoreTests._commit(source, "promote corpus")
+            latest = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            base_catalog = self._local_module_catalog(source, dependencies=(
+                {"repository": str(source), "ref": reviewed, "role": "parent-base"},
+            ))
+            catalog = Catalog((
+                replace(base_catalog.get("fixture"), ref=latest, tf_path="tf/3.0"),
+                base_catalog.get("fixture-local"),
+            ))
+            store = GitStore(root / "cache")
+            local = store.local_feature_module_path("fixture-local", "tf/2.0")
+            local.mkdir(parents=True)
+            (local / "addon.tf").write_text("local\n", encoding="utf-8")
+            resolver = ContextFabricResolver(catalog, store)
+            self.assertEqual(resolver.prepare("fixture").version, "3.0")
+            with store.source_policy("require-fresh") as policy:
+                scoped = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+                self.assertEqual(policy.selections["fixture"].revision, reviewed)
+                self.assertTrue(policy.selections["fixture"].source_revision_verified)
+            self.assertEqual((scoped.version, scoped.source_revision), ("2.0", reviewed))
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+                self.assertEqual(resolver.prepare_with_modules(
+                    "fixture", modules=["fixture-local"]
+                ).source_revision, reviewed)
+            with self.assertRaisesRegex(ValueError, "not compatible"):
+                resolver.prepare_with_modules("fixture", version="3.0", modules=["fixture-local"])
+
     def test_collection_members_are_discovered_and_loaded_individually(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
