@@ -52,10 +52,10 @@ def fixture(root: Path):
         id="cuc-burns", kind="feature-module", parent="cuc",
         acquisition_strategy="local-module", tf_path="tf/0.2.8",
         parent_versions=("0.2.8",),
-        dependencies=({"role": "parent-base", "ref": REVISION},),
+        dependencies=({"role": "parent-base", "ref": REVISION, "repository": "example/cuc"},),
         materializer={"plugin": "fixture", "id": "burns-cuc-module"},
     )
-    parent = SimpleNamespace(id="cuc", kind="corpus", ref=REVISION, tf_path="tf/0.2.8")
+    parent = SimpleNamespace(id="cuc", kind="corpus", ref=REVISION, tf_path="tf/0.2.8", repository="example/cuc")
     catalog = mock.Mock()
     catalog.get.side_effect = {"cuc-burns": module, "cuc": parent}.__getitem__
     resolver = SimpleNamespace(catalog=catalog, store=store)
@@ -183,12 +183,28 @@ class RegisteredLocalPublicationRed3e(unittest.TestCase):
                 (target / "burns_headword_1.tf").read_text(encoding="utf-8"),
             )
 
+    def test_publication_uses_module_pin_not_default_corpus_ref_or_path(self):
+        for default_ref in (None, "f" * 40):
+            with self.subTest(default_ref=default_ref), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                def mutate(module, parent, store):
+                    parent.ref = default_ref
+                    parent.tf_path = "tf/0.4.0"
+                def produce(**kwargs):
+                    self.assertEqual(kwargs["required_parent_revision"], REVISION)
+                    self.assertEqual(kwargs["requested_version"], "0.2.8")
+                    return kwargs["output"]
+                _, target, run, result = self.invoke(root, mutate=mutate, producer=produce)
+                self.assertEqual(result, target)
+                run.assert_called_once()
+
     def test_bad_catalog_and_producer_mappings_fail_before_execution(self):
         cases = [
             ("kind", lambda m,p,s: setattr(m, "kind", "corpus")),
             ("local-module", lambda m,p,s: setattr(m, "acquisition_strategy", "repository")),
             ("parent-version", lambda m,p,s: setattr(m, "parent_versions", ("0.2.7",))),
-            ("parent-ref", lambda m,p,s: setattr(p, "ref", "f"*40)),
+            ("module-ref", lambda m,p,s: setattr(m, "dependencies", ({"role": "parent-base", "ref": "HEAD", "repository": p.repository},))),
+            ("module-repository", lambda m,p,s: setattr(m, "dependencies", ({"role": "parent-base", "ref": REVISION, "repository": "example/wrong"},))),
             ("parent-kind", lambda m,p,s: setattr(p, "kind", "collection")),
             ("missing-tf-path", lambda m,p,s: setattr(m, "tf_path", None)),
             ("traversal-tf-path", lambda m,p,s: setattr(m, "tf_path", "../escape")),

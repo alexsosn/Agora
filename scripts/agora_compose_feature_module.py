@@ -39,6 +39,7 @@ def resolve_managed_parent(
     resolver: Any,
     *,
     requested_version: str | None = None,
+    required_parent_revision: str | None = None,
 ) -> ParentBinding:
     """Resolve one declared corpus dependency to a verified managed snapshot.
 
@@ -72,7 +73,14 @@ def resolve_managed_parent(
             f"accepted versions: {', '.join(allowed_versions)}"
         )
 
-    prepared = resolver.prepare(resource_id, version=version)
+    if required_parent_revision is None:
+        prepared = resolver.prepare(resource_id, version=version)
+    else:
+        if not _COMMIT_RE.fullmatch(required_parent_revision):
+            raise ValueError("required parent revision must be an immutable commit id")
+        prepared = resolver.prepare_required_parent(
+            resource_id, version=version, required_revision=required_parent_revision,
+        )
     if (
         prepared.resource_id != resource_id
         or prepared.member_id is not None
@@ -82,6 +90,8 @@ def resolve_managed_parent(
     revision = prepared.source_revision
     if not isinstance(revision, str) or not _COMMIT_RE.fullmatch(revision):
         raise ValueError("resolved parent must have an immutable source revision")
+    if required_parent_revision is not None and revision.casefold() != required_parent_revision.casefold():
+        raise ValueError("resolved parent differs from required module revision")
 
     # Check both structural cache identity and the actual path: a real TF
     # directory outside snapshots cannot be promoted to a trusted resource.
@@ -131,6 +141,7 @@ def materialize_managed_feature_module(
     source: Path | None,
     output: Path,
     requested_version: str | None = None,
+    required_parent_revision: str | None = None,
     install_root: Path | None = None,
     registry_path: Path | None = None,
 ) -> Path:
@@ -158,9 +169,10 @@ def materialize_managed_feature_module(
             f"materializer {materializer_id!r} has no parent_input; "
             "it is not a parent-dependent feature module"
         )
-    binding = resolve_managed_parent(
-        spec, resolver, requested_version=requested_version,
-    )
+    kwargs = {"requested_version": requested_version}
+    if required_parent_revision is not None:
+        kwargs["required_parent_revision"] = required_parent_revision
+    binding = resolve_managed_parent(spec, resolver, **kwargs)
     # GitStore.acquire_cache_lease validates that the exact managed object
     # still exists and is a valid corpus snapshot. Eviction cannot race the
     # converter while this shared lease is held.
@@ -345,29 +357,23 @@ def _plan_requested_feature_module(
             f"module {module_id!r} TF path {module.tf_path!r} is inconsistent "
             f"with selected parent version {version!r}"
         )
-    if not isinstance(parent.tf_path, str) or (
-        PurePosixPath(parent.tf_path).name != version
-    ):
-        raise ValueError("catalog parent default TF path differs from chosen version")
-
-    # Version compatibility alone never proves the node identity: a materialized
-    # weft is valid only against the actual pinned parent source tree.
-    if (
-        not isinstance(parent.ref, str)
-        or not _COMMIT_RE.fullmatch(parent.ref)
-    ):
-        raise ValueError("parent corpus has no pinned immutable source revision")
-    pinned = tuple(
-        dependency.get("ref")
-        for dependency in module.dependencies
+    # Trust the reviewed module dependency, not the parent's default
+    # corpus revision/path. These can legitimately differ after promotion.
+    dependencies = tuple(
+        dependency for dependency in module.dependencies
         if dependency.get("role") == "parent-base"
     )
-    if not pinned or any(
-        not isinstance(revision, str)
-        or revision.casefold() != parent.ref.casefold()
-        for revision in pinned
+    if not dependencies or any(
+        not isinstance(dependency.get("ref"), str)
+        or not _COMMIT_RE.fullmatch(dependency["ref"])
+        or dependency.get("repository") != parent.repository
+        for dependency in dependencies
     ):
-        raise ValueError("feature module parent-base revision differs from catalog parent")
+        raise ValueError("feature module must declare an immutable parent-base revision in the parent repository")
+    revisions = {dependency["ref"].casefold() for dependency in dependencies}
+    if len(revisions) != 1:
+        raise ValueError("feature module has incompatible parent-base revisions")
+    required_revision = revisions.pop()
 
     # Check the *actual installed* producer declaration rather than trusting an
     # arbitrary caller-supplied plugin/materializer pair for this module ID.
@@ -420,7 +426,7 @@ def _plan_requested_feature_module(
         materializer_id=materializer_id,
         source=source,
         parent_id=module.parent,
-        parent_revision=parent.ref,
+        parent_revision=required_revision,
         version=version,
         output=output,
         lock_path=lock_path,
@@ -477,6 +483,7 @@ def materialize_requested_feature_module(
             source=source,
             output=plan.output,
             requested_version=plan.version,
+            required_parent_revision=plan.parent_revision,
             install_root=install_root,
             registry_path=registry_path,
         )
@@ -665,7 +672,8 @@ def materialize_requested_feature_modules(
         # publication of modules from the first group.
         for (parent_id, version, revision), parent_plans in groups.items():
             binding = resolve_managed_parent(
-                parent_plans[0].spec, resolver, requested_version=version
+                parent_plans[0].spec, resolver, requested_version=version,
+                required_parent_revision=revision,
             )
             if (
                 binding.resource_id != parent_id
