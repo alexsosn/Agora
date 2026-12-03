@@ -16,7 +16,7 @@ Browse the [generated scholarly resource catalog](../resources.md) for registere
 
 ## What connects or runs
 
-Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.9 with the Context-Fabric 0.5.7 Python engine; corpora remain external and are materialized only when selected.
+Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.9 with the Context-Fabric 0.5.8 Python engine; corpora remain external and are materialized only when selected.
 
 ## Local and remote behavior
 

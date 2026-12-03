@@ -292,7 +292,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
             project = tomllib.load(fh)["project"]
         self.assertEqual(project["requires-python"], ">=3.13")
         self.assertIn("cfabric-mcp==0.1.9", project["dependencies"])
-        self.assertIn("context-fabric==0.5.7", project["dependencies"])
+        self.assertIn("context-fabric==0.5.8", project["dependencies"])
         self.assertIn("PyYAML>=6.0,<7", project["dependencies"])
         self.assertEqual(
             project["scripts"]["agora-context-fabric-mcp"],

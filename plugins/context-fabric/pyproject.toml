@@ -9,7 +9,8 @@ description = "Agora resource discovery and lazy loading for Context-Fabric MCP"
 requires-python = ">=3.13"
 dependencies = [
   "cfabric-mcp==0.1.9",
-  "context-fabric==0.5.7",
+  # 0.5.8 keeps the CFM v1 cache format used by Agora's release loaders.
+  "context-fabric==0.5.8",
   "PyYAML>=6.0,<7",
   "portalocker[win32]==4.3.0",
   # cryptography ships no CPython macOS x86_64 wheel after 42.x, so Intel Macs

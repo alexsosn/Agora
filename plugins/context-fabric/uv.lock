@@ -23,7 +23,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "cfabric-mcp", specifier = "==0.1.9" },
-    { name = "context-fabric", specifier = "==0.5.7" },
+    { name = "context-fabric", specifier = "==0.5.8" },
     { name = "cryptography", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = "<43" },
     { name = "portalocker", extras = ["win32"], specifier = "==4.3.0" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
@@ -167,15 +167,15 @@ wheels = [
 
 [[package]]
 name = "context-fabric"
-version = "0.5.7"
+version = "0.5.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ce/13/5413f553df9bb6c4763da841e357564f9b3017e836911e7fba149b1081ba/context_fabric-0.5.7.tar.gz", hash = "sha256:818fbbea221d893b11c033147ee4393606276031951d87e55b08e9e4434ffd2e", size = 142680, upload-time = "2026-01-15T23:08:32.69Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/00/60/d39ea4faa24235af35475252d900d4d95aa0364e57869cf1272527c4d9bf/context_fabric-0.5.8.tar.gz", hash = "sha256:7d48c42d627b9cfad826cf7edb19389a3bf18feb33cca44c355173f109466e0b", size = 143233, upload-time = "2026-10-14T17:11:07.567Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ce/b9/2d45dd257773c3eb160f70d62545173f0117ea734242ac00eab803a7fa3d/context_fabric-0.5.7-py3-none-any.whl", hash = "sha256:7c28df151528aeaf9da8b7a397e88fc35eddc740de2cf2cae1dc0034769b9302", size = 160879, upload-time = "2026-01-15T23:08:31.242Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/ac/2911b94112e6399e6fad944d099050a30a54828543fa0788b76c7da5f608/context_fabric-0.5.8-py3-none-any.whl", hash = "sha256:2ba8b276d93a9adf01e2cdd0e5ff3854222353315a85383564dba2d5933fb4d6", size = 161379, upload-time = "2026-10-14T17:11:06.167Z" },
 ]
 
 [[package]]
