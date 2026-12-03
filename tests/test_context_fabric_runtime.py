@@ -551,6 +551,48 @@ class ResolverTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not compatible"):
                 resolver.prepare_with_modules("fixture", version="3.0", modules=["fixture-local"])
 
+    def test_registry_pinned_module_never_accepts_stale_cached_module_source(self):
+        from dataclasses import replace
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parent_source = GitStoreTests()._make_repository(root)
+            module_source = GitStoreTests()._make_module_repository(root)
+            parent_revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=parent_source, text=True
+            ).strip()
+            old_module_revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=module_source, text=True
+            ).strip()
+            store = GitStore(root / "cache")
+            base = self._local_module_catalog(parent_source, dependencies=(
+                {"repository": str(parent_source), "ref": parent_revision, "role": "parent-base"},
+            ))
+            parent = base.get("fixture")
+            module = replace(base.get("fixture-local"), repository=str(module_source),
+                             acquisition_strategy="repository", ref=old_module_revision)
+            resolver = ContextFabricResolver(Catalog((parent, module)), store)
+            initial = resolver.prepare_with_modules(parent.id, modules=[module.id])
+            self.assertEqual(initial.modules[0].source_revision, old_module_revision)
+            (module_source / "tf/2.0/addon.tf").write_text("new module\n", encoding="utf-8")
+            GitStoreTests._commit(module_source, "promote module")
+            new_module_revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=module_source, text=True
+            ).strip()
+            new_module = replace(module, ref=new_module_revision)
+            resolver = ContextFabricResolver(Catalog((parent, new_module)), store)
+            with store.source_policy("offline"):
+                with self.assertRaisesRegex((ValueError, RuntimeError), "revision"):
+                    resolver.prepare_with_modules(parent.id, modules=[module.id])
+            updated = resolver.prepare_with_modules(parent.id, modules=[module.id])
+            self.assertEqual(updated.modules[0].source_revision, new_module_revision)
+            self.assertEqual((updated.path / "addon.tf").read_text(encoding="utf-8"), "new module\n")
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare_with_modules(
+                    parent.id, modules=[module.id]
+                ).modules[0].source_revision, new_module_revision)
+
     def test_collection_members_are_discovered_and_loaded_individually(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
