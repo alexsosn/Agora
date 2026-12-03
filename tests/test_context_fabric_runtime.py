@@ -477,6 +477,40 @@ class ResolverTests(unittest.TestCase):
                     reviewed,
                 )
 
+    def test_offline_module_reuse_retains_required_ref_after_default_refresh(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = GitStoreTests()._make_repository(root)
+            reviewed = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=source, text=True
+            ).strip()
+            store = GitStore(root / "cache")
+            local = store.local_feature_module_path("fixture-local", "tf/2.0")
+            local.mkdir(parents=True)
+            (local / "addon.tf").write_text("local\n", encoding="utf-8")
+            catalog = self._local_module_catalog(source, dependencies=(
+                {"repository": str(source), "ref": reviewed, "role": "parent-base"},
+            ))
+            resolver = ContextFabricResolver(catalog, store)
+            self.assertEqual(resolver.prepare("fixture").source_revision, reviewed)
+            # No previous online opt-in has created a scoped ref.
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare_with_modules(
+                    "fixture", modules=["fixture-local"]
+                ).source_revision, reviewed)
+            (source / "tf" / "2.0" / "word.tf").write_text("new default\n", encoding="utf-8")
+            GitStoreTests._commit(source, "move default")
+            latest = resolver.prepare("fixture").source_revision
+            self.assertNotEqual(reviewed, latest)
+            with store.source_policy("offline"):
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+                reopened = resolver.prepare_with_modules("fixture", modules=["fixture-local"])
+                self.assertEqual(reopened.source_revision, reviewed)
+                self.assertEqual((reopened.path / "word.tf").read_text(encoding="utf-8"), "version-2.0\n")
+                self.assertEqual(resolver.prepare("fixture").source_revision, latest)
+
     def test_conflicting_module_parent_revisions_fail_before_acquisition(self):
         from dataclasses import replace
         from unittest.mock import Mock
