@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 
 from scripts.smoke_ontotf_context_fabric import (
-    SOURCE_REVISION, TARGET, select_mapping, check_source, build_template, call,
+    SOURCE_REVISION, TARGET, select_mapping, check_source, build_template, call, prepare_source,
 )
 
 
@@ -32,6 +32,34 @@ class OntoTFContextFabricSmokeTests(unittest.TestCase):
 
         with self.assertRaises(TimeoutError):
             asyncio.run(call(SlowSession(), "ontotf", "lookup", {}, timeout=0.01))
+
+    def test_cold_prepare_refreshes_then_checks_pinned_revision(self):
+        row = self.mapping()
+        calls = []
+        class Session:
+            async def call_tool(self, tool, *, arguments):
+                calls.append((tool, arguments))
+                return SimpleNamespace(is_error=False, structured_content={
+                    "resource_id": "extrabiblical", "version": "0.2",
+                    "source_revision": SOURCE_REVISION, "logical_name": "extrabiblical@0.2",
+                    "modules": [], "source_revision_verified": True,
+                })
+        pinned = asyncio.run(prepare_source(Session(), row))
+        self.assertEqual(calls, [("prepare_corpus", {
+            "resource_id": "extrabiblical", "version": "0.2", "source_mode": "require-fresh",
+        })])
+        self.assertEqual(pinned, {"resource_id": "extrabiblical", "version": "0.2",
+                                  "source_revision": SOURCE_REVISION})
+
+        class ChangedSource:
+            async def call_tool(self, tool, *, arguments):
+                return SimpleNamespace(is_error=False, structured_content={
+                    "resource_id": "extrabiblical", "version": "0.2",
+                    "source_revision": "a" * 40, "logical_name": "extrabiblical@0.2",
+                    "modules": [], "source_revision_verified": True,
+                })
+        with self.assertRaises(RuntimeError):
+            asyncio.run(prepare_source(ChangedSource(), row))
 
     def test_selects_returned_exact_native_selector(self):
         row = self.mapping()
