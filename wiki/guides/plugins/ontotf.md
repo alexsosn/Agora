@@ -50,7 +50,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-The plugin is experimental in Agora until generated launch paths have been observed. The server does not establish individual cross-corpus identity, authenticate corpus bytes, align tokens or write mappings. An unmapped selector is not evidence that a phenomenon is absent.
+The plugin is experimental in Agora until generated launch paths have been observed. The server does not establish individual cross-corpus identity, authenticate corpus bytes, align tokens or write mappings. An unmapped selector is not evidence that a phenomenon is absent. Upstream authored code and mapping metadata are MIT; bundled OLiA ontology data are CC BY 3.0. Corpus data have independent rights.
 
 Registered plugin-level advisories:
 
@@ -65,7 +65,7 @@ The canonical runtime and data mode are local; disk and memory use depend on the
 The plugin registry records:
 
 - `software`: `MIT`
-- `data`: `CC-BY-3.0`
+- `data`: `component-specific`
 - `service_terms`: `upstream-dependent`
 
 These fields describe the plugin/software/service boundary. Corpus, edition, annotation, or hosted-data rights can remain resource- or upstream-specific.

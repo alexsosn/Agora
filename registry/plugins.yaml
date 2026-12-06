@@ -343,7 +343,7 @@ plugins:
         args: ["--python","3.12","--constraint","runtime-constraints.txt","--from","ontotf[mcp] @ git+https://github.com/alexsosn/ontoTF.git@51f18f30efaf5479e0db2bb3d7d494754d31f9e6","ontotf-mcp"]
   data_mode: local
   capabilities: [ontology-lookup, semantic-mapping, cross-corpus-interoperability]
-  licenses: {software: MIT, data: CC-BY-3.0, service_terms: upstream-dependent}
+  licenses: {software: MIT, data: component-specific, service_terms: upstream-dependent}
   verification:
     status: experimental
     clients:
@@ -372,4 +372,5 @@ plugins:
     notes:
     - Upstream source pin is merged; the upstream PR passed installed-wheel stdio smoke. Agora-generated paths still need their own live observations.
     - The source and MCP SDK are pinned; the constraint is not a full transitive lock.
+    - Upstream authored mapping metadata and code are MIT; the bundled pinned OLiA ontology is CC BY 3.0.
     - The installed catalog has reviewed category mappings, not verified cross-corpus individual identities. Corpus data are independently acquired through Context-Fabric and retain upstream rights.
