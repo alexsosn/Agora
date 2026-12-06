@@ -94,6 +94,19 @@ async def call(session, plugin: str, tool: str, arguments: dict[str, Any], *, ti
     return _json_object_from_tool_result(result, plugin_id=plugin, tool_name=tool)
 
 
+async def prepare_source(session, mapping: dict[str, Any]) -> dict[str, Any]:
+    # An explicit revision is a cache-only selection in Agora. On a cold
+    # installation refresh the upstream default ref, then fail closed unless
+    # the observed revision agrees with the mapping. Never query a substitute.
+    args = {"resource_id": mapping["corpus"], "version": mapping["corpus_version"]}
+    prepared = await call(session, "context-fabric", "prepare_corpus",
+                          {**args, "source_mode": "require-fresh"}, timeout=180)
+    check_source(prepared, mapping)
+    if prepared.get("source_revision_verified") is not True:
+        raise RuntimeError("Fresh source revision was not verified")
+    return {**args, "source_revision": prepared["source_revision"]}
+
+
 async def run() -> dict[str, Any]:
     # Separate client sessions mirror separately installed plugins. No shared
     # in-process corpus handles, hidden Python API or manually injected mapping.
@@ -132,10 +145,7 @@ async def run() -> dict[str, Any]:
                                       {"resource_id": CORPUS})
                 if resource.get("repository") != mapping["source"]:
                     raise RuntimeError("Context-Fabric resource repository does not match mapping")
-                args = {"resource_id": CORPUS, "version": VERSION,
-                        "source_revision": SOURCE_REVISION}
-                prepared = await call(cf, "context-fabric", "prepare_corpus", args, timeout=180)
-                check_source(prepared, mapping)
+                args = await prepare_source(cf, mapping)
                 loaded = await call(cf, "context-fabric", "load_corpus", {
                     **args, "source_mode": "offline", "features": ["sp", "g_word"],
                     "max_compile_gb": 1.0, "max_compile_minutes": 2.0,
