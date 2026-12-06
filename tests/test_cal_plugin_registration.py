@@ -31,6 +31,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
         providers = _yaml("providers.yaml")["providers"]
         provider = next(item for item in providers if item["id"] == "cal")
         self.assertEqual(plugin["upstream"]["repository"], "alexsosn/CAL-MCP")
+        self.assertTrue(plugin["upstream"]["homepage"].endswith("/v0.2.2"))
         self.assertEqual(plugin["runtime"]["mode"], "local")
         self.assertEqual(plugin["data_mode"], "remote")
         self.assertEqual(plugin["licenses"]["software"], "MIT")
@@ -41,12 +42,12 @@ class CalPluginRegistrationTests(unittest.TestCase):
         for client in ("claude", "codex"):
             self.assertEqual(
                 plugin["verification"]["clients"][client]["status"],
-                "verified" if client == "codex" else "community",
+                "community",
             )
             self.assertEqual(plugin["verification"]["clients"][client]["transport"], "stdio")
             launch = plugin["runtime"]["launch"][client]
             self.assertEqual(launch["command"], "uvx")
-            self.assertEqual(launch["args"][-3:], ["--from", "cal-mcp==0.1.0", "cal-mcp"])
+            self.assertEqual(launch["args"][-3:], ["--from", "cal-mcp==0.2.2", "cal-mcp"])
 
     def test_generated_client_artifacts_are_in_post_one_scope(self) -> None:
         outputs = render_outputs()
@@ -56,7 +57,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
             actual = json.loads(artifact.read_text(encoding="utf-8"))
             target = actual["cal"] if client == "claude" else actual["mcpServers"]["cal"]
             self.assertEqual(target["command"], "uvx")
-            self.assertEqual(target["args"][-3:], ["--from", "cal-mcp==0.1.0", "cal-mcp"])
+            self.assertEqual(target["args"][-3:], ["--from", "cal-mcp==0.2.2", "cal-mcp"])
         self.assertEqual(check_outputs(), [])
 
     def test_cal_user_docs_distinguish_client_specific_live_evidence(self) -> None:
@@ -68,14 +69,14 @@ class CalPluginRegistrationTests(unittest.TestCase):
         )
         self.assertIn("| CAL-MCP |", compatibility)
         self.assertIn("**Community**", compatibility)
-        self.assertIn("**Verified**", compatibility)
+        self.assertIn("0.2.2", compatibility)
         self.assertIn("mcp-live/cal-codex", compatibility)
         self.assertIn("cal@agora", installation)
-        self.assertIn("cal-mcp==0.1.0", installation)
+        self.assertIn("cal-mcp==0.2.2", installation)
 
     def test_upstream_one_call_smoke_contract_is_only_one_cal_lookup(self) -> None:
         guidance = (ROOT / "plugins" / "cal" / "README.md").read_text(encoding="utf-8")
-        self.assertIn("cal-mcp==0.1.0", guidance)
+        self.assertIn("cal-mcp==0.2.2", guidance)
         self.assertIn("cal_lexicon_lookup", guidance)
         self.assertIn('"query": "br"', guidance)
         self.assertIn('"lemma_key": "br N"', guidance)

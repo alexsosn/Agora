@@ -131,7 +131,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
     "cal": {
         "access": (
             "CAL-MCP is a local Python stdio MCP server installed from the published "
-            "`cal-mcp==0.1.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
+            "`cal-mcp==0.2.2` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
             "pages on demand; Agora never downloads or mirrors the CAL text database."
         ),
         "first_success": (
@@ -141,19 +141,19 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "tasks": (
             "Use the published [CAL-MCP integration guide]"
-            "(https://github.com/alexsosn/CAL-MCP/blob/v0.1.0/docs/integrations/standalone-mcp.md) "
+            "(https://github.com/alexsosn/CAL-MCP/blob/v0.2.2/docs/integrations/standalone-mcp.md) "
             "and the [Agora CAL research handoff](../../../plugins/cal/README.md). "
             "Keep lexical ambiguity, citation, editorial status and remote service provenance visible."
         ),
         "cost_note": (
             "A successful lexicon lookup normally makes two real CAL requests: one browse GET "
             "and one entry GET. The upstream client enforces request pacing, rolling caps and "
-            "a cooldown after CAL 429. Do not use multi-page sweeps or unchecked retries."
+            "a cooldown after CAL 403 or 429. Do not use multi-page sweeps or unchecked retries."
         ),
         "limitations": (
-            "The generated Codex stdio path is verified by one observed CAL found/provenance "
-            "lookup, while Claude integration remains community and aggregate plugin status "
-            "is community. Neither guarantees remote CAL availability. CAL data/terms are "
+            "Both generated client paths are community for 0.2.2 pending a version-specific "
+            "downstream live check. The previous Codex lookup verified 0.1.0 only. Neither "
+            "guarantees remote CAL availability. CAL data/terms are "
             "upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage."
         ),
     },
