@@ -11,7 +11,6 @@ import json
 import sys
 import tempfile
 from contextlib import asynccontextmanager
-from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -88,9 +87,10 @@ async def session_for(plugin: str, *, environment: dict[str, str] | None = None)
 
 
 async def call(session, plugin: str, tool: str, arguments: dict[str, Any], *, timeout: int = 45):
-    result = await session.call_tool(
-        tool, arguments=arguments, read_timeout_seconds=timedelta(seconds=timeout)
-    )
+    # The locked SDK v2 forwards timeout values to AnyIO (seconds, not
+    # timedelta). Use our own asyncio deadline, independent of SDK units.
+    async with asyncio.timeout(timeout):
+        result = await session.call_tool(tool, arguments=arguments)
     return _json_object_from_tool_result(result, plugin_id=plugin, tool_name=tool)
 
 

@@ -1,8 +1,10 @@
 """Joint smoke guard tests: reject unsupported mapping/source before native query."""
+import asyncio
 import unittest
+from types import SimpleNamespace
 
 from scripts.smoke_ontotf_context_fabric import (
-    SOURCE_REVISION, TARGET, select_mapping, check_source, build_template,
+    SOURCE_REVISION, TARGET, select_mapping, check_source, build_template, call,
 )
 
 
@@ -15,6 +17,21 @@ class OntoTFContextFabricSmokeTests(unittest.TestCase):
             "scope": "category", "target": TARGET,
             "evidence": "https://github.com/ETCBC/extrabiblical/tree/" + SOURCE_REVISION,
         }
+
+    def test_call_does_not_depend_on_sdk_timeout_units(self):
+        class Session:
+            async def call_tool(self, tool, *, arguments):
+                return SimpleNamespace(is_error=False, structured_content={"ok": True})
+
+        self.assertEqual(asyncio.run(call(Session(), "ontotf", "lookup", {}, timeout=1)),
+                         {"ok": True})
+
+        class SlowSession:
+            async def call_tool(self, tool, *, arguments):
+                await asyncio.sleep(10)
+
+        with self.assertRaises(TimeoutError):
+            asyncio.run(call(SlowSession(), "ontotf", "lookup", {}, timeout=0.01))
 
     def test_selects_returned_exact_native_selector(self):
         row = self.mapping()
