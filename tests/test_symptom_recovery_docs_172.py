@@ -40,7 +40,6 @@ EXITS = {
 }
 ISSUES = {
     "sefaria/search-version-duplicates": "sefaria-search-repeats-a-reference",
-    "context-fabric/search-count-cache-cap": "search-count-stops-at-10000",
     "context-fabric/cuc-text-format-discovery": "cuc-text-formats-appear-missing",
     "perseus/legacy-cts-malformed-navigation": "perseus-passage-works-but-navigation-fails",
 }
