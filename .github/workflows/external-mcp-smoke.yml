@@ -33,6 +33,9 @@ on:
       - "plugins/sedra/pyproject.toml"
       - "plugins/sedra/uv.lock"
       - "plugins/sedra/src/**"
+      - "plugins/ontotf/.codex-plugin/mcp.json"
+      - "plugins/ontotf/.claude-plugin/mcp.json"
+      - "plugins/ontotf/runtime-constraints.txt"
       - "verification/mcp-smoke/pyproject.toml"
       - "verification/mcp-smoke/uv.lock"
       - "scripts/generate_marketplaces.py"
@@ -55,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [context-fabric, perseus, sefaria, sedra]
+        plugin: [context-fabric, perseus, sefaria, sedra, ontotf]
 
     steps:
       - name: Check out Agora
@@ -97,7 +100,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [context-fabric, perseus, sefaria, sedra]
+        plugin: [context-fabric, perseus, sefaria, sedra, ontotf]
 
     steps:
       - name: Check out Agora

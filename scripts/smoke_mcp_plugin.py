@@ -96,6 +96,17 @@ SMOKE_CASES: dict[str, SmokeCase] = {
         expected_tools={"lookup_word", "get_lexeme"},
         tool_call=("lookup_word", {"query": "ܐܒܪܐ"}),
     ),
+    "ontotf": SmokeCase(
+        expected_tools={
+            "ontotf_list_corpora", "ontotf_browse_mappings", "ontotf_map_native",
+            "ontotf_find_by_target", "ontotf_correspondences",
+        },
+        tool_call=("ontotf_find_by_target", {
+            "target": "http://purl.org/olia/olia.owl#Noun",
+            "corpus": "extrabiblical", "corpus_version": "0.2",
+            "kind": "value", "limit": 1,
+        }),
+    ),
     "cal": SmokeCase(
         expected_tools={
             "cal_lexicon_lookup",
@@ -825,6 +836,18 @@ async def _exercise_session(
             raise RuntimeError(f"{plugin_id} live tool {tool_name!r} returned an MCP error: {result}")
         if not _tool_has_payload(result):
             raise RuntimeError(f"{plugin_id} live tool {tool_name!r} returned no payload")
+        if plugin_id == "ontotf":
+            value = _json_object_from_tool_result(
+                result, plugin_id=plugin_id, tool_name=tool_name
+            )
+            rows = value.get("mappings")
+            if not isinstance(rows, list) or not rows or not isinstance(rows[0], Mapping):
+                raise RuntimeError("ontoTF representative lookup returned no mapping")
+            row = rows[0]
+            if (row.get("corpus") != "extrabiblical" or row.get("corpus_version") != "0.2"
+                    or row.get("target") != arguments["target"]
+                    or not row.get("evidence") or row.get("scope") != "category"):
+                raise RuntimeError("ontoTF representative mapping lacks requested source or evidence")
         if plugin_id == "cal":
             value = _json_object_from_tool_result(
                 result, plugin_id=plugin_id, tool_name=tool_name

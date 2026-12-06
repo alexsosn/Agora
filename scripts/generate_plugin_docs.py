@@ -18,10 +18,18 @@ TROUBLESHOOTING_EXITS = {
     "perseus": "If passage retrieval works but legacy navigation fails, see [Perseus navigation recovery](../troubleshooting.md#perseus-passage-works-but-navigation-fails).",
     "sefaria": "For repeated search references, see [Sefaria duplicate-reference recovery](../troubleshooting.md#sefaria-search-repeats-a-reference).",
     "sedra": "For failed live word or lexeme lookup, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails).",
+    "ontotf": "For a failed launch, inspect uvx, Python 3.12 and the preserved error. If a mapping version differs from the loaded dataset, stop and inspect the source metadata.",
     "cal": "For HTTP 429, upstream outages, or CAL token/lexicon errors, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails); do not retry aggressively.",
 } 
 
 GUIDANCE: dict[str, dict[str, Any]] = {
+    "ontotf": {
+        "access": "The local ontoTF MCP reads the installed XML mapping catalog. Install Context-Fabric separately to acquire and query corpus data. Catalog IDs and TF dataset versions must be checked against the selected resource.",
+        "first_success": "Discover the reviewed native word selectors for OLiA Noun in ExtraBiblical TF 0.2; report original selectors, source evidence and versions before running a corpus query.",
+        "tasks": "Follow the upstream [agent skill](https://github.com/alexsosn/ontoTF/blob/51f18f30efaf5479e0db2bb3d7d494754d31f9e6/skills/ontotf-mapping/SKILL.md) and [MCP guide](https://github.com/alexsosn/ontoTF/blob/51f18f30efaf5479e0db2bb3d7d494754d31f9e6/docs/agent-mcp.md). Use Context-Fabric for native searches on the actual loaded corpus.",
+        "limitations": "The plugin is experimental in Agora until generated launch paths have been observed. The server does not establish individual cross-corpus identity, authenticate corpus bytes, align tokens or write mappings. An unmapped selector is not evidence that a phenomenon is absent.",
+        "cost_note": "First launch requires package installation from Git and a compatible Python interpreter; mapping lookup itself is local and does not download any corpus.",
+    },
     "context-fabric": {
         "access": (
             "Browse the [generated scholarly resource catalog](../resources.md) for registered "

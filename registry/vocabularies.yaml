@@ -107,3 +107,6 @@ capabilities:
   - linked-text-navigation
   - dictionary-lookup
   - lexeme-lookup
+  - ontology-lookup
+  - semantic-mapping
+  - cross-corpus-interoperability
