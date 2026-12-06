@@ -1,0 +1,57 @@
+"""Joint smoke guard tests: reject unsupported mapping/source before native query."""
+import unittest
+
+from scripts.smoke_ontotf_context_fabric import (
+    SOURCE_REVISION, TARGET, select_mapping, check_source, build_template,
+)
+
+
+class OntoTFContextFabricSmokeTests(unittest.TestCase):
+    def mapping(self):
+        return {
+            "corpus": "extrabiblical", "source": "ETCBC/extrabiblical",
+            "corpus_version": "0.2", "kind": "value", "node": "word",
+            "feature": "sp", "value": "subs", "relation": "exact",
+            "scope": "category", "target": TARGET,
+            "evidence": "https://github.com/ETCBC/extrabiblical/tree/" + SOURCE_REVISION,
+        }
+
+    def test_selects_returned_exact_native_selector(self):
+        row = self.mapping()
+        proper = {**row, "value": "nmpr"}
+        self.assertEqual(select_mapping({"mappings": [proper, row], "next_offset": None}), row)
+        self.assertEqual(build_template(row), "word sp=subs")
+
+    def test_rejects_missing_or_incompatible_evidence_and_unfinished_page(self):
+        row = self.mapping()
+        for changed in (
+            {"corpus_version": "0.3"}, {"source": "Other/repo"}, {"evidence": None},
+            {"evidence": "https://github.com/ETCBC/extrabiblical/tree/master"},
+            {"scope": "entity-candidate"}, {"relation": "related"}, {"value": "subs|nmpr"},
+        ):
+            with self.subTest(changed=changed), self.assertRaises(RuntimeError):
+                select_mapping({"mappings": [{**row, **changed}], "next_offset": None})
+        for result in (
+            {"mappings": [], "next_offset": None},
+            {"mappings": [row, row], "next_offset": None},
+            {"mappings": [row], "next_offset": 1},
+        ):
+            with self.subTest(result=result), self.assertRaises(RuntimeError):
+                select_mapping(result)
+
+    def test_rejects_wrong_loaded_source(self):
+        row = self.mapping()
+        loaded = {"resource_id": "extrabiblical", "version": "0.2",
+                  "source_revision": SOURCE_REVISION, "logical_name": "extrabiblical@0.2",
+                  "modules": []}
+        self.assertEqual(check_source(loaded, row), loaded["logical_name"])
+        for changed in (
+            {"version": "0.3"}, {"source_revision": "a" * 40},
+            {"resource_id": "bhsa"}, {"logical_name": ""}, {"modules": ["overlay"]},
+        ):
+            with self.subTest(changed=changed), self.assertRaises(RuntimeError):
+                check_source({**loaded, **changed}, row)
+
+
+if __name__ == "__main__":
+    unittest.main()
