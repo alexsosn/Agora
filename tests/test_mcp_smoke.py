@@ -90,7 +90,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.0.2",
+                "perseus-mcp==1.1.0",
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -284,7 +284,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(trace["launch"]["args"], list(launch.args))
         self.assertEqual(trace["launch"]["cwd"], "plugins/perseus")
         self.assertEqual(trace["verification_inputs"]["source"]["revision"], "self")
-        self.assertIn("perseus-mcp==1.0.2", trace["verification_inputs"]["resolution"])
+        self.assertIn("perseus-mcp==1.1.0", trace["verification_inputs"]["resolution"])
 
     def test_trace_metadata_remains_useful_outside_github_actions(self):
         trace = build_trace_metadata(

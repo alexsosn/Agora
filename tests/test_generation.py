@@ -133,7 +133,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.0.2",
+                "perseus-mcp==1.1.0",
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -213,7 +213,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.0.2",
+                "perseus-mcp==1.1.0",
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -291,7 +291,8 @@ class MarketplaceGenerationTests(unittest.TestCase):
         with (ROOT / "plugins/context-fabric/pyproject.toml").open("rb") as fh:
             project = tomllib.load(fh)["project"]
         self.assertEqual(project["requires-python"], ">=3.13")
-        self.assertIn("cfabric-mcp==0.1.7", project["dependencies"])
+        self.assertIn("cfabric-mcp==0.1.9", project["dependencies"])
+        self.assertIn("context-fabric==0.5.8", project["dependencies"])
         self.assertIn("PyYAML>=6.0,<7", project["dependencies"])
         self.assertEqual(
             project["scripts"]["agora-context-fabric-mcp"],

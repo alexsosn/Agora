@@ -11,7 +11,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE_SHA = "ed6c7059803ff1adee057f5bd94d3ca661aac187"
+RELEASE_SHA = "039810645f0b606cef07b733ab3867ebb9f1fe12"
 OLD_SHA = "f58b162197ad8f113b7cd6fc0088ae5dd39a096d"
 
 
@@ -30,7 +30,7 @@ class BurnsStableReleasePinTests(unittest.TestCase):
         plugin = self.registry_entry()
         self.assertEqual(plugin["repository"], "alexsosn/CTC-TF")
         self.assertEqual(plugin["ref"], RELEASE_SHA)
-        self.assertEqual(plugin["version"], "0.3.0")
+        self.assertEqual(plugin["version"], "0.3.1")
         self.assertEqual(plugin["release_tracking"], {
             "mode": "github-releases", "channel": "stable", "tag_prefix": "v"
         })

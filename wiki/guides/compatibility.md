@@ -6,11 +6,11 @@ The canonical Agora registry records **client-specific generated MCP integration
 
 | Plugin | Claude Code | Codex | Check before relying on the result |
 |---|---|---|---|
-| Context-Fabric | Verified path (stdio) | Verified path (stdio) | Corpora are acquired separately; a 10,000-result count may be truncated and CUC text-format discovery can omit sign features. |
+| Context-Fabric | Verified path (stdio) | Verified path (stdio) | Corpora are acquired separately. Search result pagination can be truncated and CUC text-format discovery can omit sign features. |
 | Perseus | Verified path (stdio) | Verified path (stdio) | Passage retrieval and Scaife discovery work through a different path than unreliable legacy CTS metadata/navigation. |
 | Sefaria | Verified path (direct SSE) | Verified path (stdio via SSE proxy) | Duplicate version-indexed search references must not be counted as independent occurrences. |
 | SEDRA | Verified path (stdio) | Verified path (stdio) | A successful integration check is not a guarantee of remote service availability or a unique Syriac analysis. |
-| CAL-MCP | **Community** (generated stdio; no observed Claude live operation) | **Community** (0.2.2; live check pending) | Historical 0.1.0 Codex smoke ([run 38234918961](https://github.com/alexsosn/Agora/actions/runs/38234918961)) demonstrates reachability and provenance, not guaranteed remote availability or a measured transport-start count. |
+| CAL-MCP | **Community** (generated stdio startup and discovery) | **Community** (0.2.2; live check pending) | Agora observed one historical Codex lookup with CAL provenance using 0.2.1. |
 
 **ChatGPT web / managed workspaces.** Imported MCP plugins can be labeled **Desktop only**. A Desktop-only plugin **cannot run in ChatGPT web**. Marketplace availability and supported surfaces also depend on the user's **plan** and **workspace** settings and rollout. The Codex generated-path checks above do not establish a ChatGPT web execution path. See the [installation guide](installation.md#chatgpt--managed-codex-workspace-import).
 
@@ -38,11 +38,11 @@ A check with `kind: live` means GitHub Actions observed runtime behavior. It doe
 | Perseus | stdio | stdio | Claude `manifest/perseus-claude` + `mcp-live/perseus-claude`; Codex `mcp-live/perseus-codex` |
 | Sefaria | **direct SSE** | **stdio-via-SSE-proxy** | Claude `manifest/sefaria-claude` + `mcp-live/sefaria-claude`; Codex `mcp-live/sefaria-codex` |
 | SEDRA | stdio | stdio | Claude `manifest/sedra-claude` + `mcp-live/sedra-claude`; Codex `mcp-live/sedra-codex` |
-| CAL-MCP | stdio | stdio | Claude `manifest/cal-claude` (deterministic only); Codex `manifest/cal-codex` + `mcp-live/cal-codex` (historical 0.1.0 lookup; 0.2.2 pending). |
+| CAL-MCP | stdio | stdio | Claude `manifest/cal-claude` (deterministic only); Codex `manifest/cal-codex` + `mcp-live/cal-codex` (historical 0.2.1 lookup; 0.2.2 pending). |
 
 The Claude Sefaria check connects to the generated direct SSE endpoint. It does not silently substitute the Codex `stdio-via-sse-proxy` bridge. Conversely, the Codex check exercises its generated proxy path.
 
-The original four Claude representative-operation checks were registered conservatively at `community` and promoted to `verified` after their generated paths succeeded in live workflow observations. CAL is a **post-1.0 fifth plugin**: its historical 0.1.0 Codex generated path passed a bounded live lexicon lookup with CAL provenance. Both generated paths are community for 0.2.2 pending version-specific live evidence. Thus CAL's aggregate plugin verification stays `community`: Agora defines aggregate status as the weakest supported client status. Provider health is tracked separately and a single live observation cannot guarantee future remote CAL uptime or scholarly data quality.
+The original four Claude representative-operation checks were promoted to `verified` after live workflow observations. For CAL-MCP 0.2.1, the generated Codex path completed a bounded live lexicon lookup. The generated Claude path initialized and listed tools. Both generated paths remain community for 0.2.2 pending version-specific live evidence. The aggregate CAL plugin status remains `community`, the weakest supported client status. Provider health is tracked separately.
 
 ## Agora-owned local runtime platform startup
 
@@ -64,9 +64,8 @@ The registry uses structured `verification.known_issues` entries when a supporte
 | Registry issue | Affected upstream | Current limitation | Safe interpretation |
 |---|---|---|---|
 | `sefaria/search-version-duplicates` | [Sefaria](plugins/sefaria.md) hosted service | Book search can return more than one indexed-version hit for the same textual reference while MCP result rows omit version identity. | Treat duplicate references as ambiguous search hits, deduplicate references for passage selection, retrieve the text/version, and do not use raw row count as an exact occurrence frequency. [Recovery](troubleshooting.md#sefaria-search-repeats-a-reference) |
-| `context-fabric/search-count-cache-cap` | [Context-Fabric](plugins/context-fabric.md), Agora pins `cfabric-mcp==0.1.7` | Count-only search is derived after cached results are capped at 10,000. | A returned count of 10,000 can mean 10,000 or more. Narrow the query or validate an exact aggregate with a corpus-native method. [Recovery](troubleshooting.md#search-count-stops-at-10000) |
-| `context-fabric/cuc-text-format-discovery` | [Context-Fabric](plugins/context-fabric.md), Agora pins `cfabric-mcp==0.1.7` | Generic text-format discovery recognizes paired `fmt:*` metadata and can omit CUC's feature-based Latin/Ugaritic representation. | Inspect the CUC `sign` and `usign` features directly; a negative generic-format result does not mean the representations are absent. [Recovery](troubleshooting.md#cuc-text-formats-appear-missing) |
-| `perseus/legacy-cts-malformed-navigation` | [Perseus](plugins/perseus.md), Agora pins `perseus-mcp==1.0.2` | Legacy CTS `GetLabel`/`GetValidReff` calls can return malformed HTML/template content for otherwise valid discovered editions, breaking derived metadata/navigation helpers. | Passage retrieval and Scaife-backed discovery/search remain separate operations. Do not infer or manufacture neighboring references after a malformed CTS navigation response. Agora does not advertise `cts-navigation` as a provider-wide capability while this is unresolved. [Recovery](troubleshooting.md#perseus-passage-works-but-navigation-fails) |
+| `context-fabric/cuc-text-format-discovery` | [Context-Fabric](plugins/context-fabric.md), Agora pins `cfabric-mcp==0.1.9` | Generic text-format discovery recognizes paired `fmt:*` metadata and can omit CUC's feature-based Latin/Ugaritic representation. | Inspect the CUC `sign` and `usign` features directly; a negative generic-format result does not mean the representations are absent. [Recovery](troubleshooting.md#cuc-text-formats-appear-missing) |
+| `perseus/legacy-cts-malformed-navigation` | [Perseus](plugins/perseus.md), Agora pins `perseus-mcp==1.1.0` | Legacy CTS `GetLabel`/`GetValidReff` calls can return malformed HTML/template content for otherwise valid discovered editions, breaking derived metadata/navigation helpers. | Passage retrieval and Scaife-backed discovery/search remain separate operations. Do not infer or manufacture neighboring references after a malformed CTS navigation response. Agora does not advertise `cts-navigation` as a provider-wide capability while this is unresolved. [Recovery](troubleshooting.md#perseus-passage-works-but-navigation-fails) |
 
 For an observed failure, start from [troubleshooting](installation.md#troubleshooting). For a slow or large Context-Fabric load, use [cache guidance](context-fabric-cache.md) before retrying or deleting local corpus snapshots. Provider-specific notes and safe behavior are linked in the affected-plugin column above.
 

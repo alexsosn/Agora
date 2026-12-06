@@ -69,14 +69,16 @@ class CalPluginRegistrationTests(unittest.TestCase):
         )
         self.assertIn("| CAL-MCP |", compatibility)
         self.assertIn("**Community**", compatibility)
-        self.assertIn("0.2.2", compatibility)
+        cal_row = next(line for line in compatibility.splitlines() if line.startswith("| CAL-MCP |"))
+        self.assertEqual(cal_row.count("**Community**"), 2)
+        self.assertIn("0.2.2", cal_row)
         self.assertIn("mcp-live/cal-codex", compatibility)
         self.assertIn("cal@agora", installation)
         self.assertIn("cal-mcp==0.2.2", installation)
 
     def test_upstream_one_call_smoke_contract_is_only_one_cal_lookup(self) -> None:
         guidance = (ROOT / "plugins" / "cal" / "README.md").read_text(encoding="utf-8")
-        self.assertIn("cal-mcp==0.2.2", guidance)
+        self.assertIn("cal-mcp==0.2.2", guidance.split("## First successful use")[0])
         self.assertIn("cal_lexicon_lookup", guidance)
         self.assertIn('"query": "br"', guidance)
         self.assertIn('"lemma_key": "br N"', guidance)

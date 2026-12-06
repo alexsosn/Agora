@@ -84,7 +84,6 @@ class CompatibilityDecisionFirstContracts(unittest.TestCase):
         )[0]
         issue_links = {
             "sefaria/search-version-duplicates": "[Sefaria](plugins/sefaria.md)",
-            "context-fabric/search-count-cache-cap": "[Context-Fabric](plugins/context-fabric.md)",
             "context-fabric/cuc-text-format-discovery": "[Context-Fabric](plugins/context-fabric.md)",
             "perseus/legacy-cts-malformed-navigation": "[Perseus](plugins/perseus.md)",
         }
@@ -100,7 +99,6 @@ class CompatibilityDecisionFirstContracts(unittest.TestCase):
                        "mcp-live/sefaria-claude", "mcp-live/sefaria-codex",
                        "platform-startup/sedra-macos-x86-64",
                        "sefaria/search-version-duplicates",
-                       "context-fabric/search-count-cache-cap",
                        "context-fabric/cuc-text-format-discovery",
                        "perseus/legacy-cts-malformed-navigation",
                        "provider/service health", "scholarly"):

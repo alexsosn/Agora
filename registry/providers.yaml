@@ -81,6 +81,6 @@ providers:
       evidence:
         - check_id: mcp-live/cal-codex
       notes:
-        - Historical CAL-MCP 0.1.0 Agora Actions run 38234918961 initialized the exact generated CAL Codex stdio path, discovered 36 tools, and returned a found lexicon entry with CAL provenance.
-        - This supports one client-path observation only, not default CAL batch throughput, permanent upstream availability, or independently measured exact transport-start count.
-        - Both client paths remain community for the 0.2.2 pin pending version-specific downstream evidence.
+        - The historical generated Codex stdio path reached CAL through cal-mcp 0.2.1 and returned a found lexicon entry with CAL provenance.
+        - This is evidence for one client path and one lookup.
+        - Both client paths remain community for 0.2.2 pending version-specific downstream live evidence.

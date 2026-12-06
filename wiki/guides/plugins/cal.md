@@ -52,7 +52,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-Both generated client paths are community for 0.2.2 pending a version-specific downstream live check. The previous Codex lookup verified 0.1.0 only. Neither guarantees remote CAL availability. CAL data/terms are upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage.
+Both generated client paths are community for 0.2.2 pending version-specific downstream live evidence. The earlier Codex lookup verified 0.2.1. Neither guarantees remote CAL availability. CAL data/terms are upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage.
 
 Registered plugin-level advisories:
 
@@ -76,7 +76,7 @@ These fields describe the plugin/software/service boundary. Corpus, edition, ann
 
 Start from [symptom-based troubleshooting](../troubleshooting.md), with [compatibility and known limitations](../compatibility.md#current-upstream-limitations) for client and upstream boundaries.
 
-For HTTP 429, upstream outages, or CAL token/lexicon errors, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails); do not retry aggressively.
+For HTTP 403 or 429, upstream outages, or CAL token/lexicon errors, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails); do not retry aggressively.
 
 ## Upstream
 

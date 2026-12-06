@@ -18,7 +18,7 @@ if str(CF_SRC) not in sys.path:
 
 from agora_context_fabric.catalog import Catalog
 
-UPSTREAM_COMMIT = "ed6c7059803ff1adee057f5bd94d3ca661aac187"
+UPSTREAM_COMMIT = "039810645f0b606cef07b733ab3867ebb9f1fe12"
 CUC_COMMIT = "0408967b1808c1f22c69e299d302b1e7b5e26354"
 
 
@@ -35,7 +35,7 @@ class CtcBurnsCanonicalProducerRegistrationRedTests(unittest.TestCase):
         self.assertEqual(p["repository"], "alexsosn/CTC-TF")
         self.assertEqual(p["name"], "Burns contextual feature module for reviewed CUC")
         self.assertEqual(p["ref"], UPSTREAM_COMMIT)
-        self.assertEqual(p["version"], "0.3.0")
+        self.assertEqual(p["version"], "0.3.1")
         self.assertEqual(p["manifest"], "agora.materializer.json")
         self.assertEqual(p["materializers"], ["cuc-burns-csv"])
         self.assertEqual(p["package"], {

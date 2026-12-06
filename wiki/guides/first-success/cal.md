@@ -2,7 +2,7 @@
 
 ## Start after installation
 
-Install the **CAL** plugin through Agora's Claude/Codex marketplace. It starts the pinned `cal-mcp==0.2.2` package locally over stdio and reaches remote [CAL](https://cal.huc.edu/) only when a CAL-backed tool is used. Check that the client lists `cal_lexicon_lookup` and `cal_bibliography_recent` among the 37 released tools. Merely listing tools does not contact CAL.
+Install the **CAL** plugin through Agora’s Claude/Codex marketplace. It starts `cal-mcp==0.2.2` locally over stdio. Check that the client lists `cal_lexicon_lookup` and `cal_bibliography_recent` among its 37 tools. Listing tools requires no request to [CAL](https://cal.huc.edu/).
 
 ## Try this
 
@@ -19,7 +19,7 @@ The installed generated-client stdio transport initializes, advertises the expec
 
 ## Interpretation limits
 
-The software is MIT; CAL's underlying lexical, text and bibliography data and service terms are **upstream-dependent**. A lexicon entry is a dictionary resource, not itself the attestation in a particular manuscript. The provider is remote; CAL-MCP applies pacing, rolling request caps and cooldown after upstream 403 or 429. The historical 0.1.0 generated **Codex** stdio path completed a bounded, provenance-bearing `br N` lookup in [live check 38234918961](https://github.com/alexsosn/Agora/actions/runs/38234918961), but both generated client paths remain **community** for 0.2.2 pending version-specific downstream live evidence, as does the aggregate CAL plugin status. These generated-path checks do not execute the actual-client application or certify CAL's scholarly coverage.
+The software is MIT. The underlying CAL data and service terms are **upstream-dependent**. A lexicon entry describes a dictionary resource. To check a manuscript attestation, follow the citation. The generated Codex stdio configuration completed one provenance-bearing `br N` lookup with 0.2.1 ([historical smoke](https://github.com/alexsosn/Agora/actions/runs/47094349794)). Both Codex and Claude paths and aggregate plugin verification remain **community** for 0.2.2 pending version-specific downstream live evidence. These checks cover generated configurations, not the actual-client application. See the [earlier 0.1.0 smoke](https://github.com/alexsosn/Agora/actions/runs/38234918961).
 
 ## Next steps
 

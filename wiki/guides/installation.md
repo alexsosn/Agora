@@ -79,7 +79,7 @@ Agora intentionally does not vendor third-party runtimes or corpora.
 The current local MCP launch configurations use `uv`/`uvx`:
 
 - Context-Fabric uses `uv run` against the bundled plugin project;
-- Perseus uses `uvx` to run pinned upstream `perseus-mcp==1.0.2`;
+- Perseus uses `uvx` to run pinned upstream `perseus-mcp==1.1.0`;
 - Codex's Sefaria bridge uses `uvx` with pinned `mcp-proxy==0.12.0` and its MCP-SDK compatibility constraint;
 - SEDRA uses `uv run` against the bundled adapter project;
 - CAL uses `uvx` to launch pinned `cal-mcp==0.2.2` as a local stdio server.
@@ -107,7 +107,7 @@ Context-Fabric corpus data remains external to Agora and is acquired lazily only
 You do not need all five plugins for every project.
 
 - Install **Context-Fabric** for local structured querying of registered Text-Fabric corpora and collection members.
-- Install **CAL** to use the published CAL-MCP local stdio server for remote CAL lexical, text and bibliography research. For a bounded first use, see the [CAL lexicon walkthrough](first-success/cal.md); a successful generated Codex path was observed for 0.1.0; both client paths remain community for 0.2.2 pending live evidence.
+- Install **CAL** to use the published CAL-MCP local stdio server for remote CAL lexical, text and bibliography research. For a bounded first use, see the [CAL lexicon walkthrough](first-success/cal.md); a successful generated Codex path was observed for 0.2.1; both client paths remain community for 0.2.2 pending live evidence.
 - Install **Perseus** for live Classics discovery, passage retrieval, and Scaife-backed search.
 - Install **Sefaria** for Jewish texts, translations, links/commentaries, dictionaries, topics, and manuscript resources exposed by the official Sefaria MCP.
 - Install **SEDRA** for Syriac word-form and lexeme lookup against SEDRA IV.
