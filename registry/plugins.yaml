@@ -2,6 +2,7 @@ schema_version: 1
 plugins:
 - id: context-fabric
   name: Context-Fabric
+  icon: ./assets/icon.png
   description: Load, inspect, and query Text-Fabric-format corpora through Context-Fabric MCP.
   disciplines:
   - digital-philology
@@ -77,6 +78,7 @@ plugins:
 
 - id: perseus
   name: Perseus MCP
+  icon: ./assets/icon.png
   description: Access Perseus and Scaife text discovery, CTS passages, and search through tonyjurg/Perseus-mcp.
   disciplines: [classics, digital-philology]
   upstream: {repository: tonyjurg/Perseus-mcp}
@@ -143,6 +145,7 @@ plugins:
 
 - id: sefaria
   name: Sefaria
+  icon: ./assets/icon.png
   description: Search and retrieve Jewish texts and linked resources through the official Sefaria Texts MCP.
   disciplines: [judaica, biblical-studies, digital-philology]
   upstream:
@@ -207,6 +210,7 @@ plugins:
 
 - id: sedra
   name: SEDRA
+  icon: ./assets/icon.png
   description: Syriac lexical and morphological lookup against Beth Mardutho's Syriac Electronic Data Research Archive.
   disciplines: [syriac-studies, semitic-linguistics, digital-philology]
   upstream: {homepage: 'https://sedra.bethmardutho.org/'}
@@ -265,6 +269,7 @@ plugins:
 
 - id: cal
   name: Comprehensive Aramaic Lexicon MCP
+  icon: ./assets/icon.png
   description: Read-only CAL lexical, textual, concordance, Syriac, Targum, and bibliography tools via the published CAL-MCP server.
   disciplines: [semitic-linguistics, syriac-studies, biblical-studies, digital-philology]
   upstream:
