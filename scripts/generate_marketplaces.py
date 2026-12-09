@@ -69,6 +69,17 @@ def codex_plugin_manifest(
     author: dict[str, str] = {"name": publisher["name"]}
     if publisher.get("url"):
         author["url"] = publisher["url"]
+    interface = {
+        "displayName": plugin["name"],
+        "shortDescription": plugin["description"],
+        "longDescription": plugin["description"],
+        "developerName": publisher["name"],
+        "category": PLUGIN_CATEGORY,
+        "websiteURL": marketplace["repository"],
+    }
+    if "icon" in plugin:
+        interface["logo"] = plugin["icon"]
+        interface["composerIcon"] = plugin["icon"]
     return {
         "name": plugin["id"],
         "version": version,
@@ -79,14 +90,7 @@ def codex_plugin_manifest(
         "license": marketplace["license"],
         "keywords": keyword_list(plugin),
         "mcpServers": "./.codex-plugin/mcp.json",
-        "interface": {
-            "displayName": plugin["name"],
-            "shortDescription": plugin["description"],
-            "longDescription": plugin["description"],
-            "developerName": publisher["name"],
-            "category": PLUGIN_CATEGORY,
-            "websiteURL": marketplace["repository"],
-        },
+        "interface": interface,
     }
 
 
@@ -184,6 +188,8 @@ def render_outputs(root: Path = ROOT) -> dict[Path, str]:
 
     for plugin in plugins:
         plugin_root = root / "plugins" / plugin["id"]
+        if "icon" in plugin and not (plugin_root / plugin["icon"]).is_file():
+            raise ValueError(f"{plugin['id']}: missing packaged icon {plugin['icon']}")
         outputs[plugin_root / ".claude-plugin/plugin.json"] = json_text(
             claude_plugin_manifest(plugin, marketplace, version)
         )

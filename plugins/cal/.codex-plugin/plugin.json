@@ -26,6 +26,8 @@
     "longDescription": "Read-only CAL lexical, textual, concordance, Syriac, Targum, and bibliography tools via the published CAL-MCP server.",
     "developerName": "Agora contributors",
     "category": "Education & Research",
-    "websiteURL": "https://github.com/alexsosn/Agora"
+    "websiteURL": "https://github.com/alexsosn/Agora",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
   }
 }
