@@ -322,7 +322,7 @@ plugins:
             environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 449d27aeab87b365266a3f7b25ada824bc48fe28ca683c420150a1de7b9b15fe}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The generated Codex stdio path discovered 39 tools and returned one provenance-bearing CAL lexicon entry with 0.4.0 (run RUNID_PENDING).
+    - The generated Codex stdio path discovered 39 tools and returned one provenance-bearing CAL lexicon entry with 0.4.0 (run 48891824393).
     - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.
     - cal_token_analysis_api needs the user's own CAL_API_KEY in the server environment; Agora's launchers set none and keyed use is not verified.

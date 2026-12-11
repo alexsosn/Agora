@@ -62,7 +62,7 @@ class FirstSuccessTutorialContracts(unittest.TestCase):
         body = (TUTORIALS / "cal.md").read_text(encoding="utf-8")
         self.assertEqual("verified", cal["verification"]["clients"]["codex"]["status"])
         self.assertIn("0.4.0", body)
-        self.assertIn("RUNID_PENDING", body)
+        self.assertIn("48891824393", body)
         self.assertEqual("community", cal["verification"]["clients"]["claude"]["status"])
         self.assertEqual("community", cal["verification"]["status"])
         self.assertIn("Codex", body)

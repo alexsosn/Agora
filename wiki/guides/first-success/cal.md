@@ -19,7 +19,7 @@ The installed generated-client stdio transport initializes, advertises the expec
 
 ## Interpretation limits
 
-The software is MIT. The underlying CAL data and service terms are **upstream-dependent**. A lexicon entry describes a dictionary resource. To check a manuscript attestation, follow the citation. The generated Codex stdio configuration completed one provenance-bearing `br N` lookup with 0.4.0 ([smoke](https://github.com/alexsosn/Agora/actions/runs/RUNID_PENDING)). Claude and aggregate plugin verification remain **community**. These checks cover generated configurations, not the actual-client application. See the [earlier 0.1.0 smoke](https://github.com/alexsosn/Agora/actions/runs/38234918961).
+The software is MIT. The underlying CAL data and service terms are **upstream-dependent**. A lexicon entry describes a dictionary resource. To check a manuscript attestation, follow the citation. The generated Codex stdio configuration completed one provenance-bearing `br N` lookup with 0.4.0 ([smoke](https://github.com/alexsosn/Agora/actions/runs/48891824393)). Claude and aggregate plugin verification remain **community**. These checks cover generated configurations, not the actual-client application. See the [earlier 0.1.0 smoke](https://github.com/alexsosn/Agora/actions/runs/38234918961).
 
 ## Next steps
 
