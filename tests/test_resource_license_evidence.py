@@ -29,6 +29,7 @@ class ResourceLicenseEvidenceTests(unittest.TestCase):
         "plugins/sefaria/runtime-constraints.txt",
         "plugins/sedra/uv.lock",
         "plugins/cal/runtime-constraints.txt",
+        "plugins/simtho/runtime-constraints.txt",
         "verification/mcp-smoke/uv.lock",
     )
 

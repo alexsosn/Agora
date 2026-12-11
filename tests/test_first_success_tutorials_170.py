@@ -9,7 +9,7 @@ from scripts import generate_plugin_docs
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "wiki/guides/README.md"
 TUTORIALS = ROOT / "wiki/guides/first-success"
-PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal")
+PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "simtho")
 REQUIRED = {
     "context-fabric": (
         "describe_available_corpus", "prepare_corpus", "load_corpus",
@@ -28,6 +28,7 @@ REQUIRED = {
         "word-form", "lexeme", "ambig",
     ),
     "cal": ("cal_lexicon_lookup", "br N", "found", "provenance", "429"),
+    "simtho": ("simtho_search", "simtho_hit_metadata", "ܕܪܕ", "token_position", "--live", "429"),
 }
 
 

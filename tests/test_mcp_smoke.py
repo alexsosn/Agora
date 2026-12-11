@@ -24,7 +24,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
     def test_smoke_cases_cover_all_v01_plugins(self):
         self.assertEqual(
             set(SMOKE_CASES),
-            {"context-fabric", "perseus", "sefaria", "sedra", "cal"},
+            {"context-fabric", "perseus", "sefaria", "sedra", "cal", "simtho"},
         )
         self.assertEqual(
             SMOKE_CASES["context-fabric"].expected_tools,

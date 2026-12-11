@@ -21,7 +21,8 @@ Agora marketplace
 ├─ Perseus plugin → Perseus/Scaife service
 ├─ Sefaria plugin → Sefaria service
 ├─ SEDRA plugin → SEDRA IV service
-└─ CAL plugin → remote CAL service via local CAL-MCP
+├─ CAL plugin → remote CAL service via local CAL-MCP
+└─ SIMTHO plugin → remote SIMTHO Syriac corpus via local SIMTHO-MCP
 ```
 
 - **Marketplace** — the place from which you discover and install Agora plugins.
@@ -29,7 +30,7 @@ Agora marketplace
 - **Resource/corpus** — a scholarly dataset selected through a plugin when that plugin offers multiple datasets.
 - **Skill** — research guidance used by the agent to apply existing plugin/resource capabilities and conventions correctly.
 
-For BHSA, **install Context-Fabric**. BHSA is a corpus/resource, **not a plugin**. Perseus, Sefaria, SEDRA, and CAL usually work by installing their plugin and using the corresponding remote service directly; CAL launches a local published stdio adapter.
+For BHSA, **install Context-Fabric**. BHSA is a corpus/resource, **not a plugin**. Perseus, Sefaria, SEDRA, CAL and SIMTHO usually work by installing their plugin and using the corresponding remote service directly; CAL and SIMTHO launch local published stdio adapters.
 
 ## Get started
 
@@ -46,6 +47,7 @@ The current [plugin chooser](../../README.md#choosing-a-plugin) maps common rese
 - [Sefaria](plugins/sefaria.md)
 - [SEDRA](plugins/sedra.md)
 - [CAL](plugins/cal.md)
+- [SIMTHO](plugins/simtho.md)
 
 Each page uses the same structure for capabilities, local/remote behavior, installation, first success, limitations, costs, licensing, troubleshooting, and upstream links.
 
@@ -55,7 +57,7 @@ Use the [generated scholarly resource catalog](resources.md) to browse the curre
 
 Installing Context-Fabric does not download every corpus. Collection members are discovered after installation rather than copied wholesale into the static catalog. For an unfamiliar or potentially large corpus, use the [safe first-load workflow](context-fabric-cache.md#recommended-first-load-workflow) before loading it.
 
-Perseus, Sefaria, SEDRA and CAL primarily expose remote scholarly services rather than the same local corpus-selection model, so resource selection differs by plugin.
+Perseus, Sefaria, SEDRA, CAL and SIMTHO primarily expose remote scholarly services rather than the same local corpus-selection model, so resource selection differs by plugin.
 
 For corpus-specific interpretation and reproducibility, use the [scholarly guidance](scholarly-guidance.md) index. It links to maintained skill sections rather than copying them.
 
@@ -68,6 +70,7 @@ Start after installation with a bounded walkthrough:
 - [Sefaria / Genesis](first-success/sefaria.md)
 - [SEDRA / Syriac lexicon](first-success/sedra.md)
 - [CAL / Aramaic lexicon](first-success/cal.md)
+- [SIMTHO / Syriac corpus](first-success/simtho.md)
 
 
 The current [example prompts](../../README.md#example-prompts) are starting points, not full step-by-step tutorials. They show the intended level of research request while preserving source-specific caveats such as schema inspection and ambiguity handling.

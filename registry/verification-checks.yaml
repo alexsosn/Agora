@@ -73,6 +73,24 @@ checks:
       job: live-cal
       matrix: {plugin: cal}
       artifact: mcp-smoke-cal
+  - id: manifest/simtho-claude
+    kind: deterministic
+    plugin: simtho
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_simtho_claude_mcp_runs_pinned_upstream_release
+  - id: manifest/simtho-codex
+    kind: deterministic
+    plugin: simtho
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_simtho_codex_mcp_runs_pinned_upstream_release
 
   - id: mcp-live/context-fabric-codex
     kind: live
