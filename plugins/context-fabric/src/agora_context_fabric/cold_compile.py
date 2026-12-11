@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .load_safety import cfm_version_dir, directory_bytes
+from .load_safety import directory_bytes
 
 
 @dataclass(frozen=True)
@@ -66,7 +66,7 @@ class ColdCompileSupervisor:
     def __init__(
         self,
         *,
-        cfm_version: str,
+        output_directory: Callable[[Path], Path] | None = None,
         poll_interval: float = 0.5,
         terminate_grace_seconds: float = 2.0,
         popen: Callable[..., Any] | None = None,
@@ -78,9 +78,7 @@ class ColdCompileSupervisor:
             raise ValueError("poll_interval must be >= 0")
         if terminate_grace_seconds < 0:
             raise ValueError("terminate_grace_seconds must be >= 0")
-        if not cfm_version:
-            raise ValueError("cfm_version is required")
-        self.cfm_version = str(cfm_version)
+        self._output_directory = output_directory
         self.poll_interval = float(poll_interval)
         self.terminate_grace_seconds = float(terminate_grace_seconds)
         self._popen = popen or subprocess.Popen
@@ -91,14 +89,39 @@ class ColdCompileSupervisor:
     def _free_bytes(self, path: Path) -> int:
         return int(self._disk_usage(path).free)
 
-    def _observations(self, path: Path, started: float) -> dict[str, Any]:
+    def _observations(
+        self, output_directory: Path, disk_path: Path, started: float
+    ) -> dict[str, Any]:
         return {
             "elapsed_seconds": max(0.0, self._monotonic() - started),
-            "observed_compiled_bytes": directory_bytes(
-                cfm_version_dir(path, self.cfm_version)
-            ),
-            "observed_free_bytes": self._free_bytes(path),
+            "observed_compiled_bytes": directory_bytes(output_directory),
+            "observed_free_bytes": self._free_bytes(disk_path),
         }
+
+    def _compile_destination(
+        self, source: Path, artifact_path: Path | None
+    ) -> tuple[Path, Path, Path | None]:
+        if artifact_path is None:
+            if self._output_directory is None:
+                raise ValueError("an output directory or explicit artifact path is required")
+            # Legacy caller supplies its engine-specific output location.
+            return self._output_directory(source), source, None
+
+        # The caller owns a fresh staging directory, separate from native
+        # input. Monitor the whole directory (including temporary files), on
+        # its actual filesystem. Never clean or publish another owner's data.
+        artifact = Path(artifact_path)
+        stage = artifact.parent
+        if stage.is_symlink() or not stage.is_dir():
+            raise ValueError("explicit compile requires an existing private staging directory")
+        stage = stage.resolve(strict=True)
+        source = source.resolve(strict=True)
+        if stage.is_relative_to(source) or source.is_relative_to(stage):
+            raise ValueError("explicit compile staging must be separate from native source")
+        if any(stage.iterdir()):
+            raise ValueError("explicit compile staging directory must be empty")
+        artifact = stage / artifact.name
+        return stage, stage, artifact
 
     @staticmethod
     def _read_diagnostic(path: Path) -> dict[str, Any] | None:
@@ -177,7 +200,15 @@ class ColdCompileSupervisor:
         min_free_bytes: int,
         cancel_event: threading.Event,
         progress: Callable[[dict[str, Any]], None] | None = None,
+        artifact_path: Path | None = None,
     ) -> ColdCompileResult:
+        """Run legacy load or explicit public compile in a contained worker.
+
+        For explicit compile the caller supplies an empty, exclusively owned
+        staging directory and is responsible for cleanup and publication.
+        Success only certifies worker completion and observed limits; the
+        caller must still validate/open the artifact through the engine.
+        """
         path = Path(path)
         if compile_budget_bytes <= 0:
             raise ValueError("compile_budget_bytes must be > 0")
@@ -186,7 +217,8 @@ class ColdCompileSupervisor:
         if min_free_bytes < 0:
             raise ValueError("min_free_bytes must be >= 0")
 
-        preflight_free = self._free_bytes(path)
+        output_directory, disk_path, artifact = self._compile_destination(path, artifact_path)
+        preflight_free = self._free_bytes(disk_path)
         required = min_free_bytes + compile_budget_bytes
         if preflight_free < required:
             raise ColdCompileLimitError(
@@ -195,9 +227,7 @@ class ColdCompileSupervisor:
                 f"bytes while preserving {min_free_bytes} bytes of configured host reserve; "
                 "inspect corpus_cache_status and prune_corpus_cache before retrying",
                 reason="preflight-free-space",
-                observed_compiled_bytes=directory_bytes(
-                    cfm_version_dir(path, self.cfm_version)
-                ),
+                observed_compiled_bytes=directory_bytes(output_directory),
                 observed_free_bytes=preflight_free,
                 elapsed_seconds=0.0,
             )
@@ -210,12 +240,15 @@ class ColdCompileSupervisor:
                 elapsed_seconds=0.0,
             )
 
+        arguments = {
+            "path": str(path),
+            "name": logical_name,
+            "features": features,
+        }
+        if artifact is not None:
+            arguments["artifact_path"] = str(artifact)
         payload = json.dumps(
-            {
-                "path": str(path),
-                "name": logical_name,
-                "features": features,
-            },
+            arguments,
             ensure_ascii=False,
             separators=(",", ":"),
         )
@@ -241,7 +274,7 @@ class ColdCompileSupervisor:
             try:
                 while True:
                     return_code = process.poll()
-                    observation = self._observations(path, started)
+                    observation = self._observations(output_directory, disk_path, started)
                     if progress is not None:
                         progress(dict(observation))
 
@@ -283,6 +316,18 @@ class ColdCompileSupervisor:
                     if return_code is not None:
                         process.wait()
                         if return_code == 0:
+                            if artifact is not None and (
+                                artifact.is_symlink() or not artifact.is_file()
+                                or artifact.stat().st_size == 0
+                            ):
+                                raise ColdCompileWorkerError(
+                                    "contained worker did not produce the explicit compiled artifact",
+                                    reason="missing-artifact",
+                                    observed_compiled_bytes=compiled,
+                                    observed_free_bytes=free,
+                                    elapsed_seconds=elapsed,
+                                    worker_exit_code=0,
+                                )
                             return ColdCompileResult(
                                 elapsed_seconds=elapsed,
                                 observed_compiled_bytes=compiled,
