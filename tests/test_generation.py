@@ -40,6 +40,18 @@ class MarketplaceGenerationTests(unittest.TestCase):
     def test_committed_artifacts_are_fresh(self):
         self.assertEqual(check_outputs(), [])
 
+    def test_codex_manifests_reference_packaged_icons(self):
+        outputs = render_outputs()
+        for plugin_id in PLUGIN_IDS:
+            with self.subTest(plugin=plugin_id):
+                plugin_root = ROOT / "plugins" / plugin_id
+                interface = json.loads(
+                    outputs[plugin_root / ".codex-plugin/plugin.json"]
+                )["interface"]
+                self.assertEqual(interface["logo"], "./assets/icon.png")
+                self.assertEqual(interface["composerIcon"], interface["logo"])
+                self.assertTrue((plugin_root / interface["logo"]).is_file())
+
     def test_marketplaces_follow_release_plugin_order(self):
         with (ROOT / "registry/v1.1.yaml").open("r", encoding="utf-8") as fh:
             scope = yaml.safe_load(fh)
