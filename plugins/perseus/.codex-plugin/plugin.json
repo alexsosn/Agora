@@ -23,6 +23,8 @@
     "longDescription": "Access Perseus and Scaife text discovery, CTS passages, and search through tonyjurg/Perseus-mcp.",
     "developerName": "Agora contributors",
     "category": "Education & Research",
-    "websiteURL": "https://github.com/alexsosn/Agora"
+    "websiteURL": "https://github.com/alexsosn/Agora",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
   }
 }
