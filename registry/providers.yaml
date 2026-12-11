@@ -81,6 +81,6 @@ providers:
       evidence:
         - check_id: mcp-live/cal-codex
       notes:
-        - The historical generated Codex stdio path reached CAL through cal-mcp 0.2.1 and returned a found lexicon entry with CAL provenance.
+        - The generated Codex stdio path reached CAL through cal-mcp 0.2.2 and returned a found lexicon entry with CAL provenance (run 48877454961).
         - This is evidence for one client path and one lookup.
-        - Both client paths remain community for 0.2.2 pending version-specific downstream live evidence.
+        - Claude client verification is separate and remains community.

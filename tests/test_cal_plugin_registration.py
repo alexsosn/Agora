@@ -42,7 +42,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
         for client in ("claude", "codex"):
             self.assertEqual(
                 plugin["verification"]["clients"][client]["status"],
-                "community",
+                "verified" if client == "codex" else "community",
             )
             self.assertEqual(plugin["verification"]["clients"][client]["transport"], "stdio")
             launch = plugin["runtime"]["launch"][client]
@@ -70,7 +70,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
         self.assertIn("| CAL-MCP |", compatibility)
         self.assertIn("**Community**", compatibility)
         cal_row = next(line for line in compatibility.splitlines() if line.startswith("| CAL-MCP |"))
-        self.assertEqual(cal_row.count("**Community**"), 2)
+        self.assertIn("**Verified**", cal_row)
         self.assertIn("0.2.2", cal_row)
         self.assertIn("mcp-live/cal-codex", compatibility)
         self.assertIn("cal@agora", installation)

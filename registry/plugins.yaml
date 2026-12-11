@@ -305,7 +305,7 @@ plugins:
             resolution: [cal-mcp==0.2.2]
             environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 0cf839c02def6e316f88862945872e8614dd01b2372a644c36a68244ca531aa0}
       codex:
-        status: community
+        status: verified
         transport: stdio
         checks:
         - check_id: manifest/cal-codex
@@ -322,6 +322,6 @@ plugins:
             environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 0cf839c02def6e316f88862945872e8614dd01b2372a644c36a68244ca531aa0}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The generated Codex stdio path discovered 37 tools and returned one provenance-bearing CAL lexicon entry with 0.2.1 (historical run 47094349794).
-    - Generated Claude stdio checks for 0.2.1 covered startup and discovery. Both client paths remain community for 0.2.2 pending version-specific downstream live evidence.
+    - The generated Codex stdio path discovered 37 tools and returned one provenance-bearing CAL lexicon entry with 0.2.2 (run 48877454961).
+    - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.

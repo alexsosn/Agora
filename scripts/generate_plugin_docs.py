@@ -151,9 +151,9 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
             "a cooldown after CAL 403 or 429. Do not use multi-page sweeps or unchecked retries."
         ),
         "limitations": (
-            "Both generated client paths are community for 0.2.2 pending version-specific "
-            "downstream live evidence. The earlier Codex lookup verified 0.2.1. Neither "
-            "guarantees remote CAL availability. CAL data/terms are "
+            "The generated Codex stdio path is verified by one observed CAL found/provenance "
+            "lookup with 0.2.2, while Claude integration remains community and aggregate plugin "
+            "status is community. Neither guarantees remote CAL availability. CAL data/terms are "
             "upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage."
         ),
     },

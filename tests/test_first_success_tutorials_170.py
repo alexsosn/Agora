@@ -60,11 +60,9 @@ class FirstSuccessTutorialContracts(unittest.TestCase):
         plugins = yaml.safe_load((ROOT / "registry/plugins.yaml").read_text(encoding="utf-8"))["plugins"]
         cal = next(row for row in plugins if row["id"] == "cal")
         body = (TUTORIALS / "cal.md").read_text(encoding="utf-8")
-        self.assertEqual("community", cal["verification"]["clients"]["codex"]["status"])
+        self.assertEqual("verified", cal["verification"]["clients"]["codex"]["status"])
         self.assertIn("0.2.2", body)
-        self.assertIn("0.2.1", body)
-        self.assertIn("pending", body)
-        self.assertIn("47094349794", body)
+        self.assertIn("48877454961", body)
         self.assertEqual("community", cal["verification"]["clients"]["claude"]["status"])
         self.assertEqual("community", cal["verification"]["status"])
         self.assertIn("Codex", body)

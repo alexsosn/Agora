@@ -16,4 +16,4 @@ For one CAL provider reachability smoke, call the published tool with one fixed 
 
 A successful `found` result normally requires two CAL requests, one lexicon browse and one entry retrieval. The downstream smoke sets `max_retries=0` with a 25-attempt cap. Stop on HTTP 403 or 429 and follow the upstream request policy. See the [0.2.2 release notes](https://github.com/alexsosn/CAL-MCP/releases/tag/v0.2.2).
 
-The generated Codex path listed 37 tools and returned one `found` lookup with CAL provenance using `cal-mcp==0.2.1` ([historical run](https://github.com/alexsosn/Agora/actions/runs/47094349794)). Both client paths and aggregate plugin verification are community for 0.2.2 pending version-specific downstream live evidence.
+The generated Codex path listed 37 tools and returned one `found` lookup with CAL provenance using `cal-mcp==0.2.2` ([run](https://github.com/alexsosn/Agora/actions/runs/48877454961)). Claude and aggregate plugin verification are community.
