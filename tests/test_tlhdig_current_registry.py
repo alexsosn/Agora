@@ -21,22 +21,25 @@ class TLHdigCurrentRegistryTests(unittest.TestCase):
         upstream = source["upstream"]
         self.assertNotIn("ref", upstream)
         self.assertEqual(upstream["repository"], "alexsosn/TLHdig-TF")
-        self.assertEqual(upstream["tf_path"], "tf/0.4.0")
+        self.assertEqual(upstream["tf_path"], "tf/0.5.0")
         self.assertNotIn("tf/0.1.0", source["acquisition"].get("notes", ""))
+        self.assertNotIn("tf/0.4.0", source["acquisition"].get("notes", ""))
+        self.assertEqual(source["licenses"]["data"], "CC-BY-4.0")
+        self.assertEqual(source["licenses"]["redistribution"], "permitted")
 
     def test_runtime_catalog_is_fresh_after_tlhdig_path_change(self):
         self.assertEqual(check(ROOT), [])
         runtime = _resource(ROOT / "plugins" / "context-fabric" / "resources" / "catalog.yaml")
-        self.assertEqual(runtime["upstream"]["tf_path"], "tf/0.4.0")
+        self.assertEqual(runtime["upstream"]["tf_path"], "tf/0.5.0")
 
-    def test_legacy_load_cost_is_not_presented_as_current_040_measurement(self):
+    def test_legacy_load_cost_is_not_presented_as_current_050_measurement(self):
         source = _resource(ROOT / "registry" / "resources.yaml")
         load_cost = source.get("load_cost")
         if load_cost is None:
             return
         notes = load_cost.get("notes", "")
         self.assertIn("tf/0.1.0", notes)
-        self.assertIn("tf/0.4.0", notes)
+        self.assertIn("tf/0.5.0", notes)
         self.assertIn("does not describe", notes.lower())
 
 
