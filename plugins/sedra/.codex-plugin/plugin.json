@@ -23,6 +23,8 @@
     "longDescription": "Syriac lexical and morphological lookup against Beth Mardutho's Syriac Electronic Data Research Archive.",
     "developerName": "Agora contributors",
     "category": "Education & Research",
-    "websiteURL": "https://github.com/alexsosn/Agora"
+    "websiteURL": "https://github.com/alexsosn/Agora",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
   }
 }

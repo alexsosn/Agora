@@ -24,6 +24,8 @@
     "longDescription": "Load, inspect, and query Text-Fabric-format corpora through Context-Fabric MCP.",
     "developerName": "Agora contributors",
     "category": "Education & Research",
-    "websiteURL": "https://github.com/alexsosn/Agora"
+    "websiteURL": "https://github.com/alexsosn/Agora",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
   }
 }
