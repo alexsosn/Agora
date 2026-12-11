@@ -533,7 +533,7 @@ resources:
       agora_revision: bf5fb918d513fcf859bc925a10922e841b777b98
       environment: "macOS 24.6.0 x86_64; Python 3.13; cfabric-mcp 0.1.7; context-fabric 0.5.7"
       evidence: "https://github.com/alexsosn/Agora/issues/38#issuecomment-5536924435"
-    notes: "Historical machine-specific observation predating CUC 0.4.0; it does not describe the current release."
+    notes: "Historical machine-specific observation predating CUC 0.4.0; current-machine cost may differ and it does not describe the current release."
   source_snapshot: {source: 'Context-Fabric/context-fabric:CorporaTable.tsx', checked_at: '2026-08-29'}
 - id: dhammapada
   name: Dhammapada
