@@ -22,6 +22,8 @@ from scripts.agora_compose_feature_module import (
 from scripts.context_fabric_mcp_result import decode_mcp_result
 
 CUC_COMMIT = "0408967b1808c1f22c69e299d302b1e7b5e26354"
+DEFAULT_CUC_COMMIT = "4ae4c9312a161e938c9173c718d359d84721ca8c"
+DEFAULT_COUNTS = {"sign": 177132, "word": 33012, "tablet": 456}
 WARP = ("otype.tf", "oslots.tf", "otext.tf")
 
 
@@ -70,6 +72,9 @@ async def verify_context_fabric_mcp(
                 )
                 return decode_mcp_result(response, tool_name=tool_name)
 
+            default = await call("prepare_corpus", resource_id="cuc", source_mode="offline")
+            assert default["source_revision"] == DEFAULT_CUC_COMMIT, default
+            assert default["version"] == "0.4.0", default
             prepared = await call(
                 "prepare_corpus", resource_id="cuc", version="0.2.8",
                 source_mode="offline", modules=["cuc-burns"],
@@ -120,6 +125,27 @@ async def verify_context_fabric_mcp(
                 )
                 assert unloaded.get("was_loaded"), unloaded
 
+            # The scoped old overlay must not move the ordinary cached default.
+            default = await call("prepare_corpus", resource_id="cuc", source_mode="offline")
+            assert default["source_revision"] == DEFAULT_CUC_COMMIT, default
+            assert default["version"] == "0.4.0", default
+            loaded = await call("load_corpus", resource_id="cuc", source_mode="offline",
+                                features=["sign", "usign"], max_compile_minutes=12)
+            name = loaded["logical_name"]
+            try:
+                assert loaded["source_revision"] == DEFAULT_CUC_COMMIT, loaded
+                for template in ("sign", "word", "tablet", "word"):
+                    response = await call("search", corpus=name, template=template, return_type="count")
+                    assert isinstance(response, dict) and "error" not in response, response
+                    assert response.get("template") == template, response
+                    assert type(response.get("total_count")) is int, response
+                    assert response["total_count"] == DEFAULT_COUNTS[template], response
+                print(json.dumps({"stage": "default-cuc-mcp-count-parity", "source_revision": DEFAULT_CUC_COMMIT,
+                                  "counts": DEFAULT_COUNTS}, sort_keys=True), flush=True)
+            finally:
+                unloaded = await call("unload_corpus", logical_name=name)
+                assert unloaded.get("was_loaded"), unloaded
+
 
 def main() -> None:
     csv = Path(os.environ["BURNS_CSV_DIR"]).resolve(strict=True)
@@ -127,7 +153,18 @@ def main() -> None:
     cache = Path(os.environ["AGORA_CORPUS_CACHE"]).resolve()
     assert len(list(csv.glob("*/*.csv"))) >= 45, "full Burns source CSV set is missing"
     resolver = _bundled_context_fabric_resolver(cache_dir=cache)
-    prepared_parent = resolver.prepare("cuc", version="0.2.8")
+    default = resolver.prepare("cuc")
+    assert default.source_revision == DEFAULT_CUC_COMMIT, default
+    assert default.version == "0.4.0", default
+    default_api = Fabric(locations=[str(default.path)], modules=[""],
+                         silent="deep").loadAll(silent="deep")
+    assert default_api is not None, "new CUC default did not load"
+    assert {kind: len(default_api.F.otype.s(kind)) for kind in DEFAULT_COUNTS} == DEFAULT_COUNTS
+    assert default_api.F.otype.maxSlot == DEFAULT_COUNTS["sign"]
+    del default_api
+    prepared_parent = resolver.prepare_required_parent(
+        "cuc", version="0.2.8", required_revision=CUC_COMMIT,
+    )
     assert prepared_parent.source_revision == CUC_COMMIT, prepared_parent.source_revision
     assert prepared_parent.version == "0.2.8"
     before = _hash_warp(prepared_parent.path)

@@ -2,6 +2,8 @@
 
 Agora registers **CTC-TF** (Duncan Burns's *Contents, Texts and Contexts*) as a feature-only Text-Fabric producer over the immutable **Copenhagen Ugaritic Corpus (CUC) 0.2.8**. This is a *local* workflow, not a ChatGPT web-hosted action. The resulting annotations attach to **existing CUC nodes** and never replace `otype.tf`, `oslots.tf`, or `otext.tf`.
 
+Ordinary `cuc` loads select CUC 0.4.0. Selecting `cuc-burns` explicitly selects the older, compatible 0.2.8 parent instead; the module is not compatible with 0.4.0 node IDs.
+
 ## Before running
 
 Use a local Agora checkout with Python 3.13 for the Context-Fabric integration, a supported OS sandbox (Bubblewrap on Linux or `sandbox-exec` on macOS), and a directory of Burns Workbook **CSV** files organized in workbook subdirectories (matching `*/*.csv`). Obtain/prepare these source files lawfully using CTC-TF's upstream instructions. Agora **does not** download the restricted Burns Workbooks or publish any of their annotations.
@@ -36,7 +38,7 @@ The default root follows Context-Fabric's cache configuration. A receipt named `
 Start the Context-Fabric plugin using the same cache and request the CUC module explicitly:
 
 ```python
-prepare_corpus(resource_id="cuc", version="0.2.8")
+prepare_corpus(resource_id="cuc", version="0.2.8", modules=["cuc-burns"], source_mode="offline")
 loaded = load_corpus(resource_id="cuc", version="0.2.8", source_mode="offline", modules=["cuc-burns"], features=["burns_headword_1"])
 search(corpus=loaded["logical_name"], template="word burns_headword_1", return_type="count")
 unload_corpus(logical_name=loaded["logical_name"])

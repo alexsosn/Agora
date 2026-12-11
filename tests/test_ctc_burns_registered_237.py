@@ -50,8 +50,9 @@ class CtcBurnsCanonicalProducerRegistrationRedTests(unittest.TestCase):
         parent = catalog.get("cuc")
         module = catalog.get("cuc-burns")
         self.assertEqual(parent.kind, "corpus")
-        self.assertEqual(parent.ref, CUC_COMMIT)
-        self.assertEqual(parent.tf_path, "tf/0.2.8")
+        self.assertEqual(parent.ref, "4ae4c9312a161e938c9173c718d359d84721ca8c")
+        self.assertEqual(parent.tf_path, "tf/0.4.0")
+        self.assertNotEqual(parent.ref, CUC_COMMIT)
         self.assertEqual(module.kind, "feature-module")
         self.assertEqual(module.parent, "cuc")
         self.assertEqual(module.parent_versions, ("0.2.8",))
@@ -60,7 +61,8 @@ class CtcBurnsCanonicalProducerRegistrationRedTests(unittest.TestCase):
             "plugin": "cuc-burns", "id": "cuc-burns-csv"
         })
         self.assertEqual(module.dependencies[0]["role"], "parent-base")
-        self.assertEqual(module.dependencies[0]["ref"], parent.ref)
+        self.assertEqual(module.dependencies[0]["ref"], CUC_COMMIT)
+        self.assertEqual(module.dependencies[0]["repository"], "DT-UCPH/cuc")
 
     def test_producer_binding_is_mirrored_to_canonical_and_bundled_resource(self):
         for path in (

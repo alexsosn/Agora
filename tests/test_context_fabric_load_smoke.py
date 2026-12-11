@@ -81,8 +81,8 @@ class ContextFabricLoadSmokeTests(unittest.TestCase):
             [("g_cons", 1), ("g_cons", 2), ("sp", 1), ("sp", 2)],
         )
         self.assertEqual(
-            [(item.feature, item.node) for item in SEMANTIC_EXPECTATIONS["cuc"]],
-            [("sign", 1), ("usign", 1)],
+            [(item.feature, item.node, item.expected) for item in SEMANTIC_EXPECTATIONS["cuc"]],
+            [("sign", 1, "…"), ("usign", 1, "…"), ("sign", 2, "n"), ("usign", 2, "𐎐")],
         )
         self.assertEqual(
             [(item.feature, item.node) for item in SEMANTIC_EXPECTATIONS["greek-iliad"]],

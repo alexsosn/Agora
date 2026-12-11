@@ -42,7 +42,8 @@ class SemanticExpectation:
 
 LOAD_CASES = {
     "bhsa": LoadCase("bhsa", ("g_cons", "sp")),
-    "cuc": LoadCase("cuc", ("sign", "usign")),
+    "cuc": LoadCase("cuc", ("sign", "usign"),
+                    expected_parent_revision="4ae4c9312a161e938c9173c718d359d84721ca8c"),
     "greek-iliad": LoadCase(
         "greek_literature",
         ("orig", "main"),
@@ -88,10 +89,12 @@ SEMANTIC_EXPECTATIONS = {
         SemanticExpectation("sp", 1, "prep"),
         SemanticExpectation("sp", 2, "subs"),
     ),
-    # CUC 0.2.8: the first encoded Ugaritic sign is ḥ / U+10388.
+    # CUC 0.4.0: opening editorial ellipsis, then n / U+10390.
     "cuc": (
-        SemanticExpectation("sign", 1, "ḥ"),
-        SemanticExpectation("usign", 1, "𐎈"),
+        SemanticExpectation("sign", 1, "…"),
+        SemanticExpectation("usign", 1, "…"),
+        SemanticExpectation("sign", 2, "n"),
+        SemanticExpectation("usign", 2, "𐎐"),
     ),
     # PThU Iliad member: orig preserves source formatting while main is the
     # normalized text feature; both identify the first word of Iliad 1.1.
