@@ -506,11 +506,11 @@ resources:
   disciplines: [semitic-linguistics]
   period: 1223-1172 BCE
   description: Copenhagen Ugaritic Corpus.
-  upstream: {repository: DT-UCPH/cuc, ref: 0408967b1808c1f22c69e299d302b1e7b5e26354, tf_path: tf/0.2.8}
+  upstream: {repository: DT-UCPH/cuc, ref: 4ae4c9312a161e938c9173c718d359d84721ca8c, tf_path: tf/0.4.0}
   acquisition:
     strategy: repository
     lazy: true
-    notes: Pinned to the immutable commit of upstream release v0.2.8 rather than the default branch, so the dataset a user loads is a published CUC version and dependent feature modules keep a stable parent identity. Promote deliberately when a newer CUC release is reviewed.
+    notes: Pinned to the immutable commit of upstream release v0.4.0 rather than the default branch. The optional Burns feature module independently selects its reviewed v0.2.8 parent. Promote deliberately when a newer CUC release is reviewed.
   licenses:
     data: CC-BY-NC-4.0
     redistribution: restricted
@@ -533,7 +533,7 @@ resources:
       agora_revision: bf5fb918d513fcf859bc925a10922e841b777b98
       environment: "macOS 24.6.0 x86_64; Python 3.13; cfabric-mcp 0.1.7; context-fabric 0.5.7"
       evidence: "https://github.com/alexsosn/Agora/issues/38#issuecomment-5536924435"
-    notes: "Historical machine-specific observation; current-machine cost may differ."
+    notes: "Historical machine-specific observation predating CUC 0.4.0; current-machine cost may differ and it does not describe the current release."
   source_snapshot: {source: 'Context-Fabric/context-fabric:CorporaTable.tsx', checked_at: '2026-08-29'}
 - id: dhammapada
   name: Dhammapada
