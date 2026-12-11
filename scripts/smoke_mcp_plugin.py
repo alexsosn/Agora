@@ -103,6 +103,7 @@ SMOKE_CASES: dict[str, SmokeCase] = {
             "cal_token_analysis",
             "cal_bibliography_lemma",
             "cal_bibliography_recent",
+            "cal_convert_script",
         },
         tool_call=("cal_lexicon_lookup", {"query": "br", "lemma_key": "br N"}),
     ),

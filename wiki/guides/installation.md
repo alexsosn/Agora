@@ -82,13 +82,13 @@ The current local MCP launch configurations use `uv`/`uvx`:
 - Perseus uses `uvx` to run pinned upstream `perseus-mcp==1.1.0`;
 - Codex's Sefaria bridge uses `uvx` with pinned `mcp-proxy==0.12.0` and its MCP-SDK compatibility constraint;
 - SEDRA uses `uv run` against the bundled adapter project;
-- CAL uses `uvx` to launch pinned `cal-mcp==0.2.2` as a local stdio server.
+- CAL uses `uvx` to launch pinned `cal-mcp==0.4.0` as a local stdio server.
 
 Install `uv` using Astral's supported installation method for your operating system if it is not already available on `PATH`.
 
 ### Python
 
-The Context-Fabric plugin currently requires Python 3.13. The SEDRA adapter and published `cal-mcp==0.2.2` require Python 3.11 or later. `uv` can manage project Python environments, but a compatible interpreter must be obtainable on the machine.
+The Context-Fabric plugin currently requires Python 3.13. The SEDRA adapter and published `cal-mcp==0.4.0` require Python 3.11 or later. `uv` can manage project Python environments, but a compatible interpreter must be obtainable on the machine.
 
 ### Network access
 
@@ -107,7 +107,7 @@ Context-Fabric corpus data remains external to Agora and is acquired lazily only
 You do not need all five plugins for every project.
 
 - Install **Context-Fabric** for local structured querying of registered Text-Fabric corpora and collection members.
-- Install **CAL** to use the published CAL-MCP local stdio server for remote CAL lexical, text and bibliography research. For a bounded first use, see the [CAL lexicon walkthrough](first-success/cal.md); a successful generated Codex path is observed for 0.2.2, while the Claude client path remains community.
+- Install **CAL** to use the published CAL-MCP local stdio server for remote CAL lexical, text and bibliography research. For a bounded first use, see the [CAL lexicon walkthrough](first-success/cal.md); a successful generated Codex path is observed for 0.4.0, while the Claude client path remains community.
 - Install **Perseus** for live Classics discovery, passage retrieval, and Scaife-backed search.
 - Install **Sefaria** for Jewish texts, translations, links/commentaries, dictionaries, topics, and manuscript resources exposed by the official Sefaria MCP.
 - Install **SEDRA** for Syriac word-form and lexeme lookup against SEDRA IV.

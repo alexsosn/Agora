@@ -11,11 +11,11 @@ Read-only CAL lexical, textual, concordance, Syriac, Targum, and bibliography to
 
 ## Access and resources
 
-CAL-MCP is a local Python stdio MCP server installed from the published `cal-mcp==0.2.2` package. It queries remote Comprehensive Aramaic Lexicon (CAL) pages on demand; Agora never downloads or mirrors the CAL text database.
+CAL-MCP is a local Python stdio MCP server installed from the published `cal-mcp==0.4.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) pages on demand; Agora never downloads or mirrors the CAL text database. Only `cal_token_analysis_api` needs the user's own `CAL_API_KEY` in the server environment; Agora's launchers set none, so without it that tool answers `api_key_required` and the other 38 tools work without a key.
 
 ## What connects or runs
 
-Upstream cal-mcp 0.2.2 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
+Upstream cal-mcp 0.4.0 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
 
 ## Local and remote behavior
 
@@ -39,7 +39,7 @@ Follow the [first-success walkthrough](../first-success/cal.md) for a short post
 
 ## Typical research tasks
 
-Use the published [CAL-MCP integration guide](https://github.com/alexsosn/CAL-MCP/blob/v0.2.2/docs/integrations/standalone-mcp.md) and the [Agora CAL research handoff](../../../plugins/cal/README.md). Keep lexical ambiguity, citation, editorial status and remote service provenance visible.
+Use the published [CAL-MCP integration guide](https://github.com/alexsosn/CAL-MCP/blob/v0.4.0/docs/integrations/standalone-mcp.md) and the [Agora CAL research handoff](../../../plugins/cal/README.md). Keep lexical ambiguity, citation, editorial status and remote service provenance visible.
 
 See the [human scholarly guidance](../scholarly-guidance.md) for direct links to source-specific research-method sections maintained with the agent skills.
 
@@ -52,7 +52,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-The generated Codex stdio path is verified by one observed CAL found/provenance lookup with 0.2.2, while Claude integration remains community and aggregate plugin status is community. Neither guarantees remote CAL availability. CAL data/terms are upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage.
+The generated Codex stdio path is verified by one observed CAL found/provenance lookup with 0.4.0, while Claude integration remains community and aggregate plugin status is community. Keyed `cal_token_analysis_api` use is not verified. Neither guarantees remote CAL availability. CAL data/terms are upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage.
 
 Registered plugin-level advisories:
 
@@ -81,4 +81,4 @@ For HTTP 403 or 429, upstream outages, or CAL token/lexicon errors, see [remote 
 ## Upstream
 
 - Repository: https://github.com/alexsosn/CAL-MCP
-- Homepage/docs: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.2.2
+- Homepage/docs: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.4.0

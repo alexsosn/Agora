@@ -131,8 +131,11 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
     "cal": {
         "access": (
             "CAL-MCP is a local Python stdio MCP server installed from the published "
-            "`cal-mcp==0.2.2` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
-            "pages on demand; Agora never downloads or mirrors the CAL text database."
+            "`cal-mcp==0.4.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
+            "pages on demand; Agora never downloads or mirrors the CAL text database. "
+            "Only `cal_token_analysis_api` needs the user's own `CAL_API_KEY` in the server "
+            "environment; Agora's launchers set none, so without it that tool answers "
+            "`api_key_required` and the other 38 tools work without a key."
         ),
         "first_success": (
             "Use `cal_lexicon_lookup` with query `br` and lemma_key `br N`. Report the "
@@ -141,7 +144,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "tasks": (
             "Use the published [CAL-MCP integration guide]"
-            "(https://github.com/alexsosn/CAL-MCP/blob/v0.2.2/docs/integrations/standalone-mcp.md) "
+            "(https://github.com/alexsosn/CAL-MCP/blob/v0.4.0/docs/integrations/standalone-mcp.md) "
             "and the [Agora CAL research handoff](../../../plugins/cal/README.md). "
             "Keep lexical ambiguity, citation, editorial status and remote service provenance visible."
         ),
@@ -152,8 +155,8 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "limitations": (
             "The generated Codex stdio path is verified by one observed CAL found/provenance "
-            "lookup with 0.2.2, while Claude integration remains community and aggregate plugin "
-            "status is community. Neither guarantees remote CAL availability. CAL data/terms are "
+            "lookup with 0.4.0, while Claude integration remains community and aggregate plugin "
+            "status is community. Keyed `cal_token_analysis_api` use is not verified. Neither guarantees remote CAL availability. CAL data/terms are "
             "upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage."
         ),
     },

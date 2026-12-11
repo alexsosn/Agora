@@ -2,7 +2,7 @@
 
 ## Start after installation
 
-Install the **CAL** plugin through Agora’s Claude/Codex marketplace. It starts `cal-mcp==0.2.2` locally over stdio. Check that the client lists `cal_lexicon_lookup` and `cal_bibliography_recent` among its 37 tools. Listing tools requires no request to [CAL](https://cal.huc.edu/).
+Install the **CAL** plugin through Agora’s Claude/Codex marketplace. It starts `cal-mcp==0.4.0` locally over stdio. Check that the client lists `cal_lexicon_lookup` and `cal_bibliography_recent` among its 39 tools. Listing tools requires no request to [CAL](https://cal.huc.edu/).
 
 ## Try this
 
@@ -19,8 +19,8 @@ The installed generated-client stdio transport initializes, advertises the expec
 
 ## Interpretation limits
 
-The software is MIT. The underlying CAL data and service terms are **upstream-dependent**. A lexicon entry describes a dictionary resource. To check a manuscript attestation, follow the citation. The generated Codex stdio configuration completed one provenance-bearing `br N` lookup with 0.2.2 ([smoke](https://github.com/alexsosn/Agora/actions/runs/48877454961)). Claude and aggregate plugin verification remain **community**. These checks cover generated configurations, not the actual-client application. See the [earlier 0.1.0 smoke](https://github.com/alexsosn/Agora/actions/runs/38234918961).
+The software is MIT. The underlying CAL data and service terms are **upstream-dependent**. A lexicon entry describes a dictionary resource. To check a manuscript attestation, follow the citation. The generated Codex stdio configuration completed one provenance-bearing `br N` lookup with 0.4.0 ([smoke](https://github.com/alexsosn/Agora/actions/runs/RUNID_PENDING)). Claude and aggregate plugin verification remain **community**. These checks cover generated configurations, not the actual-client application. See the [earlier 0.1.0 smoke](https://github.com/alexsosn/Agora/actions/runs/38234918961).
 
 ## Next steps
 
-Read the [CAL plugin page](../plugins/cal.md), the [upstream CAL-MCP integration handoff](https://github.com/alexsosn/CAL-MCP/blob/v0.2.2/docs/integrations/standalone-mcp.md), and the [troubleshooting by symptom](../troubleshooting.md#remote-lookup-fails) guide. Use a separate explicit CAL tool call to investigate a manuscript or lexical context.
+Read the [CAL plugin page](../plugins/cal.md), the [upstream CAL-MCP integration handoff](https://github.com/alexsosn/CAL-MCP/blob/v0.4.0/docs/integrations/standalone-mcp.md), and the [troubleshooting by symptom](../troubleshooting.md#remote-lookup-fails) guide. Use a separate explicit CAL tool call to investigate a manuscript or lexical context.
