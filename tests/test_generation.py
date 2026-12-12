@@ -276,7 +276,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
                 "--from",
-                "cal-mcp==0.2.1",
+                "cal-mcp==0.4.0",
                 "cal-mcp",
             ],
         )
@@ -294,7 +294,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "cal-mcp==0.2.1",
+                "cal-mcp==0.4.0",
                 "cal-mcp",
             ],
         )

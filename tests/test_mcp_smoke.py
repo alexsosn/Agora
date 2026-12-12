@@ -62,6 +62,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "cal_token_analysis",
                 "cal_bibliography_lemma",
                 "cal_bibliography_recent",
+                "cal_convert_script",
             },
         )
 
@@ -153,7 +154,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(launch.command, "uvx")
         self.assertEqual(
             launch.args,
-            ("--constraint", "runtime-constraints.txt", "--from", "cal-mcp==0.2.1", "cal-mcp"),
+            ("--constraint", "runtime-constraints.txt", "--from", "cal-mcp==0.4.0", "cal-mcp"),
         )
         self.assertEqual(launch.cwd, ROOT / "plugins/cal")
 
