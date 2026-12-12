@@ -2,6 +2,7 @@ schema_version: 1
 plugins:
 - id: context-fabric
   name: Context-Fabric
+  icon: ./assets/icon.png
   description: Load, inspect, and query Text-Fabric-format corpora through Context-Fabric MCP.
   disciplines:
   - digital-philology
@@ -77,6 +78,7 @@ plugins:
 
 - id: perseus
   name: Perseus MCP
+  icon: ./assets/icon.png
   description: Access Perseus and Scaife text discovery, CTS passages, and search through tonyjurg/Perseus-mcp.
   disciplines: [classics, digital-philology]
   upstream: {repository: tonyjurg/Perseus-mcp}
@@ -143,6 +145,7 @@ plugins:
 
 - id: sefaria
   name: Sefaria
+  icon: ./assets/icon.png
   description: Search and retrieve Jewish texts and linked resources through the official Sefaria Texts MCP.
   disciplines: [judaica, biblical-studies, digital-philology]
   upstream:
@@ -207,6 +210,7 @@ plugins:
 
 - id: sedra
   name: SEDRA
+  icon: ./assets/icon.png
   description: Syriac lexical and morphological lookup against Beth Mardutho's Syriac Electronic Data Research Archive.
   disciplines: [syriac-studies, semitic-linguistics, digital-philology]
   upstream: {homepage: 'https://sedra.bethmardutho.org/'}
@@ -265,24 +269,25 @@ plugins:
 
 - id: cal
   name: Comprehensive Aramaic Lexicon MCP
+  icon: ./assets/icon.png
   description: Read-only CAL lexical, textual, concordance, Syriac, Targum, and bibliography tools via the published CAL-MCP server.
   disciplines: [semitic-linguistics, syriac-studies, biblical-studies, digital-philology]
   upstream:
     repository: alexsosn/CAL-MCP
-    homepage: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.2.1
+    homepage: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.4.0
   runtime:
     mode: local
     type: python
-    notes: Upstream cal-mcp 0.2.1 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
+    notes: Upstream cal-mcp 0.4.0 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
     launch:
       claude:
         command: uvx
-        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, cal-mcp==0.2.1, cal-mcp]
+        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, cal-mcp==0.4.0, cal-mcp]
       codex:
         type: stdio
         cwd: .
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, cal-mcp==0.2.1, cal-mcp]
+        args: [--constraint, runtime-constraints.txt, --from, cal-mcp==0.4.0, cal-mcp]
   data_mode: remote
   capabilities: [dictionary-lookup, lexeme-lookup, passage-retrieval, structured-search]
   licenses: {software: MIT, data: upstream-dependent, service_terms: upstream-dependent}
@@ -297,8 +302,8 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.11 + uvx
-            resolution: [cal-mcp==0.2.1]
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 3c212d804f792f3e713cfa9760dc5f92c95fd0fc8ebd1f94ad8d4441bd175939}
+            resolution: [cal-mcp==0.4.0]
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 449d27aeab87b365266a3f7b25ada824bc48fe28ca683c420150a1de7b9b15fe}
       codex:
         status: verified
         transport: stdio
@@ -307,19 +312,20 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.11 + uvx
-            resolution: [cal-mcp==0.2.1]
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 3c212d804f792f3e713cfa9760dc5f92c95fd0fc8ebd1f94ad8d4441bd175939}
+            resolution: [cal-mcp==0.4.0]
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 449d27aeab87b365266a3f7b25ada824bc48fe28ca683c420150a1de7b9b15fe}
         - check_id: mcp-live/cal-codex
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [cal-mcp==0.2.1, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 3c212d804f792f3e713cfa9760dc5f92c95fd0fc8ebd1f94ad8d4441bd175939}
+            resolution: [cal-mcp==0.4.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 449d27aeab87b365266a3f7b25ada824bc48fe28ca683c420150a1de7b9b15fe}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The generated Codex stdio path discovered 37 tools and returned one provenance-bearing CAL lexicon entry with 0.2.1.
+    - The generated Codex stdio path discovered 39 tools and returned one provenance-bearing CAL lexicon entry with 0.4.0 (run 48891824393).
     - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.
+    - cal_token_analysis_api needs the user's own CAL_API_KEY in the server environment; Agora's launchers set none and keyed use is not verified.
 - id: simtho
   name: SIMTHO Syriac Thesaurus MCP
   description: Read-only concordance, frequency, collocation, keyword and bibliographic metadata tools for SIMTHO, the Syriac Thesaurus, via the published SIMTHO-MCP server.
