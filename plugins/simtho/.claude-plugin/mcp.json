@@ -1,0 +1,13 @@
+{
+  "simtho": {
+    "command": "uvx",
+    "args": [
+      "--constraint",
+      "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
+      "--from",
+      "simtho-mcp==0.1.0",
+      "simtho-mcp",
+      "--live"
+    ]
+  }
+}

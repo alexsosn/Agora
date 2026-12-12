@@ -56,6 +56,16 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "simtho",
+      "source": "./plugins/simtho",
+      "description": "Read-only concordance, frequency, collocation, keyword and bibliographic metadata tools for SIMTHO, the Syriac Thesaurus, via the published SIMTHO-MCP server.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }

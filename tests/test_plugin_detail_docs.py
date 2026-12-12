@@ -52,7 +52,7 @@ class PluginDetailDocumentationTests(unittest.TestCase):
     def test_generator_and_all_five_pages_exist_and_are_fresh(self):
         plugins = _registry()
         self.assertEqual(
-            ["context-fabric", "perseus", "sefaria", "sedra", "cal"],
+            ["context-fabric", "perseus", "sefaria", "sedra", "cal", "simtho"],
             [plugin["id"] for plugin in plugins],
         )
         self.assertTrue(GENERATOR.is_file(), "Missing plugin-page generator")

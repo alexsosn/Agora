@@ -1,0 +1,19 @@
+# SIMTHO-MCP (Agora candidate)
+
+Agora launches [SIMTHO-MCP v0.1.0](https://github.com/alexsosn/SIMTHO-MCP/releases/tag/v0.1.0) as a local stdio server using `uvx`. The PyPI wheel contains a native executable, so no Rust toolchain and no Python code are involved. SIMTHO-MCP queries [SIMTHO: The Syriac Thesaurus](https://simtho.bethmardutho.org/), operated by Beth Mardutho, on demand. Agora never downloads or mirrors the corpus. See the upstream [installation guide](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.1.0/docs/installation.md) and [feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.1.0/docs/feature-parity.md).
+
+**Live opt-in.** Upstream is offline by default. The generated Agora launch passes `--live`, so enabling this plugin is the operator's explicit opt-in to bounded live SIMTHO requests. The opt-in is not a grant of provider permission. Upstream enforces at most six request starts per minute in total, one request in flight and no retries, and it stops on HTTP 401/403/429/503. Run only one SIMTHO-MCP process at a time.
+
+Data and service terms are **upstream-dependent**: SIMTHO corpus rights and Beth Mardutho's terms are distinct from the MIT software license. The generated Claude and Codex manifests are local stdio launchers, not hosted endpoints.
+
+## First successful use
+
+Install uv/uvx, enable SIMTHO in the Agora plugin marketplace, and allow the local `simtho-mcp` server to initialize. Listing the 15 tools and calling `simtho_status` requires no SIMTHO request.
+
+For one SIMTHO provider reachability smoke, make **one SIMTHO** request with one fixed selective query, without retries:
+
+```json
+{"tool": "simtho_search", "arguments": {"text": "ܕܪܕ", "kind": "word", "page_size": 1}}
+```
+
+A successful result reports corpus `simthoV4`, one returned hit with a corpus-local token position and source locator, and a reported occurrence count. A retrieval error is not a zero result.

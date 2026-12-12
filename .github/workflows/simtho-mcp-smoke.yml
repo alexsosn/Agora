@@ -1,0 +1,49 @@
+name: SIMTHO-MCP bounded Agora integration smoke
+
+# Manual only. One SIMTHO concordance request through the generated Codex
+# launch of the published simtho-mcp release; upstream allows at most six
+# request starts per minute and never retries.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agora-simtho-mcp-one-read
+  cancel-in-progress: false
+
+jobs:
+  live-simtho:
+    name: One installed SIMTHO concordance search (Codex stdio)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: true
+      matrix:
+        plugin: [simtho]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.10"
+      - name: Verify generated SIMTHO entry point and run one published read
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --project verification/mcp-smoke --locked \
+            python scripts/smoke_mcp_plugin.py simtho \
+              --client codex \
+              --check-id mcp-live/simtho-codex \
+              --timeout 180 \
+            | tee mcp-smoke-simtho.json
+      - name: Preserve provenance-limited client launch report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-smoke-simtho
+          path: mcp-smoke-simtho.json
+          if-no-files-found: warn

@@ -24,7 +24,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
     def test_smoke_cases_cover_all_v01_plugins(self):
         self.assertEqual(
             set(SMOKE_CASES),
-            {"context-fabric", "perseus", "sefaria", "sedra", "cal"},
+            {"context-fabric", "perseus", "sefaria", "sedra", "cal", "simtho"},
         )
         self.assertEqual(
             SMOKE_CASES["context-fabric"].expected_tools,
@@ -321,6 +321,17 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(report["github"]["run_id"], "987654321")
         self.assertEqual(report["checked_at"], "2026-09-05T13:00:00Z")
         self.assertEqual(report["error"], "RuntimeError: synthetic failure")
+
+    def test_simtho_live_smoke_is_manual_only(self):
+        workflow = (ROOT / ".github/workflows/simtho-mcp-smoke.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("\n  push:", workflow)
+        self.assertNotIn("\n  pull_request", workflow)
+        self.assertNotIn("\n  schedule:", workflow)
+        self.assertIn("mcp-live/simtho-codex", workflow)
+        self.assertIn("mcp-smoke-simtho.json", workflow)
 
 
 if __name__ == "__main__":

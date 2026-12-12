@@ -84,3 +84,21 @@ providers:
         - The generated Codex stdio path reached CAL through cal-mcp 0.4.0 and returned a found lexicon entry with CAL provenance (run 48891824393).
         - This is evidence for one client path and one lookup.
         - Claude client verification is separate and remains community.
+  - id: simtho
+    name: SIMTHO, the Syriac Thesaurus
+    plugin: simtho
+    description: Beth Mardutho's remote SIMTHO NoSketch Engine corpus accessed through a local read-only MCP adapter.
+    access:
+      runtime_mode: local
+      data_mode: remote
+    upstream:
+      repository: alexsosn/SIMTHO-MCP
+      homepage: https://simtho.bethmardutho.org/
+    health:
+      status: observed-operational
+      evidence:
+        - check_id: mcp-live/simtho-codex
+      notes:
+        - The generated Codex stdio launch of published simtho-mcp 0.1.0 discovered 15 tools and completed one simtho_search request (run 48976351976).
+        - This is evidence for one client path and one request; resource and data quality remain separate dimensions.
+        - Claude client verification is separate and remains community.
