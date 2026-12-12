@@ -95,6 +95,10 @@ providers:
       repository: alexsosn/SIMTHO-MCP
       homepage: https://simtho.bethmardutho.org/
     health:
-      status: unknown
+      status: observed-operational
+      evidence:
+        - check_id: mcp-live/simtho-codex
       notes:
-        - No Agora live smoke has observed this provider path yet; upstream records its own bounded live checks.
+        - The generated Codex stdio launch of published simtho-mcp 0.1.0 discovered 15 tools and completed one simtho_search request (local run of the canonical smoke, 2026-12-12).
+        - This is evidence for one client path and one request; resource and data quality remain separate dimensions.
+        - Claude client verification is separate and remains community.

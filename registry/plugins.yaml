@@ -366,7 +366,14 @@ plugins:
             runtime: uvx
             resolution: [simtho-mcp==0.1.0]
             environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: f450adb4142c956f0097d1ddfa1f0ab9b17efb97adbeaee3bb4b4333812f6627}
+        - check_id: mcp-live/simtho-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: [simtho-mcp==0.1.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: f450adb4142c956f0097d1ddfa1f0ab9b17efb97adbeaee3bb4b4333812f6627}
+            harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - Generated Claude and Codex stdio checks cover the pinned launch command. Live Agora-path verification is pending.
+    - Generated Claude and Codex stdio checks cover the pinned launch command. A local run of mcp-live/simtho-codex against published simtho-mcp 0.1.0 discovered 15 tools and completed one simtho_search; the workflow artifact is produced by dispatching simtho-mcp-smoke.yml after merge. Client and aggregate status remain community until then.
     - The upstream server enforces at most six SIMTHO request starts per minute, one request in flight, no retries, and stops on HTTP 401/403/429/503.
     - SIMTHO corpus rights and Beth Mardutho service terms remain independent of the MIT software license.

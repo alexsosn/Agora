@@ -91,6 +91,19 @@ checks:
     executor:
       type: unittest
       target: tests.test_generation.MarketplaceGenerationTests.test_simtho_codex_mcp_runs_pinned_upstream_release
+  - id: mcp-live/simtho-codex
+    kind: live
+    plugin: simtho
+    provider: simtho
+    client: codex
+    transport: stdio
+    evidence_level: verified
+    executor:
+      type: github-actions
+      workflow: .github/workflows/simtho-mcp-smoke.yml
+      job: live-simtho
+      matrix: {plugin: simtho}
+      artifact: mcp-smoke-simtho
 
   - id: mcp-live/context-fabric-codex
     kind: live
