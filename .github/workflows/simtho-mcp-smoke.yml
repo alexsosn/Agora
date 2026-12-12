@@ -5,6 +5,11 @@ name: SIMTHO-MCP bounded Agora integration smoke
 # request starts per minute and never retries.
 on:
   workflow_dispatch:
+  # TEMPORARY: one pre-merge evidence run, as for CAL (#268). Remove before merge.
+  push:
+    branches: [plugin/simtho]
+    paths:
+      - ".github/workflows/simtho-mcp-smoke.yml"
 
 permissions:
   contents: read
