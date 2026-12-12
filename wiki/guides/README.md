@@ -40,7 +40,7 @@ If you are not sure which plugin fits the question, use [Choose a plugin](../../
 
 ## Browse plugins
 
-The current [plugin chooser](../../README.md#choosing-a-plugin) maps common research tasks to the five plugin families without requiring internal marketplace terminology. For a pre-install decision, open the matching detail page:
+The current [plugin chooser](../../README.md#choosing-a-plugin) maps common research tasks to the six plugin families without requiring internal marketplace terminology. For a pre-install decision, open the matching detail page:
 
 - [Context-Fabric](plugins/context-fabric.md)
 - [Perseus](plugins/perseus.md)

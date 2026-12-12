@@ -26,6 +26,8 @@
     "longDescription": "Read-only concordance, frequency, collocation, keyword and bibliographic metadata tools for SIMTHO, the Syriac Thesaurus, via the published SIMTHO-MCP server.",
     "developerName": "Agora contributors",
     "category": "Education & Research",
-    "websiteURL": "https://github.com/alexsosn/Agora"
+    "websiteURL": "https://github.com/alexsosn/Agora",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
   }
 }

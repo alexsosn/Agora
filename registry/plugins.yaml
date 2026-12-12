@@ -328,6 +328,7 @@ plugins:
     - cal_token_analysis_api needs the user's own CAL_API_KEY in the server environment; Agora's launchers set none and keyed use is not verified.
 - id: simtho
   name: SIMTHO Syriac Thesaurus MCP
+  icon: ./assets/icon.png
   description: Read-only concordance, frequency, collocation, keyword and bibliographic metadata tools for SIMTHO, the Syriac Thesaurus, via the published SIMTHO-MCP server.
   disciplines: [syriac-studies, semitic-linguistics, digital-philology]
   upstream:
