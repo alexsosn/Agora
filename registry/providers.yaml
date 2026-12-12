@@ -99,6 +99,6 @@ providers:
       evidence:
         - check_id: mcp-live/simtho-codex
       notes:
-        - The generated Codex stdio launch of published simtho-mcp 0.1.0 discovered 15 tools and completed one simtho_search request (local run of the canonical smoke, 2026-12-12).
+        - The generated Codex stdio launch of published simtho-mcp 0.1.0 discovered 15 tools and completed one simtho_search request (run 48976351976).
         - This is evidence for one client path and one request; resource and data quality remain separate dimensions.
         - Claude client verification is separate and remains community.

@@ -112,7 +112,7 @@ You do not need all six plugins for every project.
 
 - Install **Context-Fabric** for local structured querying of registered Text-Fabric corpora and collection members.
 - Install **CAL** to use the published CAL-MCP local stdio server for remote CAL lexical, text and bibliography research. For a bounded first use, see the [CAL lexicon walkthrough](first-success/cal.md); a successful generated Codex path is observed for 0.4.0, while the Claude client path remains community.
-- Install **SIMTHO** for bounded live concordance, frequency, collocation, keyword and bibliographic metadata queries over Beth Mardutho's SIMTHO Syriac corpus. Enabling it opts in to live requests. For a bounded first use, see the [SIMTHO concordance walkthrough](first-success/simtho.md); client verification is community.
+- Install **SIMTHO** for bounded live concordance, frequency, collocation, keyword and bibliographic metadata queries over Beth Mardutho's SIMTHO Syriac corpus. Enabling it opts in to live requests. For a bounded first use, see the [SIMTHO concordance walkthrough](first-success/simtho.md); a successful generated Codex path is observed for 0.1.0, while the Claude client path remains community.
 - Install **Perseus** for live Classics discovery, passage retrieval, and Scaife-backed search.
 - Install **Sefaria** for Jewish texts, translations, links/commentaries, dictionaries, topics, and manuscript resources exposed by the official Sefaria MCP.
 - Install **SEDRA** for Syriac word-form and lexeme lookup against SEDRA IV.

@@ -322,6 +322,17 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(report["checked_at"], "2026-09-05T13:00:00Z")
         self.assertEqual(report["error"], "RuntimeError: synthetic failure")
 
+    def test_simtho_live_smoke_is_manual_only(self):
+        workflow = (ROOT / ".github/workflows/simtho-mcp-smoke.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("\n  push:", workflow)
+        self.assertNotIn("\n  pull_request", workflow)
+        self.assertNotIn("\n  schedule:", workflow)
+        self.assertIn("mcp-live/simtho-codex", workflow)
+        self.assertIn("mcp-smoke-simtho.json", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()

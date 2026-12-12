@@ -11,7 +11,7 @@ The canonical Agora registry records **client-specific generated MCP integration
 | Sefaria | Verified path (direct SSE) | Verified path (stdio via SSE proxy) | Duplicate version-indexed search references must not be counted as independent occurrences. |
 | SEDRA | Verified path (stdio) | Verified path (stdio) | A successful integration check is not a guarantee of remote service availability or a unique Syriac analysis. |
 | CAL-MCP | **Community** (generated stdio startup and discovery) | **Verified** (generated stdio, one `found` lexicon lookup) | Agora observed one Codex lookup with CAL provenance using 0.4.0. |
-| SIMTHO-MCP | **Community** (generated stdio launch) | **Community** (generated stdio launch; one `simtho_search` observed) | A local run of `mcp-live/simtho-codex` against published 0.1.0 listed 15 tools and completed one search. The workflow artifact follows after merge. |
+| SIMTHO-MCP | **Community** (generated stdio launch) | **Verified** (generated stdio, one `simtho_search`) | Agora observed one Codex search with 15 tools listed using 0.1.0 ([run 48976351976](https://github.com/alexsosn/Agora/actions/runs/48976351976)). |
 
 **ChatGPT web / managed workspaces.** Imported MCP plugins can be labeled **Desktop only**. A Desktop-only plugin **cannot run in ChatGPT web**. Marketplace availability and supported surfaces also depend on the user's **plan** and **workspace** settings and rollout. The Codex generated-path checks above do not establish a ChatGPT web execution path. See the [installation guide](installation.md#chatgpt--managed-codex-workspace-import).
 
@@ -40,11 +40,11 @@ A check with `kind: live` means GitHub Actions observed runtime behavior. It doe
 | Sefaria | **direct SSE** | **stdio-via-SSE-proxy** | Claude `manifest/sefaria-claude` + `mcp-live/sefaria-claude`; Codex `mcp-live/sefaria-codex` |
 | SEDRA | stdio | stdio | Claude `manifest/sedra-claude` + `mcp-live/sedra-claude`; Codex `mcp-live/sedra-codex` |
 | CAL-MCP | stdio | stdio | Claude `manifest/cal-claude` (deterministic only); Codex `manifest/cal-codex` + `mcp-live/cal-codex` (one verified 0.4.0 lookup). |
-| SIMTHO-MCP | stdio | stdio | Claude `manifest/simtho-claude` (deterministic only); Codex `manifest/simtho-codex` + `mcp-live/simtho-codex` (one observed search). |
+| SIMTHO-MCP | stdio | stdio | Claude `manifest/simtho-claude` (deterministic only); Codex `manifest/simtho-codex` + `mcp-live/simtho-codex` (one verified 0.1.0 search). |
 
 The Claude Sefaria check connects to the generated direct SSE endpoint. It does not silently substitute the Codex `stdio-via-sse-proxy` bridge. Conversely, the Codex check exercises its generated proxy path.
 
-The original four Claude representative-operation checks were promoted to `verified` after live workflow observations. For CAL-MCP 0.4.0, the generated Codex path completed a bounded live lexicon lookup. The generated Claude path initialized and listed tools. The aggregate CAL plugin status remains `community`, the weakest supported client status. Provider health is tracked separately.
+The original four Claude representative-operation checks were promoted to `verified` after live workflow observations. For CAL-MCP 0.4.0, the generated Codex path completed a bounded live lexicon lookup. The generated Claude path initialized and listed tools. The aggregate CAL plugin status remains `community`, the weakest supported client status. For SIMTHO-MCP 0.1.0, the generated Codex path completed one bounded live search; the generated Claude path is covered by deterministic launch checks only, so the aggregate SIMTHO status is also `community`. Provider health is tracked separately.
 
 ## Agora-owned local runtime platform startup
 

@@ -54,7 +54,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-Claude, Codex and aggregate plugin verification are community. Corpus-local token positions are not stable across versions, retrieval errors are not zero results, and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data and terms are upstream-dependent and not relicensed by MIT.
+The generated Codex stdio path is verified by one observed `simtho_search` with 0.1.0 (run 48976351976), while Claude integration and aggregate plugin status remain community. Corpus-local token positions are not stable across versions, retrieval errors are not zero results, and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data and terms are upstream-dependent and not relicensed by MIT.
 
 Registered plugin-level advisories:
 
