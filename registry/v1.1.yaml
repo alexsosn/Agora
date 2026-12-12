@@ -6,6 +6,7 @@ required_plugins:
   - sefaria
   - sedra
   - cal
+  - ontotf
 required_resources:
   - bhsa
   - dss

@@ -326,3 +326,58 @@ plugins:
     - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.
     - cal_token_analysis_api needs the user's own CAL_API_KEY in the server environment; Agora's launchers set none and keyed use is not verified.
+
+- id: ontotf
+  name: ontoTF MCP
+  icon: ./assets/icon.png
+  description: "Discover reviewed ontology mappings and cross-corpus native selectors for Text-Fabric; use alongside Context-Fabric MCP."
+  disciplines: [digital-philology, historical-linguistics]
+  upstream:
+    repository: alexsosn/ontoTF
+    homepage: https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/docs/agent-mcp.md
+  runtime:
+    mode: local
+    type: python
+    notes: "Launch the published ontoTF 0.2.0rc1 pre-release from PyPI via uvx (Python 3.12, optional MCP extra). Local read-only mapping lookup; no corpus acquisition or execution."
+    launch:
+      claude:
+        command: uvx
+        args: ["--python","3.12","--constraint","${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt","--from","ontotf[mcp]==0.2.0rc1","ontotf-mcp"]
+      codex:
+        type: stdio
+        cwd: .
+        command: uvx
+        args: ["--python","3.12","--constraint","runtime-constraints.txt","--from","ontotf[mcp]==0.2.0rc1","ontotf-mcp"]
+  data_mode: local
+  capabilities: [ontology-lookup, semantic-mapping, cross-corpus-interoperability]
+  licenses: {software: MIT, data: component-specific, service_terms: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: mcp-live/ontotf-claude
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.12 + uvx
+            resolution: ['ontotf[mcp]==0.2.0rc1', 'mcp==2.3.0', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/ontotf/runtime-constraints.txt, sha256: b2a3a41cb92969a57ba10746218731ed453fe6528322ddda667df989ac494035}
+            harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
+      codex:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: mcp-live/ontotf-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.12 + uvx
+            resolution: ['ontotf[mcp]==0.2.0rc1', 'mcp==2.3.0', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/ontotf/runtime-constraints.txt, sha256: b2a3a41cb92969a57ba10746218731ed453fe6528322ddda667df989ac494035}
+            harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
+    notes:
+    - The pin is the published PyPI pre-release ontotf 0.2.0rc1 (tag v0.2.0rc1; same code as the reviewed upstream PR #457). Agora-generated paths still need their own live observations.
+    - The package and MCP SDK are pinned; the constraint is not a full transitive lock.
+    - Upstream authored mapping metadata and code are MIT; the bundled pinned OLiA ontology is CC BY 3.0.
+    - The installed catalog has reviewed category mappings, not verified cross-corpus individual identities. Corpus data are independently acquired through Context-Fabric and retain upstream rights.

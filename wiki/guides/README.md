@@ -21,7 +21,8 @@ Agora marketplace
 ├─ Perseus plugin → Perseus/Scaife service
 ├─ Sefaria plugin → Sefaria service
 ├─ SEDRA plugin → SEDRA IV service
-└─ CAL plugin → remote CAL service via local CAL-MCP
+├─ CAL plugin → remote CAL service via local CAL-MCP
+└─ ontoTF plugin → local ontology mappings
 ```
 
 - **Marketplace** — the place from which you discover and install Agora plugins.
@@ -39,13 +40,14 @@ If you are not sure which plugin fits the question, use [Choose a plugin](../../
 
 ## Browse plugins
 
-The current [plugin chooser](../../README.md#choosing-a-plugin) maps common research tasks to the five plugin families without requiring internal marketplace terminology. For a pre-install decision, open the matching detail page:
+The current [plugin chooser](../../README.md#choosing-a-plugin) maps common research tasks to the six plugin families without requiring internal marketplace terminology. For a pre-install decision, open the matching detail page:
 
 - [Context-Fabric](plugins/context-fabric.md)
 - [Perseus](plugins/perseus.md)
 - [Sefaria](plugins/sefaria.md)
 - [SEDRA](plugins/sedra.md)
 - [CAL](plugins/cal.md)
+- [ontoTF](plugins/ontotf.md)
 
 Each page uses the same structure for capabilities, local/remote behavior, installation, first success, limitations, costs, licensing, troubleshooting, and upstream links.
 
@@ -68,6 +70,7 @@ Start after installation with a bounded walkthrough:
 - [Sefaria / Genesis](first-success/sefaria.md)
 - [SEDRA / Syriac lexicon](first-success/sedra.md)
 - [CAL / Aramaic lexicon](first-success/cal.md)
+- [ontoTF / ontology mappings](first-success/ontotf.md)
 
 
 The current [example prompts](../../README.md#example-prompts) are starting points, not full step-by-step tutorials. They show the intended level of research request while preserving source-specific caveats such as schema inspection and ambiguity handling.

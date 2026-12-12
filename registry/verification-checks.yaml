@@ -331,3 +331,29 @@ checks:
       job: representative-loads
       matrix: {case: greek-known-bad, check_id: member-canary/greek-argonautica}
       artifact: context-fabric-load-greek-known-bad
+
+  - id: mcp-live/ontotf-codex
+    kind: live
+    plugin: ontotf
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: github-actions
+      workflow: .github/workflows/external-mcp-smoke.yml
+      job: live-mcp
+      matrix: {plugin: ontotf}
+      artifact: mcp-smoke-ontotf
+
+  - id: mcp-live/ontotf-claude
+    kind: live
+    plugin: ontotf
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: github-actions
+      workflow: .github/workflows/external-mcp-smoke.yml
+      job: claude-live-mcp
+      matrix: {plugin: ontotf}
+      artifact: mcp-smoke-ontotf-claude
