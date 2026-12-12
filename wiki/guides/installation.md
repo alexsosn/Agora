@@ -85,7 +85,7 @@ The current local MCP launch configurations use `uv`/`uvx`:
 - Codex's Sefaria bridge uses `uvx` with pinned `mcp-proxy==0.12.0` and its MCP-SDK compatibility constraint;
 - SEDRA uses `uv run` against the bundled adapter project;
 - CAL uses `uvx` to launch pinned `cal-mcp==0.4.0` as a local stdio server.
-- ontoTF uses `uvx` with Python 3.12 and an immutable upstream Git commit. Initial package installation needs network access; mapping lookup is local. Install Context-Fabric separately for corpus queries.
+- ontoTF uses `uvx` with Python 3.12 to launch the pinned PyPI pre-release `ontotf[mcp]==0.2.0rc1`. Initial package installation needs network access; mapping lookup is local. Install Context-Fabric separately for corpus queries.
 
 Install `uv` using Astral's supported installation method for your operating system if it is not already available on `PATH`.
 

@@ -14,7 +14,7 @@ The local ontoTF MCP reads the installed XML mapping catalog. Install Context-Fa
 
 ## What connects or runs
 
-Launch the merged ontoTF 0.2.0rc1 source at an immutable Git commit via uvx (Python 3.12, optional MCP extra). Local read-only mapping lookup; no corpus acquisition or execution.
+Launch the published ontoTF 0.2.0rc1 pre-release from PyPI via uvx (Python 3.12, optional MCP extra). Local read-only mapping lookup; no corpus acquisition or execution.
 
 ## Local and remote behavior
 
@@ -38,7 +38,7 @@ Follow the [first-success walkthrough](../first-success/ontotf.md) for a short p
 
 ## Typical research tasks
 
-Follow the upstream [agent skill](https://github.com/alexsosn/ontoTF/blob/51f18f30efaf5479e0db2bb3d7d494754d31f9e6/skills/ontotf-mapping/SKILL.md) and [MCP guide](https://github.com/alexsosn/ontoTF/blob/51f18f30efaf5479e0db2bb3d7d494754d31f9e6/docs/agent-mcp.md). Use Context-Fabric for native searches on the actual loaded corpus.
+Follow the upstream [agent skill](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/skills/ontotf-mapping/SKILL.md) and [MCP guide](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/docs/agent-mcp.md). Use Context-Fabric for native searches on the actual loaded corpus.
 
 See the [human scholarly guidance](../scholarly-guidance.md) for direct links to source-specific research-method sections maintained with the agent skills.
 
@@ -79,4 +79,4 @@ For a failed launch, inspect uvx, Python 3.12 and the preserved error. If a mapp
 ## Upstream
 
 - Repository: https://github.com/alexsosn/ontoTF
-- Homepage/docs: https://github.com/alexsosn/ontoTF/blob/51f18f30efaf5479e0db2bb3d7d494754d31f9e6/docs/agent-mcp.md
+- Homepage/docs: https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/docs/agent-mcp.md

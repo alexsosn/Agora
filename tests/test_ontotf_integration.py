@@ -8,8 +8,7 @@ import yaml
 from scripts.smoke_mcp_plugin import ROOT, SMOKE_CASES, load_plugin_connection
 
 
-PIN = "51f18f30efaf5479e0db2bb3d7d494754d31f9e6"
-REQUIREMENT = f"ontotf[mcp] @ git+https://github.com/alexsosn/ontoTF.git@{PIN}"
+REQUIREMENT = "ontotf[mcp]==0.2.0rc1"
 
 
 class OntoTFIntegrationTests(unittest.TestCase):
@@ -20,7 +19,7 @@ class OntoTFIntegrationTests(unittest.TestCase):
         self.assertIn("ontotf", candidate["required_plugins"])
         self.assertIn("context-fabric", candidate["required_plugins"])
 
-    def test_generated_client_launches_use_same_immutable_upstream_pin(self):
+    def test_generated_client_launches_use_same_published_upstream_release(self):
         for client in ("claude", "codex"):
             with self.subTest(client=client):
                 launch = load_plugin_connection("ontotf", client=client)

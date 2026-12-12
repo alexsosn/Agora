@@ -25,6 +25,7 @@ class ProviderHealthStateTests(unittest.TestCase):
             "plugins/context-fabric/uv.lock",
             "plugins/sedra/uv.lock",
             "plugins/cal/runtime-constraints.txt",
+            "plugins/ontotf/runtime-constraints.txt",
             "plugins/perseus/runtime-constraints.txt",
             "plugins/sefaria/runtime-constraints.txt",
             "verification/mcp-smoke/uv.lock",

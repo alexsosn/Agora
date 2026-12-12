@@ -21,7 +21,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
         self.assertEqual(new["release"], "v1.1")
         self.assertEqual(
             new["required_plugins"],
-            ["context-fabric", "perseus", "sefaria", "sedra", "cal"],
+            ["context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf"],
         )
         self.assertEqual(new["required_resources"], old["required_resources"])
 
