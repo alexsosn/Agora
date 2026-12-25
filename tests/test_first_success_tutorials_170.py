@@ -9,7 +9,7 @@ from scripts import generate_plugin_docs
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "wiki/guides/README.md"
 TUTORIALS = ROOT / "wiki/guides/first-success"
-PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal")
+PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf")
 REQUIRED = {
     "context-fabric": (
         "describe_available_corpus", "prepare_corpus", "load_corpus",
@@ -28,11 +28,15 @@ REQUIRED = {
         "word-form", "lexeme", "ambig",
     ),
     "cal": ("cal_lexicon_lookup", "br N", "found", "provenance", "429"),
+    "ontotf": (
+        "ontotf_list_corpora", "ontotf_find_by_target", "olia.owl#Noun",
+        "extrabiblical", "revision", "experimental",
+    ),
 }
 
 
 class FirstSuccessTutorialContracts(unittest.TestCase):
-    def test_five_bounded_guides_have_findable_entrypoints_and_generators_agree(self):
+    def test_bounded_guides_have_findable_entrypoints_and_generators_agree(self):
         landing = GUIDE.read_text(encoding="utf-8")
         self.assertEqual({f"{p}.md" for p in PLUGINS},
                          {p.name for p in TUTORIALS.glob("*.md")})

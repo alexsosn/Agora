@@ -1,0 +1,14 @@
+{
+  "ontotf": {
+    "command": "uvx",
+    "args": [
+      "--python",
+      "3.12",
+      "--constraint",
+      "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
+      "--from",
+      "ontotf[mcp]==0.2.0rc1",
+      "ontotf-mcp"
+    ]
+  }
+}

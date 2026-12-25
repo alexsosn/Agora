@@ -14,7 +14,7 @@ from scripts.generate_marketplaces import (
     render_outputs,
 )
 
-PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal")
+PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf")
 CAL_PIN = (ROOT / "plugins/cal/runtime-constraints.txt").read_text(encoding="utf-8").strip()
 
 

@@ -73,6 +73,7 @@ CLAUDE_CHECKS = {
     "perseus": ("mcp-live/perseus-claude", "stdio"),
     "sefaria": ("mcp-live/sefaria-claude", "sse"),
     "sedra": ("mcp-live/sedra-claude", "stdio"),
+    "ontotf": ("mcp-live/ontotf-claude", "stdio"),
 }
 
 
@@ -413,7 +414,7 @@ class ClaudeLiveWorkflowContractTests(unittest.TestCase):
         job = document["jobs"]["claude-live-mcp"]
         self.assertEqual(
             set(job["strategy"]["matrix"]["plugin"]),
-            {"context-fabric", "perseus", "sefaria", "sedra"},
+            {"context-fabric", "perseus", "sefaria", "sedra", "ontotf"},
         )
         self.assertEqual(job["runs-on"], "ubuntu-24.04")
         self.assertLessEqual(job["timeout-minutes"], 10)
@@ -439,7 +440,7 @@ class ClaudeLiveWorkflowContractTests(unittest.TestCase):
         self.assertIn("claude", upload["with"]["name"])
 
         workflow = WORKFLOW.read_text(encoding="utf-8")
-        for plugin in ("context-fabric", "perseus", "sefaria", "sedra"):
+        for plugin in ("context-fabric", "perseus", "sefaria", "sedra", "ontotf"):
             with self.subTest(plugin=plugin):
                 self.assertIn(f'"plugins/{plugin}/.claude-plugin/mcp.json"', workflow)
 
