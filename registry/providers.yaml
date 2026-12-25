@@ -81,7 +81,7 @@ providers:
       evidence:
         - check_id: mcp-live/cal-codex
       notes:
-        - The generated Codex stdio path reached CAL through cal-mcp 0.5.3 and returned a found lexicon entry with CAL provenance (run 48891824393).
+        - The generated Codex stdio path reached CAL through cal-mcp 0.4.0 and returned a found lexicon entry with CAL provenance (run 48891824393).
         - This is evidence for one client path and one lookup.
         - Claude client verification is separate and remains community.
   - id: simtho
@@ -99,6 +99,6 @@ providers:
       evidence:
         - check_id: mcp-live/simtho-codex
       notes:
-        - The generated Codex stdio launch of published simtho-mcp 0.3.0 discovered 21 tools and completed one simtho_search request (run 48976351976).
+        - The generated Codex stdio launch of published simtho-mcp 0.3.0 discovered 21 tools and completed one simtho_search request (local run, 2026-12-25).
         - This is evidence for one client path and one request; resource and data quality remain separate dimensions.
         - Claude client verification is separate and remains community.

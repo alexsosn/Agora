@@ -1,6 +1,6 @@
 # CAL-MCP (Agora candidate)
 
-Agora launches [CAL-MCP v0.5.3](https://github.com/alexsosn/CAL-MCP/releases/tag/v0.5.3) (`cal-mcp==0.5.3`) as a local stdio server using `uvx` and Python 3.11 or later. CAL-MCP retrieves content on demand from the Comprehensive Aramaic Lexicon. See the [upstream standalone integration guide](https://github.com/alexsosn/CAL-MCP/blob/v0.5.3/docs/integrations/standalone-mcp.md).
+Agora launches [CAL-MCP v0.4.0](https://github.com/alexsosn/CAL-MCP/releases/tag/v0.4.0) (`cal-mcp==0.4.0`) as a local stdio server using `uvx` and Python 3.11 or later. CAL-MCP retrieves content on demand from the Comprehensive Aramaic Lexicon. See the [upstream standalone integration guide](https://github.com/alexsosn/CAL-MCP/blob/v0.4.0/docs/integrations/standalone-mcp.md).
 
 Data/service terms are **upstream-dependent**: upstream CAL and underlying editions may have rights distinct from the MIT software license. The generated Claude and Codex manifests are local stdio launchers, not hosted CAL endpoints.
 
@@ -14,6 +14,6 @@ For one CAL provider reachability smoke, call the published tool with one fixed 
 {"tool": "cal_lexicon_lookup", "arguments": {"query": "br", "lemma_key": "br N"}}
 ```
 
-A successful `found` result normally requires two CAL requests, one lexicon browse and one entry retrieval. The downstream smoke sets `max_retries=0` with a 25-attempt cap. Stop on HTTP 403 or 429 and follow the upstream request policy. See the [0.5.3 release notes](https://github.com/alexsosn/CAL-MCP/releases/tag/v0.5.3).
+A successful `found` result normally requires two CAL requests, one lexicon browse and one entry retrieval. The downstream smoke sets `max_retries=0` with a 25-attempt cap. Stop on HTTP 403 or 429 and follow the upstream request policy. See the [0.4.0 release notes](https://github.com/alexsosn/CAL-MCP/releases/tag/v0.4.0).
 
-The generated Codex path listed 39 tools and returned one `found` lookup with CAL provenance using `cal-mcp==0.5.3` ([run](https://github.com/alexsosn/Agora/actions/runs/48891824393)). Claude and aggregate plugin verification are community.
+The generated Codex path listed 39 tools and returned one `found` lookup with CAL provenance using `cal-mcp==0.4.0` ([run](https://github.com/alexsosn/Agora/actions/runs/48891824393)). Claude and aggregate plugin verification are community.

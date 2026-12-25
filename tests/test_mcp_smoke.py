@@ -154,7 +154,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(launch.command, "uvx")
         self.assertEqual(
             launch.args,
-            ("--constraint", "runtime-constraints.txt", "--from", "cal-mcp==0.5.3", "cal-mcp"),
+            ("--constraint", "runtime-constraints.txt", "--from", "cal-mcp==0.4.0", "cal-mcp"),
         )
         self.assertEqual(launch.cwd, ROOT / "plugins/cal")
 
