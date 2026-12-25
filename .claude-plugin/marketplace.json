@@ -56,6 +56,16 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "ontotf",
+      "source": "./plugins/ontotf",
+      "description": "Discover reviewed ontology mappings and cross-corpus native selectors for Text-Fabric; use alongside Context-Fabric MCP.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }
