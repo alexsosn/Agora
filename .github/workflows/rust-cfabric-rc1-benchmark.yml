@@ -7,6 +7,7 @@ on:
       - 'scripts/benchmark_rust_context_fabric_rc1.py'
       - 'tests/test_rust_cfabric_rc1_benchmark.py'
       - 'scripts/probe_rust_cfabric_mcp.py'
+      - 'research/issue-293/test_rust_cache_contract.py'
       - 'scripts/context_fabric_mcp_result.py'
   workflow_dispatch:
 
@@ -82,6 +83,24 @@ jobs:
       - name: Real upstream stdio count and cache regression probe
         run: |
           "$RUNNER_TEMP/rust-mcp/bin/python" -m scripts.probe_rust_cfabric_mcp "$RUNNER_TEMP/rust-cuc/tf/0.2.8"
+      - name: Audit released Rust core regression contracts
+        run: |
+          "$RUNNER_TEMP/rust-mcp/bin/python" -m pip install pytest==8.4.2
+          git init "$RUNNER_TEMP/rust-core-release"
+          git -C "$RUNNER_TEMP/rust-core-release" remote add origin https://github.com/Context-Fabric/context-fabric.git
+          git -C "$RUNNER_TEMP/rust-core-release" fetch --depth 1 origin b75f9e63175058d7137b86a7405340aaa01f6d66
+          git -C "$RUNNER_TEMP/rust-core-release" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/rust-core-release" rev-parse HEAD)" = b75f9e63175058d7137b86a7405340aaa01f6d66
+          "$RUNNER_TEMP/rust-mcp/bin/python" -c 'from importlib.metadata import version; import cfabric; assert version("context-fabric") == "0.6.0"; print(cfabric.__file__)'
+          export AGORA_RUST_FIXTURE="$RUNNER_TEMP/rust-core-release/libs/core/tests/fixtures/mini_corpus"
+          export CFABRIC_CACHE="$RUNNER_TEMP/rust-core-test-cache"
+          "$RUNNER_TEMP/rust-mcp/bin/python" -m pytest -v \
+            "$RUNNER_TEMP/rust-core-release/libs/core/tests/python/test_multi_location.py" \
+            "$RUNNER_TEMP/rust-core-release/libs/core/tests/python/test_section_lookup.py" \
+            "$RUNNER_TEMP/rust-core-release/libs/core/tests/python/test_structure_config.py" \
+            "$RUNNER_TEMP/rust-core-release/libs/core/tests/python/test_cache_roundtrip.py" \
+            research/issue-293/test_rust_cache_contract.py \
+            --junitxml=rust-core-regression.xml
       - name: Independently probe unmodified Agora startup with candidate pair
         if: always()
         run: |
@@ -113,4 +132,5 @@ jobs:
           path: |
             agora-rust-rc1-compatibility.json
             rust-mcp-cuc-probe.json
+            rust-core-regression.xml
           if-no-files-found: warn
