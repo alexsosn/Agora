@@ -5,6 +5,8 @@ name: SIMTHO-MCP bounded Agora integration smoke
 # request starts per minute and never retries.
 on:
   workflow_dispatch:
+  push:
+    branches: [plugin/simtho]
 
 permissions:
   contents: read
