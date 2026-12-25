@@ -11,7 +11,7 @@ The canonical Agora registry records **client-specific generated MCP integration
 | Sefaria | Verified path (direct SSE) | Verified path (stdio via SSE proxy) | Duplicate version-indexed search references must not be counted as independent occurrences. |
 | SEDRA | Verified path (stdio) | Verified path (stdio) | A successful integration check is not a guarantee of remote service availability or a unique Syriac analysis. |
 | CAL-MCP | **Community** (generated stdio startup and discovery) | **Verified** (generated stdio, one `found` lexicon lookup) | Agora observed one Codex lookup with CAL provenance using 0.4.0. |
-| SIMTHO-MCP | **Community** (generated stdio launch) | **Verified** (generated stdio, one `simtho_search`) | Agora observed one Codex search with 21 tools listed using 0.3.0 (a local run, 2026-12-25). |
+| SIMTHO-MCP | **Community** (generated stdio launch) | **Verified** (generated stdio, one `simtho_search`) | Agora observed one Codex search with 21 tools listed using 0.3.0 ([run 51827677012](https://github.com/alexsosn/Agora/actions/runs/51827677012)). |
 
 **ChatGPT web / managed workspaces.** Imported MCP plugins can be labeled **Desktop only**. A Desktop-only plugin **cannot run in ChatGPT web**. Marketplace availability and supported surfaces also depend on the user's **plan** and **workspace** settings and rollout. The Codex generated-path checks above do not establish a ChatGPT web execution path. See the [installation guide](installation.md#chatgpt--managed-codex-workspace-import).
 

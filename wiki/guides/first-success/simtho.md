@@ -19,7 +19,7 @@ The server initializes, lists the expected tools, and returns one hit with a cor
 
 ## Interpretation limits
 
-Corpus-local token positions are not stable scholarly identifiers across SIMTHO versions. Occurrence counts are not unique literary attestations. A retrieval error is not absence, and a zero is specific to the exact corpus and query. Raw lemma and POS annotations are not contextually disambiguated, and provider bibliography is not independently verified. The software is MIT; SIMTHO data and Beth Mardutho’s service terms are **upstream-dependent**. The generated Codex stdio path completed one search with 0.3.0 in a local run on 2026-12-25. Claude and aggregate plugin verification remain **community**.
+Corpus-local token positions are not stable scholarly identifiers across SIMTHO versions. Occurrence counts are not unique literary attestations. A retrieval error is not absence, and a zero is specific to the exact corpus and query. Raw lemma and POS annotations are not contextually disambiguated, and provider bibliography is not independently verified. The software is MIT; SIMTHO data and Beth Mardutho’s service terms are **upstream-dependent**. The generated Codex stdio path completed one search with 0.3.0 in [run 51827677012](https://github.com/alexsosn/Agora/actions/runs/51827677012). Claude and aggregate plugin verification remain **community**.
 
 ## Next steps
 

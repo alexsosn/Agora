@@ -189,7 +189,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "limitations": (
             "The generated Codex stdio path is verified by one observed `simtho_search` with "
-            "0.3.0 (local run, 2026-12-25), while Claude integration and aggregate plugin status remain "
+            "0.3.0 (run 51827677012), while Claude integration and aggregate plugin status remain "
             "community. Corpus-local token "
             "positions are not stable across versions, retrieval errors are not zero results, "
             "and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data "
