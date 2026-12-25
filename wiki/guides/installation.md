@@ -138,7 +138,7 @@ These integration checks do **not** mean that every underlying scholarly resourc
 
 Plugin updates do not wait for a marketplace release. A newer upstream version, a corpus entry or a fix is available as soon as it is merged into Agora. Corpora you have already downloaded stay in their own cache.
 
-Claude Code does not update third-party marketplaces by itself unless you ask it to. Run `/plugin`, open **Marketplaces**, select `agora` and turn on auto-update. To update by hand, refresh the marketplace and then each plugin you use:
+Claude Code does not update third-party marketplaces by itself unless you ask it to. Run `/plugin`, open **Marketplaces**, select `agora` and turn on auto-update. If the option is missing, automatic updates are turned off in your environment. To update by hand, refresh the marketplace and then each plugin you use:
 
 ```bash
 claude plugin marketplace update agora

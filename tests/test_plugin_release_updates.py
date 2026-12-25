@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -120,6 +122,16 @@ class ProposalTests(unittest.TestCase):
                 self.assertRegex(new, r"cal-mcp==99\.0\.0|plugins/cal/runtime-constraints\.txt")
         self.assertEqual(validate_registry(self.root), [])
 
+    def test_a_package_whose_name_ends_the_same_way_keeps_its_pin(self):
+        text = self.registry.read_text(encoding="utf-8")
+        old, longer = f"cal-mcp=={self.old}", f"other-cal-mcp=={self.old}"
+        self.registry.write_text(
+            text.replace(f"resolution: [{old}]", f"resolution: [{old}, {longer}]", 1),
+            encoding="utf-8",
+        )
+        self.apply()
+        self.assertTrue(longer in self.registry.read_text(encoding="utf-8"))
+
     def test_stale_expected_version_fails_closed(self):
         with self.assertRaises(updates.PluginReleaseError):
             updates.apply_update(
@@ -143,6 +155,7 @@ class ProposalTests(unittest.TestCase):
             "other client": _report("99.0.0", client="claude"),
             "not from CI": _report("99.0.0", github={"run_id": None}),
             "no tools": _report("99.0.0", tool_count=0),
+            "startup only": _report("99.0.0", startup_only=True),
         }.items():
             with self.subTest(name), self.assertRaises(updates.PluginReleaseError):
                 updates.record_evidence(self.root, report)
@@ -161,7 +174,7 @@ class CommittedStateTests(unittest.TestCase):
                 with self.subTest(plugin=plugin_id):
                     self.assertEqual(updates.evidence(ROOT, plugin_id)["version"], pin.version)
 
-    def test_tracked_versions_are_not_repeated_in_hand_written_files(self):
+    def test_tracked_pins_and_release_links_are_not_in_hand_written_files(self):
         # Anything listed here would need a manual edit for every upstream release.
         files = [
             ROOT / "README.md",
@@ -198,6 +211,8 @@ class WorkflowTests(unittest.TestCase):
             propose["permissions"], {"contents": "write", "pull-requests": "write"}
         )
         self.assertNotIn("smoke_mcp_plugin.py", str(propose))
+        script = propose["steps"][-1]["run"]
+        self.assertLess(script.index("--name-only"), script.index("git push"))
 
     def test_it_only_proposes(self):
         self.assertIn("schedule:", self.text)
@@ -205,6 +220,83 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("gh pr merge", self.text)
         self.assertNotIn("--auto", self.text)
         self.assertNotIn("gh release", self.text)
+
+
+@unittest.skipIf(os.name == "nt", "the workflow runs in bash on Linux")
+class DiscoverStepTests(unittest.TestCase):
+    """Run the workflow's own discovery script with stubbed `python` and `gh`."""
+
+    BRANCH = "automation/plugin-releases"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["check"]["steps"]
+        self.script = next(step["run"] for step in steps if step.get("id") == "discover")
+
+        self.origin = self.tmp / "origin"
+        self.origin.mkdir()
+        self.git("init", "-q")
+        self.git("checkout", "-q", "-b", "main")
+        self.commit({"cal": "cal-mcp==1.0.0", "other": "other==1.0.0"})
+
+        stubs = self.tmp / "bin"
+        stubs.mkdir()
+        pin = "plugins/cal/runtime-constraints.txt"
+        for name, body in {
+            "python": f"echo cal-mcp==2.0.0 > {pin}\necho cal",
+            "gh": f'cat "{self.tmp}/pr-heads"',
+        }.items():
+            (stubs / name).write_text(f"#!/bin/bash\n{body}\n", encoding="utf-8")
+            (stubs / name).chmod(0o755)
+        self.env = {**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
+
+    def git(self, *args: str) -> str:
+        identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        return subprocess.run(
+            ["git", *identity, *args], cwd=self.origin, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    def commit(self, pins: dict[str, str]) -> str:
+        for plugin, pin in pins.items():
+            path = self.origin / "plugins" / plugin / "runtime-constraints.txt"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"{pin}\n", encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "pins")
+        return self.git("rev-parse", "HEAD")
+
+    def propose(self) -> str:
+        self.git("checkout", "-q", "-b", self.BRANCH)
+        head = self.commit({"cal": "cal-mcp==2.0.0"})
+        self.git("checkout", "-q", "main")
+        return head
+
+    def discover(self, *pr_heads: str) -> str:
+        (self.tmp / "pr-heads").write_text("".join(f"{h}\n" for h in pr_heads), "utf-8")
+        checkout, output = self.tmp / "checkout", self.tmp / "output"
+        subprocess.run(["git", "clone", "-q", str(self.origin), str(checkout)], check=True)
+        env = {**self.env, "BRANCH": self.BRANCH, "GITHUB_OUTPUT": str(output)}
+        subprocess.run(
+            ["bash", "-c", self.script], cwd=checkout, env=env, check=True, capture_output=True
+        )
+        return dict(line.split("=", 1) for line in output.read_text("utf-8").splitlines())["plugins"]
+
+    def test_a_new_release_is_proposed(self):
+        self.assertEqual(self.discover(), "cal")
+
+    def test_a_release_with_an_open_or_closed_pull_request_is_not_repeated(self):
+        self.assertEqual(self.discover(self.propose()), "")
+
+    def test_a_release_whose_pull_request_was_never_created_is_retried(self):
+        self.propose()
+        self.assertEqual(self.discover("0" * 40), "cal")
+
+    def test_another_plugins_pin_does_not_bring_a_skipped_release_back(self):
+        head = self.propose()
+        self.commit({"other": "other==1.0.1"})
+        self.assertEqual(self.discover(head), "")
 
 
 if __name__ == "__main__":

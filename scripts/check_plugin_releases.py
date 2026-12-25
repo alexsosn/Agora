@@ -4,6 +4,7 @@
 A plugin opts in with ``release_tracking: {mode: pypi, package: NAME}`` in
 ``registry/plugins.yaml``. Only plugins whose constraint file is that single pin
 are supported; compiled dependency snapshots need a reviewed re-resolution.
+Only MAJOR.MINOR.PATCH releases are considered.
 """
 from __future__ import annotations
 
@@ -128,7 +129,7 @@ def apply_update(root: Path, update: Update) -> None:
     old_digest = hashlib.sha256(constraints.read_bytes()).hexdigest()
     constraints.write_bytes(f"{new}\n".encode())
     new_digest = hashlib.sha256(constraints.read_bytes()).hexdigest()
-    block = re.sub(rf"{re.escape(old)}(?![\w.+-])", new, block)
+    block = re.sub(rf"(?<![\w.-]){re.escape(old)}(?![\w.+-])", new, block)
     _write_registry(root, before + block.replace(old_digest, new_digest) + after)
 
 
@@ -148,8 +149,12 @@ def record_evidence(root: Path, report: dict[str, Any]) -> None:
         raise PluginReleaseError(f"{plugin_id!r} does not track upstream releases")
     run = str((report.get("github") or {}).get("run_id") or "")
     tools = report.get("tool_count")
-    if report.get("status") != "ok" or report.get("client") != "codex":
-        raise PluginReleaseError(f"{plugin_id}: not a passing Codex smoke report")
+    if (
+        report.get("status") != "ok"
+        or report.get("client") != "codex"
+        or report.get("startup_only")
+    ):
+        raise PluginReleaseError(f"{plugin_id}: not a passing live Codex smoke report")
     if f"{pin.package}=={pin.version}" not in (report.get("launch") or {}).get("args", []):
         raise PluginReleaseError(f"{plugin_id}: smoke did not launch the pinned release")
     if not run.isdigit() or not isinstance(tools, int) or tools < 1:
@@ -177,7 +182,8 @@ def pr_body(root: Path, updates: list[Update]) -> str:
         "was proposed; the run is recorded in the plugin's verification notes.",
         "",
         "Merging is enough to deliver the update. No marketplace release is needed. "
-        "To skip these versions, close this pull request and keep its branch.",
+        "To skip these versions, close this pull request and keep its branch. "
+        "They return only together with a newer release.",
         "",
         "GitHub does not start Foundation for a pull request opened by the Actions token. "
         "Close and reopen this pull request to run it.",

@@ -42,7 +42,7 @@ A check with `kind: live` means GitHub Actions observed runtime behavior. It doe
 
 The Claude Sefaria check connects to the generated direct SSE endpoint. It does not silently substitute the Codex `stdio-via-sse-proxy` bridge. Conversely, the Codex check exercises its generated proxy path.
 
-The original four Claude representative-operation checks were promoted to `verified` after live workflow observations. For the pinned CAL-MCP release, the generated Codex path completed a bounded live lexicon lookup. The generated Claude path initialized and listed tools. The aggregate CAL plugin status remains `community`, the weakest supported client status. Provider health is tracked separately.
+The original four Claude representative-operation checks were promoted to `verified` after live workflow observations. For the pinned CAL-MCP release, the generated Codex path completed a bounded live lexicon lookup. The generated Claude path initialized and listed tools with 0.4.0. The aggregate CAL plugin status remains `community`, the weakest supported client status. Provider health is tracked separately.
 
 ## Agora-owned local runtime platform startup
 
