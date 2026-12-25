@@ -58,11 +58,12 @@ jobs:
             # request skips its versions. A branch without a pull request is retried.
             pins=()
             for plugin in $plugins; do pins+=("plugins/$plugin/runtime-constraints.txt"); done
+            heads="$(gh pr list --base main --head "$BRANCH" --state all \
+              --json headRefOid,isCrossRepository \
+              --jq '.[] | select(.isCrossRepository | not) | .headRefOid')"
             if git fetch --quiet --depth 1 origin "$BRANCH" \
               && git diff --quiet FETCH_HEAD -- "${pins[@]}" \
-              && grep -qxF "$(git rev-parse FETCH_HEAD)" <<< "$(gh pr list \
-                --base main --head "$BRANCH" --state all --json headRefOid,isCrossRepository \
-                --jq '.[] | select(.isCrossRepository | not) | .headRefOid')"; then
+              && grep -qxF "$(git rev-parse FETCH_HEAD)" <<< "$heads"; then
               echo "These releases were already proposed."
               plugins=""
             fi
@@ -144,7 +145,7 @@ jobs:
           git switch -C "$BRANCH"
           git apply --index "$RUNNER_TEMP/proposal/changes.patch"
           # The patch comes from the job that ran upstream code.
-          if git diff --cached --name-only | grep -v -E \
+          if git diff --cached --name-only --no-renames | grep -v -E \
             '^(registry/plugins\.yaml|wiki/guides/plugins/[a-z0-9-]+\.md|plugins/[a-z0-9-]+/(runtime-constraints\.txt|\.(claude|codex)-plugin/mcp\.json))$'; then
             echo "::error::The proposal changes files that a release update never touches."
             exit 1

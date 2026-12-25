@@ -211,8 +211,6 @@ class WorkflowTests(unittest.TestCase):
             propose["permissions"], {"contents": "write", "pull-requests": "write"}
         )
         self.assertNotIn("smoke_mcp_plugin.py", str(propose))
-        script = propose["steps"][-1]["run"]
-        self.assertLess(script.index("--name-only"), script.index("git push"))
 
     def test_it_only_proposes(self):
         self.assertIn("schedule:", self.text)
@@ -222,81 +220,161 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("gh release", self.text)
 
 
-@unittest.skipIf(os.name == "nt", "the workflow runs in bash on Linux")
-class DiscoverStepTests(unittest.TestCase):
-    """Run the workflow's own discovery script with stubbed `python` and `gh`."""
+class WorkflowStepCase(unittest.TestCase):
+    """Run the workflow's own scripts against a local origin with a stubbed `gh`."""
 
     BRANCH = "automation/plugin-releases"
+    PIN = "plugins/cal/runtime-constraints.txt"
 
     def setUp(self):
+        if os.name == "nt" or not shutil.which("jq"):
+            self.skipTest("the workflow runs on Linux with bash and jq")
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
-        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["check"]["steps"]
-        self.script = next(step["run"] for step in steps if step.get("id") == "discover")
+        self.jobs = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+        self.checkout = self.tmp / "checkout"
+        self.prs: list[dict] = []
 
         self.origin = self.tmp / "origin"
         self.origin.mkdir()
         self.git("init", "-q")
         self.git("checkout", "-q", "-b", "main")
-        self.commit({"cal": "cal-mcp==1.0.0", "other": "other==1.0.0"})
+        self.commit(
+            {
+                self.PIN: "cal-mcp==1.0.0",
+                "plugins/other/runtime-constraints.txt": "other==1.0.0",
+                "scripts/tool.py": "print('a script that a release update never touches')",
+            }
+        )
 
         stubs = self.tmp / "bin"
         stubs.mkdir()
-        pin = "plugins/cal/runtime-constraints.txt"
         for name, body in {
-            "python": f"echo cal-mcp==2.0.0 > {pin}\necho cal",
-            "gh": f'cat "{self.tmp}/pr-heads"',
+            "python": f"echo cal-mcp==2.0.0 > {self.PIN}\necho cal",
+            "gh": f"""echo "$*" >> "{self.tmp}/gh.log"
+[[ "$2" != list ]] || jq -r "${{@: -1}}" "{self.tmp}/prs.json\"""",
         }.items():
             (stubs / name).write_text(f"#!/bin/bash\n{body}\n", encoding="utf-8")
             (stubs / name).chmod(0o755)
-        self.env = {**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
+        self.env = {
+            **os.environ,
+            "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}",
+            "BRANCH": self.BRANCH,
+            "GITHUB_OUTPUT": str(self.tmp / "output"),
+            "RUNNER_TEMP": str(self.tmp),
+            "PLUGINS": "cal",
+        }
 
-    def git(self, *args: str) -> str:
+    def git(self, *args: str, cwd: Path | None = None) -> str:
         identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
         return subprocess.run(
-            ["git", *identity, *args], cwd=self.origin, check=True, capture_output=True, text=True
-        ).stdout.strip()
+            ["git", *identity, *args],
+            cwd=cwd or self.origin,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
 
-    def commit(self, pins: dict[str, str]) -> str:
-        for plugin, pin in pins.items():
-            path = self.origin / "plugins" / plugin / "runtime-constraints.txt"
+    def commit(self, files: dict[str, str]) -> str:
+        for name, text in files.items():
+            path = self.origin / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(f"{pin}\n", encoding="utf-8")
+            path.write_text(f"{text}\n", encoding="utf-8")
         self.git("add", "-A")
-        self.git("commit", "-q", "-m", "pins")
-        return self.git("rev-parse", "HEAD")
+        self.git("commit", "-q", "-m", "change")
+        return self.git("rev-parse", "HEAD").strip()
 
-    def propose(self) -> str:
+    def run_step(self, script: str) -> int:
+        (self.tmp / "prs.json").write_text(json.dumps(self.prs), encoding="utf-8")
+        if not self.checkout.exists():
+            self.git("clone", "-q", str(self.origin), str(self.checkout))
+        return subprocess.run(
+            ["bash", "-c", script], cwd=self.checkout, env=self.env, capture_output=True
+        ).returncode
+
+
+class DiscoverStepTests(WorkflowStepCase):
+    def propose(self, *, pull_request: bool = True, fork: bool = False) -> None:
         self.git("checkout", "-q", "-b", self.BRANCH)
-        head = self.commit({"cal": "cal-mcp==2.0.0"})
+        head = self.commit({self.PIN: "cal-mcp==2.0.0"})
         self.git("checkout", "-q", "main")
-        return head
+        self.prs = [{"headRefOid": head if pull_request else "0" * 40, "isCrossRepository": fork}]
 
-    def discover(self, *pr_heads: str) -> str:
-        (self.tmp / "pr-heads").write_text("".join(f"{h}\n" for h in pr_heads), "utf-8")
-        checkout, output = self.tmp / "checkout", self.tmp / "output"
-        subprocess.run(["git", "clone", "-q", str(self.origin), str(checkout)], check=True)
-        env = {**self.env, "BRANCH": self.BRANCH, "GITHUB_OUTPUT": str(output)}
-        subprocess.run(
-            ["bash", "-c", self.script], cwd=checkout, env=env, check=True, capture_output=True
-        )
-        return dict(line.split("=", 1) for line in output.read_text("utf-8").splitlines())["plugins"]
+    def run_discovery(self) -> int:
+        steps = self.jobs["check"]["steps"]
+        return self.run_step(next(s["run"] for s in steps if s.get("id") == "discover"))
+
+    def discover(self) -> str:
+        self.assertEqual(self.run_discovery(), 0)
+        lines = (self.tmp / "output").read_text(encoding="utf-8").splitlines()
+        return dict(line.split("=", 1) for line in lines)["plugins"]
 
     def test_a_new_release_is_proposed(self):
         self.assertEqual(self.discover(), "cal")
 
     def test_a_release_with_an_open_or_closed_pull_request_is_not_repeated(self):
-        self.assertEqual(self.discover(self.propose()), "")
+        self.propose()
+        self.assertEqual(self.discover(), "")
 
     def test_a_release_whose_pull_request_was_never_created_is_retried(self):
-        self.propose()
-        self.assertEqual(self.discover("0" * 40), "cal")
+        self.propose(pull_request=False)
+        self.assertEqual(self.discover(), "cal")
+
+    def test_a_pull_request_from_a_fork_does_not_count(self):
+        self.propose(fork=True)
+        self.assertEqual(self.discover(), "cal")
 
     def test_another_plugins_pin_does_not_bring_a_skipped_release_back(self):
-        head = self.propose()
-        self.commit({"other": "other==1.0.1"})
-        self.assertEqual(self.discover(head), "")
+        self.propose()
+        self.commit({"plugins/other/runtime-constraints.txt": "other==1.0.1"})
+        self.assertEqual(self.discover(), "")
+
+    def test_an_unreadable_pull_request_list_stops_the_job(self):
+        self.propose()
+        self.prs = "not a list"
+        self.assertNotEqual(self.run_discovery(), 0)
+
+
+class ProposeStepTests(WorkflowStepCase):
+    def propose(self, *change: str) -> int:
+        """Apply a change in a scratch clone and hand its patch to the propose step."""
+        scratch = self.tmp / "scratch"
+        self.git("clone", "-q", str(self.origin), str(scratch))
+        subprocess.run(["bash", "-c", *change], cwd=scratch, check=True)
+        self.git("add", "-A", cwd=scratch)
+        patch = self.git("diff", "--cached", "--binary", "--no-renames", cwd=scratch)
+        (self.tmp / "proposal").mkdir()
+        (self.tmp / "proposal/changes.patch").write_text(patch, encoding="utf-8")
+        (self.tmp / "proposal/body.md").write_text("body\n", encoding="utf-8")
+        return self.run_step(self.jobs["propose"]["steps"][-1]["run"])
+
+    def pushed(self) -> bool:
+        return self.BRANCH in self.git("branch", "--list", self.BRANCH)
+
+    def gh_calls(self) -> str:
+        return (self.tmp / "gh.log").read_text(encoding="utf-8")
+
+    def test_a_pin_change_is_pushed_and_opened_as_a_pull_request(self):
+        self.prs = [{"number": 7, "isCrossRepository": True}]
+        self.assertEqual(self.propose(f"echo cal-mcp==2.0.0 > {self.PIN}"), 0)
+        self.assertTrue(self.pushed())
+        self.assertIn("pr create", self.gh_calls())
+        self.assertNotIn("pr edit", self.gh_calls())
+
+    def test_an_open_proposal_is_refreshed(self):
+        self.prs = [{"number": 7, "isCrossRepository": False}]
+        self.assertEqual(self.propose(f"echo cal-mcp==2.0.0 > {self.PIN}"), 0)
+        self.assertIn("pr edit 7", self.gh_calls())
+
+    def test_a_change_outside_the_pins_is_not_pushed(self):
+        self.assertNotEqual(self.propose("echo changed >> scripts/tool.py"), 0)
+        self.assertFalse(self.pushed())
+
+    def test_a_script_moved_onto_a_pin_path_is_not_pushed(self):
+        move = "mkdir plugins/new && mv scripts/tool.py plugins/new/runtime-constraints.txt"
+        self.assertNotEqual(self.propose(move), 0)
+        self.assertFalse(self.pushed())
 
 
 if __name__ == "__main__":
