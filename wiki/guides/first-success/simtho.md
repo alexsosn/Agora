@@ -2,7 +2,7 @@
 
 ## Start after installation
 
-Install the **SIMTHO** plugin through Agora’s Claude/Codex marketplace. It starts `simtho-mcp==0.3.0 --live` locally over stdio. Enabling the plugin is your opt-in to bounded live requests to [SIMTHO](https://simtho.bethmardutho.org/). Check that the client lists `simtho_search` and `simtho_hit_metadata` among its 21 tools. Listing tools and `simtho_status` make no request to SIMTHO.
+Install the **SIMTHO** plugin through Agora’s Claude/Codex marketplace. It starts `simtho-mcp==0.3.0 --live` locally over stdio. Enabling the plugin is your opt-in to bounded live requests to [SIMTHO](https://simtho.bethmardutho.org/) and to SEDRA, its companion lexicon. Check that the client lists `simtho_search` and `simtho_hit_metadata` among its 21 tools. Listing tools and `simtho_status` make no request to SIMTHO.
 
 ## Try this
 
