@@ -6,7 +6,7 @@ Data/service terms are **upstream-dependent**: upstream CAL and underlying editi
 
 ## First successful use
 
-Install uv/uvx, enable CAL in the Agora plugin marketplace, and allow the local `cal-mcp` server to initialize. Listing the tools, including `cal_bibliography_recent` and `cal_convert_script`, requires no CAL request. Only `cal_token_analysis_api` needs a key: it reads the user's own `CAL_API_KEY` from the server's environment. Agora's generated launchers set no environment and store no key, so without one that tool answers `api_key_required` with CAL's key-request instructions and makes no CAL request; the other tools need no key. Agora has not verified keyed use.
+Install uv/uvx, enable CAL in the Agora plugin marketplace, and allow the local `cal-mcp` server to initialize. Listing the tools, including `cal_bibliography_recent` and `cal_convert_script`, requires no CAL request. Only `cal_token_analysis_api`, `cal_kwic_api` and `cal_colloc_api` need a key: they read the user's own `CAL_API_KEY` from the server's environment. Agora's generated launchers set no environment and store no key, so without one those tools answer `api_key_required` with CAL's key-request instructions and make no CAL request; the other tools need no key. Agora has not verified keyed use.
 
 For one CAL provider reachability smoke, call the published tool with one fixed lookup; perform **one CAL** logical operation, not repeated retries:
 
