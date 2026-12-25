@@ -11,7 +11,7 @@ Read-only CAL lexical, textual, concordance, Syriac, Targum, and bibliography to
 
 ## Access and resources
 
-CAL-MCP is a local Python stdio MCP server installed from the published `cal-mcp==0.6.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) pages on demand; Agora never downloads or mirrors the CAL text database. Only `cal_token_analysis_api` needs the user's own `CAL_API_KEY` in the server environment; Agora's launchers set none, so without it that tool answers `api_key_required` and the other tools work without a key.
+CAL-MCP is a local Python stdio MCP server installed from the published `cal-mcp==0.6.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) pages on demand; Agora never downloads or mirrors the CAL text database. Only `cal_token_analysis_api`, `cal_kwic_api` and `cal_colloc_api` need the user's own `CAL_API_KEY` in the server environment; Agora's launchers set none, so without it those tools answer `api_key_required` and the other tools work without a key.
 
 ## What connects or runs
 
@@ -52,7 +52,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-The generated Codex stdio path is verified by one observed CAL found/provenance lookup with 0.6.0 ([run](https://github.com/alexsosn/Agora/actions/runs/51860427849)), while Claude integration remains community and aggregate plugin status is community. Keyed `cal_token_analysis_api` use is not verified. Neither guarantees remote CAL availability. CAL data/terms are upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage.
+The generated Codex stdio path is verified by one observed CAL found/provenance lookup with 0.6.0 ([run](https://github.com/alexsosn/Agora/actions/runs/51860427849)), while Claude integration remains community and aggregate plugin status is community. Use of the tools that need a key is not verified. Neither guarantees remote CAL availability. CAL data/terms are upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage.
 
 Registered plugin-level advisories:
 

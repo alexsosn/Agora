@@ -327,7 +327,7 @@ plugins:
     - The smoke uses the generated Codex stdio path and requires one provenance-bearing CAL lexicon entry.
     - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.
-    - cal_token_analysis_api needs the user's own CAL_API_KEY in the server environment; Agora's launchers set none and keyed use is not verified.
+    - cal_token_analysis_api, cal_kwic_api and cal_colloc_api need the user's own CAL_API_KEY in the server environment; Agora's launchers set none and keyed use is not verified.
 
 - id: ontotf
   name: ontoTF MCP

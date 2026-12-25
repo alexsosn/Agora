@@ -148,9 +148,9 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
             "CAL-MCP is a local Python stdio MCP server installed from the published "
             "`cal-mcp=={version}` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
             "pages on demand; Agora never downloads or mirrors the CAL text database. "
-            "Only `cal_token_analysis_api` needs the user's own `CAL_API_KEY` in the server "
-            "environment; Agora's launchers set none, so without it that tool answers "
-            "`api_key_required` and the other tools work without a key."
+            "Only `cal_token_analysis_api`, `cal_kwic_api` and `cal_colloc_api` need the user's "
+            "own `CAL_API_KEY` in the server environment; Agora's launchers set none, so without "
+            "it those tools answer `api_key_required` and the other tools work without a key."
         ),
         "first_success": (
             "Use `cal_lexicon_lookup` with query `br` and lemma_key `br N`. Report the "
@@ -172,7 +172,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
             "The generated Codex stdio path is verified by one observed CAL found/provenance "
             "lookup with {version} ([run](https://github.com/alexsosn/Agora/actions/runs/{run})), "
             "while Claude integration remains community and aggregate plugin "
-            "status is community. Keyed `cal_token_analysis_api` use is not verified. Neither guarantees remote CAL availability. CAL data/terms are "
+            "status is community. Use of the tools that need a key is not verified. Neither guarantees remote CAL availability. CAL data/terms are "
             "upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage."
         ),
     },
