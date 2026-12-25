@@ -1,0 +1,20 @@
+{
+  "name": "ontotf",
+  "version": "1.1.0",
+  "description": "Discover reviewed ontology mappings and cross-corpus native selectors for Text-Fabric; use alongside Context-Fabric MCP.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "cross-corpus-interoperability",
+    "digital-philology",
+    "historical-linguistics",
+    "ontology-lookup",
+    "semantic-mapping"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}

@@ -33,10 +33,15 @@ on:
       - "plugins/sedra/pyproject.toml"
       - "plugins/sedra/uv.lock"
       - "plugins/sedra/src/**"
+      - "plugins/ontotf/.codex-plugin/mcp.json"
+      - "plugins/ontotf/.claude-plugin/mcp.json"
+      - "plugins/ontotf/runtime-constraints.txt"
       - "verification/mcp-smoke/pyproject.toml"
       - "verification/mcp-smoke/uv.lock"
       - "scripts/generate_marketplaces.py"
       - "scripts/smoke_mcp_plugin.py"
+      - "scripts/smoke_ontotf_context_fabric.py"
+      - "tests/test_ontotf_context_fabric_smoke.py"
       - "tests/test_generation.py"
       - "tests/test_mcp_smoke.py"
       - "tests/test_verification_evidence.py"
@@ -55,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [context-fabric, perseus, sefaria, sedra]
+        plugin: [context-fabric, perseus, sefaria, sedra, ontotf]
 
     steps:
       - name: Check out Agora
@@ -82,6 +87,23 @@ jobs:
               --timeout 180 \
             | tee "mcp-smoke-${{ matrix.plugin }}.json"
 
+      - name: Exercise ontoTF mapping against a pinned Context-Fabric corpus
+        if: matrix.plugin == 'ontotf'
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --project verification/mcp-smoke --locked \
+            python scripts/smoke_ontotf_context_fabric.py \
+            | tee ontoTF-context-fabric-joint.json
+
+      - name: Upload joint mapping and corpus report
+        if: always() && matrix.plugin == 'ontotf'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ontotf-context-fabric-joint
+          path: ontoTF-context-fabric-joint.json
+          if-no-files-found: warn
+
       - name: Upload smoke report
         if: always()
         uses: actions/upload-artifact@v4
@@ -97,7 +119,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [context-fabric, perseus, sefaria, sedra]
+        plugin: [context-fabric, perseus, sefaria, sedra, ontotf]
 
     steps:
       - name: Check out Agora

@@ -22,6 +22,7 @@ Agora marketplace
 ├─ Sefaria plugin → Sefaria service
 ├─ SEDRA plugin → SEDRA IV service
 ├─ CAL plugin → remote CAL service via local CAL-MCP
+├─ ontoTF plugin → local ontology mappings
 └─ SIMTHO plugin → remote SIMTHO Syriac corpus via local SIMTHO-MCP
 ```
 
@@ -47,6 +48,7 @@ The current [plugin chooser](../../README.md#choosing-a-plugin) maps common rese
 - [Sefaria](plugins/sefaria.md)
 - [SEDRA](plugins/sedra.md)
 - [CAL](plugins/cal.md)
+- [ontoTF](plugins/ontotf.md)
 - [SIMTHO](plugins/simtho.md)
 
 Each page uses the same structure for capabilities, local/remote behavior, installation, first success, limitations, costs, licensing, troubleshooting, and upstream links.
@@ -70,6 +72,7 @@ Start after installation with a bounded walkthrough:
 - [Sefaria / Genesis](first-success/sefaria.md)
 - [SEDRA / Syriac lexicon](first-success/sedra.md)
 - [CAL / Aramaic lexicon](first-success/cal.md)
+- [ontoTF / ontology mappings](first-success/ontotf.md)
 - [SIMTHO / Syriac corpus](first-success/simtho.md)
 
 
