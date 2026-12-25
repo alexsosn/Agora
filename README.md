@@ -145,6 +145,12 @@ For research use, start with the [Researcher user guide](wiki/guides/README.md).
 
 Project architecture, release history, backlog, and review records remain available through the [project wiki index](wiki/README.md). Contributors should use [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Citing Agora
+
+To cite Agora, use **Cite this repository** on GitHub, which reads [CITATION.cff](CITATION.cff).
+
+Cite your sources separately: the upstream plugin, the corpus or edition, and the service that supplied the data. Each [plugin page](wiki/guides/README.md#browse-plugins) links to its upstream project and records its licensing. For a reproducible result, also record the plugin version and the source revision or retrieval time that the tools report.
+
 ## Contributing
 
 Agora follows an upstream-first model: where a good scholarly MCP or API already exists, the marketplace should normally integrate it rather than fork or vendor it.
