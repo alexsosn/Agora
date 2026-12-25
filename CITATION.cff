@@ -6,6 +6,7 @@ authors:
   - given-names: Oleksandr
     family-names: Sosnovshchenko
     orcid: "https://orcid.org/0009-0004-3846-8829"
+doi: 10.5281/zenodo.25642415
 repository-code: "https://github.com/alexsosn/Agora"
 license: MIT
 abstract: "A marketplace that helps researchers find, install and launch existing scholarly tools, corpora and lexica for Biblical studies, Classics, Syriac, Ugaritic, Hittite and related fields in AI assistants. The MIT license covers Agora's software, not the plugins, corpora or services it connects to."
