@@ -26,6 +26,18 @@ python scripts/generate_marketplaces.py --check
 
 Phase 2 intentionally does not generate Antigravity artifacts.
 
+Claude Code manifests carry no `version`. Claude Code then identifies a plugin by the marketplace commit, so merged changes reach users without a marketplace release.
+
+## Upstream plugin releases
+
+```bash
+python scripts/check_plugin_releases.py
+```
+
+Compares every plugin that has `release_tracking` in `registry/plugins.yaml` with the latest stable release on PyPI. With `--apply` it moves the pins.
+
+The daily [plugin release workflow](../.github/workflows/plugin-release-updates.yml) applies new releases, runs one live Codex smoke for each, records the run in the plugin's verification notes and opens one pull request. It never merges. To track another plugin, add `release_tracking` and a `Live Codex smoke: PACKAGE VERSION, N tools, run ID.` note, and keep its version out of hand-written text.
+
 ## v0.1 release verification status
 
 ```bash

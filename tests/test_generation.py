@@ -15,6 +15,7 @@ from scripts.generate_marketplaces import (
 )
 
 PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf")
+CAL_PIN = (ROOT / "plugins/cal/runtime-constraints.txt").read_text(encoding="utf-8").strip()
 
 
 class MarketplaceGenerationTests(unittest.TestCase):
@@ -276,7 +277,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
                 "--from",
-                "cal-mcp==0.4.0",
+                CAL_PIN,
                 "cal-mcp",
             ],
         )
@@ -294,7 +295,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "cal-mcp==0.4.0",
+                CAL_PIN,
                 "cal-mcp",
             ],
         )
