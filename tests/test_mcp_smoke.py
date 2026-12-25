@@ -151,10 +151,11 @@ class MCPSmokeHarnessTests(unittest.TestCase):
 
     def test_cal_loader_runs_exact_generated_pinned_upstream_stdio(self):
         launch = load_plugin_launch("cal")
+        pin = (ROOT / "plugins/cal/runtime-constraints.txt").read_text(encoding="utf-8").strip()
         self.assertEqual(launch.command, "uvx")
         self.assertEqual(
             launch.args,
-            ("--constraint", "runtime-constraints.txt", "--from", "cal-mcp==0.4.0", "cal-mcp"),
+            ("--constraint", "runtime-constraints.txt", "--from", pin, "cal-mcp"),
         )
         self.assertEqual(launch.cwd, ROOT / "plugins/cal")
 

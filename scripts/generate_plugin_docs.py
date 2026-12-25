@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +10,11 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.check_plugin_releases import evidence, tracked_pins
+
 REGISTRY = ROOT / "registry" / "plugins.yaml"
 OUTPUT_DIR = ROOT / "wiki" / "guides" / "plugins"
 
@@ -140,11 +146,11 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
     "cal": {
         "access": (
             "CAL-MCP is a local Python stdio MCP server installed from the published "
-            "`cal-mcp==0.4.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
+            "`cal-mcp=={version}` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
             "pages on demand; Agora never downloads or mirrors the CAL text database. "
             "Only `cal_token_analysis_api` needs the user's own `CAL_API_KEY` in the server "
             "environment; Agora's launchers set none, so without it that tool answers "
-            "`api_key_required` and the other 38 tools work without a key."
+            "`api_key_required` and the other tools work without a key."
         ),
         "first_success": (
             "Use `cal_lexicon_lookup` with query `br` and lemma_key `br N`. Report the "
@@ -153,18 +159,19 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "tasks": (
             "Use the published [CAL-MCP integration guide]"
-            "(https://github.com/alexsosn/CAL-MCP/blob/v0.4.0/docs/integrations/standalone-mcp.md) "
+            "(https://github.com/alexsosn/CAL-MCP/blob/v{version}/docs/integrations/standalone-mcp.md) "
             "and the [Agora CAL research handoff](../../../plugins/cal/README.md). "
             "Keep lexical ambiguity, citation, editorial status and remote service provenance visible."
         ),
         "cost_note": (
-            "A successful lexicon lookup normally makes two real CAL requests: one browse GET "
-            "and one entry GET. The upstream client enforces request pacing, rolling caps and "
+            "A successful lexicon lookup normally makes no more than two real CAL requests: one "
+            "browse GET and, when needed, one entry GET. The upstream client enforces request pacing, rolling caps and "
             "a cooldown after CAL 403 or 429. Do not use multi-page sweeps or unchecked retries."
         ),
         "limitations": (
             "The generated Codex stdio path is verified by one observed CAL found/provenance "
-            "lookup with 0.4.0, while Claude integration remains community and aggregate plugin "
+            "lookup with {version} ([run](https://github.com/alexsosn/Agora/actions/runs/{run})), "
+            "while Claude integration remains community and aggregate plugin "
             "status is community. Keyed `cal_token_analysis_api` use is not verified. Neither guarantees remote CAL availability. CAL data/terms are "
             "upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage."
         ),
@@ -290,9 +297,22 @@ def _upstream(plugin: dict[str, Any]) -> str:
     return "\n".join(lines) or "- No upstream link is registered."
 
 
+def _guidance(plugin: dict[str, Any]) -> dict[str, Any]:
+    """Fill in the pinned version and live run of plugins that track releases."""
+    guidance = GUIDANCE[plugin["id"]]
+    if "release_tracking" not in plugin:
+        return guidance
+    observed = evidence(ROOT, plugin["id"])
+    version = tracked_pins(ROOT)[plugin["id"]].version
+    return {
+        key: text.replace("{version}", version).replace("{run}", observed["run"])
+        for key, text in guidance.items()
+    }
+
+
 def render(plugin: dict[str, Any]) -> str:
     plugin_id = plugin["id"]
-    guidance = GUIDANCE[plugin_id]
+    guidance = _guidance(plugin)
     runtime = plugin.get("runtime") or {}
     runtime_type = runtime.get("type")
     runtime_type_line = f"\nRuntime type: `{runtime_type}`." if runtime_type else ""

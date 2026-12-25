@@ -43,15 +43,16 @@ def keyword_list(plugin: dict[str, Any]) -> list[str]:
 
 
 def claude_plugin_manifest(
-    plugin: dict[str, Any], marketplace: dict[str, Any], version: str
+    plugin: dict[str, Any], marketplace: dict[str, Any]
 ) -> dict[str, Any]:
     publisher = marketplace["publisher"]
     author: dict[str, str] = {"name": publisher["name"]}
     if publisher.get("url"):
         author["url"] = publisher["url"]
+    # No "version": Claude Code then uses the marketplace commit and delivers
+    # every merged change. A fixed version keeps users on their cached copy.
     return {
         "name": plugin["id"],
-        "version": version,
         "description": plugin["description"],
         "author": author,
         "homepage": marketplace["repository"],
@@ -191,7 +192,7 @@ def render_outputs(root: Path = ROOT) -> dict[Path, str]:
         if "icon" in plugin and not (plugin_root / plugin["icon"]).is_file():
             raise ValueError(f"{plugin['id']}: missing packaged icon {plugin['icon']}")
         outputs[plugin_root / ".claude-plugin/plugin.json"] = json_text(
-            claude_plugin_manifest(plugin, marketplace, version)
+            claude_plugin_manifest(plugin, marketplace)
         )
         outputs[plugin_root / ".codex-plugin/plugin.json"] = json_text(
             codex_plugin_manifest(plugin, marketplace, version)

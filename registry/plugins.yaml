@@ -274,11 +274,12 @@ plugins:
   disciplines: [semitic-linguistics, syriac-studies, biblical-studies, digital-philology]
   upstream:
     repository: alexsosn/CAL-MCP
-    homepage: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.4.0
+    homepage: https://github.com/alexsosn/CAL-MCP/releases
+  release_tracking: {mode: pypi, package: cal-mcp}
   runtime:
     mode: local
     type: python
-    notes: Upstream cal-mcp 0.4.0 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
+    notes: The pinned upstream cal-mcp release is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
     launch:
       claude:
         command: uvx
@@ -322,7 +323,8 @@ plugins:
             environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 449d27aeab87b365266a3f7b25ada824bc48fe28ca683c420150a1de7b9b15fe}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The generated Codex stdio path discovered 39 tools and returned one provenance-bearing CAL lexicon entry with 0.4.0 (run 48891824393).
+    - 'Live Codex smoke: cal-mcp 0.4.0, 39 tools, run 48891824393.'
+    - The smoke uses the generated Codex stdio path and requires one provenance-bearing CAL lexicon entry.
     - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.
     - cal_token_analysis_api needs the user's own CAL_API_KEY in the server environment; Agora's launchers set none and keyed use is not verified.

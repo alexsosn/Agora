@@ -28,6 +28,15 @@
             },
             "minProperties": 1
           },
+          "release_tracking": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode", "package"],
+            "properties": {
+              "mode": {"const": "pypi"},
+              "package": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}
+            }
+          },
           "runtime": {
             "type": "object",
             "additionalProperties": false,
