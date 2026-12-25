@@ -58,7 +58,7 @@ No structured plugin-level known issues are currently registered.
 
 ## Disk, memory, and network
 
-The canonical runtime and data mode are local; disk and memory use depend on the selected corpus and cache state. First launch requires package installation from Git and a compatible Python interpreter; mapping lookup itself is local and does not download any corpus.
+The canonical runtime and data mode are local; disk and memory use depend on the selected corpus and cache state. First launch requires package installation from PyPI and a compatible Python interpreter; mapping lookup itself is local and does not download any corpus.
 
 ## Provenance and licensing
 
