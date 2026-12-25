@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +10,11 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.check_plugin_releases import evidence, tracked_pins
+
 REGISTRY = ROOT / "registry" / "plugins.yaml"
 OUTPUT_DIR = ROOT / "wiki" / "guides" / "plugins"
 
@@ -20,6 +26,7 @@ TROUBLESHOOTING_EXITS = {
     "sedra": "For failed live word or lexeme lookup, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails).",
     "ontotf": "For a failed launch, inspect uvx, Python 3.12 and the preserved error. If a mapping version differs from the loaded dataset, stop and inspect the source metadata.",
     "cal": "For HTTP 403 or 429, upstream outages, or CAL token/lexicon errors, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails); do not retry aggressively.",
+    "simtho": "For HTTP 429, a refusal, a cooldown or upstream outages, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails); the server stops after a refusal, so do not retry.",
 } 
 
 GUIDANCE: dict[str, dict[str, Any]] = {
@@ -139,11 +146,11 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
     "cal": {
         "access": (
             "CAL-MCP is a local Python stdio MCP server installed from the published "
-            "`cal-mcp==0.4.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
+            "`cal-mcp=={version}` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
             "pages on demand; Agora never downloads or mirrors the CAL text database. "
             "Only `cal_token_analysis_api` needs the user's own `CAL_API_KEY` in the server "
             "environment; Agora's launchers set none, so without it that tool answers "
-            "`api_key_required` and the other 38 tools work without a key."
+            "`api_key_required` and the other tools work without a key."
         ),
         "first_success": (
             "Use `cal_lexicon_lookup` with query `br` and lemma_key `br N`. Report the "
@@ -152,20 +159,56 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "tasks": (
             "Use the published [CAL-MCP integration guide]"
-            "(https://github.com/alexsosn/CAL-MCP/blob/v0.4.0/docs/integrations/standalone-mcp.md) "
+            "(https://github.com/alexsosn/CAL-MCP/blob/v{version}/docs/integrations/standalone-mcp.md) "
             "and the [Agora CAL research handoff](../../../plugins/cal/README.md). "
             "Keep lexical ambiguity, citation, editorial status and remote service provenance visible."
         ),
         "cost_note": (
-            "A successful lexicon lookup normally makes two real CAL requests: one browse GET "
-            "and one entry GET. The upstream client enforces request pacing, rolling caps and "
+            "A successful lexicon lookup normally makes no more than two real CAL requests: one "
+            "browse GET and, when needed, one entry GET. The upstream client enforces request pacing, rolling caps and "
             "a cooldown after CAL 403 or 429. Do not use multi-page sweeps or unchecked retries."
         ),
         "limitations": (
             "The generated Codex stdio path is verified by one observed CAL found/provenance "
-            "lookup with 0.4.0, while Claude integration remains community and aggregate plugin "
+            "lookup with {version} ([run](https://github.com/alexsosn/Agora/actions/runs/{run})), "
+            "while Claude integration remains community and aggregate plugin "
             "status is community. Keyed `cal_token_analysis_api` use is not verified. Neither guarantees remote CAL availability. CAL data/terms are "
             "upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage."
+        ),
+    },
+    "simtho": {
+        "access": (
+            "SIMTHO-MCP is a native Rust stdio MCP server installed from the published "
+            "`simtho-mcp==0.3.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's "
+            "remote SIMTHO corpus on demand; Agora never downloads or mirrors the corpus. It also "
+            "looks up words in SEDRA. `sedra_local_search`, `sedra_local_get` and "
+            "`sedra_match_cal_entry` need a SEDRA release the user downloads: Agora's launchers "
+            "pass no `--sedra-data`, so without it they answer `local_data_not_configured`."
+        ),
+        "first_success": (
+            "Use `simtho_search` with text `ܕܪܕ`, kind `word` and page_size `1`, then "
+            "`simtho_hit_metadata` for the returned token position and document_id. Report "
+            "the corpus version, raw Syriac text and provider citation fields."
+        ),
+        "tasks": (
+            "Use the published [SIMTHO-MCP installation guide]"
+            "(https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/installation.md), "
+            "[feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/feature-parity.md) "
+            "and the [Agora SIMTHO handoff](../../../plugins/simtho/README.md). Keep the corpus "
+            "version, exact query, retrieval scope and source locators visible."
+        ),
+        "cost_note": (
+            "Every live tool call is at most one SIMTHO request. Upstream allows at most six "
+            "request starts per minute in total, one request in flight, no retries, and stops "
+            "on HTTP 401/403/429/503. Do not paginate automatically or harvest the corpus."
+        ),
+        "limitations": (
+            "The generated Codex stdio path is verified by one observed `simtho_search` with "
+            "0.3.0 (run 51827677012), while Claude integration and aggregate plugin status remain "
+            "community. Corpus-local token "
+            "positions are not stable across versions, retrieval errors are not zero results, "
+            "and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data "
+            "and terms are upstream-dependent and not relicensed by MIT."
         ),
     },
 }
@@ -254,9 +297,22 @@ def _upstream(plugin: dict[str, Any]) -> str:
     return "\n".join(lines) or "- No upstream link is registered."
 
 
+def _guidance(plugin: dict[str, Any]) -> dict[str, Any]:
+    """Fill in the pinned version and live run of plugins that track releases."""
+    guidance = GUIDANCE[plugin["id"]]
+    if "release_tracking" not in plugin:
+        return guidance
+    observed = evidence(ROOT, plugin["id"])
+    version = tracked_pins(ROOT)[plugin["id"]].version
+    return {
+        key: text.replace("{version}", version).replace("{run}", observed["run"])
+        for key, text in guidance.items()
+    }
+
+
 def render(plugin: dict[str, Any]) -> str:
     plugin_id = plugin["id"]
-    guidance = GUIDANCE[plugin_id]
+    guidance = _guidance(plugin)
     runtime = plugin.get("runtime") or {}
     runtime_type = runtime.get("type")
     runtime_type_line = f"\nRuntime type: `{runtime_type}`." if runtime_type else ""

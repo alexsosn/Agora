@@ -10,7 +10,8 @@ The canonical Agora registry records **client-specific generated MCP integration
 | Perseus | Verified path (stdio) | Verified path (stdio) | Passage retrieval and Scaife discovery work through a different path than unreliable legacy CTS metadata/navigation. |
 | Sefaria | Verified path (direct SSE) | Verified path (stdio via SSE proxy) | Duplicate version-indexed search references must not be counted as independent occurrences. |
 | SEDRA | Verified path (stdio) | Verified path (stdio) | A successful integration check is not a guarantee of remote service availability or a unique Syriac analysis. |
-| CAL-MCP | **Community** (generated stdio startup and discovery) | **Verified** (generated stdio, one `found` lexicon lookup) | Agora observed one Codex lookup with CAL provenance using 0.4.0. |
+| CAL-MCP | **Community** (generated stdio startup and discovery) | **Verified** (generated stdio, one `found` lexicon lookup) | Agora observed one Codex lookup with CAL provenance using the [pinned release](plugins/cal.md#important-limitations). |
+| SIMTHO-MCP | **Community** (generated stdio launch) | **Verified** (generated stdio, one `simtho_search`) | Agora observed one Codex search with 21 tools listed using 0.3.0 ([run 51827677012](https://github.com/alexsosn/Agora/actions/runs/51827677012)). |
 
 **ChatGPT web / managed workspaces.** Imported MCP plugins can be labeled **Desktop only**. A Desktop-only plugin **cannot run in ChatGPT web**. Marketplace availability and supported surfaces also depend on the user's **plan** and **workspace** settings and rollout. The Codex generated-path checks above do not establish a ChatGPT web execution path. See the [installation guide](installation.md#chatgpt--managed-codex-workspace-import).
 
@@ -38,12 +39,13 @@ A check with `kind: live` means GitHub Actions observed runtime behavior. It doe
 | Perseus | stdio | stdio | Claude `manifest/perseus-claude` + `mcp-live/perseus-claude`; Codex `mcp-live/perseus-codex` |
 | Sefaria | **direct SSE** | **stdio-via-SSE-proxy** | Claude `manifest/sefaria-claude` + `mcp-live/sefaria-claude`; Codex `mcp-live/sefaria-codex` |
 | SEDRA | stdio | stdio | Claude `manifest/sedra-claude` + `mcp-live/sedra-claude`; Codex `mcp-live/sedra-codex` |
-| CAL-MCP | stdio | stdio | Claude `manifest/cal-claude` (deterministic only); Codex `manifest/cal-codex` + `mcp-live/cal-codex` (one verified 0.4.0 lookup). |
+| CAL-MCP | stdio | stdio | Claude `manifest/cal-claude` (deterministic only); Codex `manifest/cal-codex` + `mcp-live/cal-codex` (one verified lookup). |
 | ontoTF | stdio | stdio | Experimental; configured `mcp-live/ontotf-claude` and `mcp-live/ontotf-codex` checks do not yet establish a passing observation. |
+| SIMTHO-MCP | stdio | stdio | Claude `manifest/simtho-claude` (deterministic only); Codex `manifest/simtho-codex` + `mcp-live/simtho-codex` (one verified 0.3.0 search). |
 
 The Claude Sefaria check connects to the generated direct SSE endpoint. It does not silently substitute the Codex `stdio-via-sse-proxy` bridge. Conversely, the Codex check exercises its generated proxy path.
 
-The original four Claude representative-operation checks were promoted to `verified` after live workflow observations. For CAL-MCP 0.4.0, the generated Codex path completed a bounded live lexicon lookup. The generated Claude path initialized and listed tools. The aggregate CAL plugin status remains `community`, the weakest supported client status. Provider health is tracked separately.
+The original four Claude representative-operation checks were promoted to `verified` after live workflow observations. For the pinned CAL-MCP release, the generated Codex path completed a bounded live lexicon lookup. The generated Claude path initialized and listed tools with 0.4.0. The aggregate CAL plugin status remains `community`, the weakest supported client status. For SIMTHO-MCP 0.3.0, the generated Codex path completed one bounded live search; the generated Claude path is covered by deterministic launch checks only, so the aggregate SIMTHO status is also `community`. Provider health is tracked separately.
 
 ## Agora-owned local runtime platform startup
 

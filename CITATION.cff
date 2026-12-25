@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use Agora in your research, please cite this software and separately cite the plugins, corpora, editions and services that supplied your data."
+title: "Agora: a plugin marketplace for philology and related disciplines"
+type: software
+authors:
+  - given-names: Oleksandr
+    family-names: Sosnovshchenko
+repository-code: "https://github.com/alexsosn/Agora"
+license: MIT
+abstract: "A marketplace that helps researchers find, install and launch existing scholarly tools, corpora and lexica for Biblical studies, Classics, Syriac, Ugaritic, Hittite and related fields in AI assistants. The MIT license covers Agora's software, not the plugins, corpora or services it connects to."
+keywords:
+  - digital humanities
+  - digital philology
+  - corpus linguistics
+  - Text-Fabric
+  - Model Context Protocol

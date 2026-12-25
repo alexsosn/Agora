@@ -9,7 +9,7 @@ from scripts import generate_plugin_docs
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "wiki/guides/README.md"
 TUTORIALS = ROOT / "wiki/guides/first-success"
-PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf")
+PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho")
 REQUIRED = {
     "context-fabric": (
         "describe_available_corpus", "prepare_corpus", "load_corpus",
@@ -32,6 +32,7 @@ REQUIRED = {
         "ontotf_list_corpora", "ontotf_find_by_target", "olia.owl#Noun",
         "extrabiblical", "revision", "experimental",
     ),
+    "simtho": ("simtho_search", "simtho_hit_metadata", "ܕܪܕ", "token_position", "--live", "429"),
 }
 
 
@@ -65,8 +66,7 @@ class FirstSuccessTutorialContracts(unittest.TestCase):
         cal = next(row for row in plugins if row["id"] == "cal")
         body = (TUTORIALS / "cal.md").read_text(encoding="utf-8")
         self.assertEqual("verified", cal["verification"]["clients"]["codex"]["status"])
-        self.assertIn("0.4.0", body)
-        self.assertIn("48891824393", body)
+        self.assertIn("../plugins/cal.md#important-limitations", body)
         self.assertEqual("community", cal["verification"]["clients"]["claude"]["status"])
         self.assertEqual("community", cal["verification"]["status"])
         self.assertIn("Codex", body)
