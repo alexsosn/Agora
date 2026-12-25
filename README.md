@@ -8,14 +8,14 @@
 
 It lets Claude Code and ChatGPT/Codex use research tools for Biblical Studies, Classics, Syriac, Ugaritic, Hittite, and related fields without requiring every resource to use the same backend or corpus format.
 
-The prospective Agora v1.1 marketplace includes six plugin families (the published v1.0 scope contained four):
+Agora 1.1 includes seven plugin families:
 
 - **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** — structured local querying of registered Text-Fabric corpora, including BHSA, Ugaritic and Hittite corpora, and large Greek collections.
 - **[Perseus](wiki/guides/plugins/perseus.md)** — live Perseus/Scaife text discovery, passage retrieval, and full-text search.
 - **[Sefaria](wiki/guides/plugins/sefaria.md)** — Jewish texts, translations, links and commentaries, dictionaries, topics, and manuscript resources through the official Sefaria MCP.
 - **[SEDRA](wiki/guides/plugins/sedra.md)** — Syriac word-form and lexeme lookup against SEDRA IV.
 - **[CAL](wiki/guides/plugins/cal.md)** — lexicon, texts and bibliography through the locally installed CAL-MCP and remote Comprehensive Aramaic Lexicon.
-- **[ontoTF](wiki/guides/plugins/ontotf.md)** — reviewed ontology and cross-corpus mapping discovery alongside Context-Fabric (experimental candidate integration).
+- **[ontoTF](wiki/guides/plugins/ontotf.md)** — reviewed ontology and cross-corpus mapping discovery alongside Context-Fabric (experimental).
 - **[SIMTHO](wiki/guides/plugins/simtho.md)** — concordance, frequency, collocations, keyword comparison and bibliographic metadata over Beth Mardutho's SIMTHO Syriac corpus through the locally installed SIMTHO-MCP.
 
 Agora plugins can also include **scholarly skills**: source-specific guidance that tells the agent how to interpret corpus features, avoid common mistakes, and produce more reproducible research queries.
