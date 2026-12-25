@@ -83,7 +83,7 @@ codex plugin marketplace add /absolute/path/to/Agora
 codex plugin add context-fabric@agora
 ```
 
-Replace `context-fabric` with `perseus`, `sefaria`, `sedra`, `cal`, or `ontotf` as needed.
+Replace `context-fabric` with `perseus`, `sefaria`, `sedra`, `cal`, `ontotf`, or `simtho` as needed.
 
 Most local launch paths use [`uv`](https://docs.astral.sh/uv/). Context-Fabric currently requires Python 3.13; the SEDRA adapter and CAL-MCP require Python 3.11 or later; the ontoTF launch uses Python 3.12.
 

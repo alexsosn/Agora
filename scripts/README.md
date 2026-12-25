@@ -130,20 +130,19 @@ By default data lives under `$AGORA_DATA_HOME/agora/materializers` when `AGORA_D
 
 After an explicit installation, use the registered runner instead of discovering and passing the managed runtime manifest path yourself. The runner re-verifies the current immutable registry pin, Python/runtime identity, source tree, dependency closure, runtime tree, manifest hashes, pip report, and execution identity before delegating to the existing sandboxed host. It never fetches, installs, repairs, or executes packaging hooks implicitly.
 
-For Burns Workbooks CSV input:
+For example, to convert Coptic Scriptorium texts:
 
 ```bash
-python scripts/agora_install_materializer.py install ugarit-context-parsing \
+python scripts/agora_install_materializer.py install copticscriptorium-tf \
   --approve-code-execution
 
 python scripts/agora_materialize_registered.py \
-  --plugin ugarit-context-parsing \
-  --materializer burns-workbooks-csv-text-fabric \
-  --source /path/to/burns-output \
-  --output /path/to/burns-tf
+  --plugin copticscriptorium-tf \
+  --materializer copticscriptorium-text-fabric \
+  --output /path/to/coptic-tf
 ```
 
-For local Burns Workbook PDFs, use the same command with `--materializer burns-workbooks-pdf-text-fabric` and point `--source` at the Workbook PDF directory.
+This converter downloads its own pinned source. For one that needs files you supply, such as `catss-tf`, add `--source /path/to/files`. The Burns annotations for CUC use a [separate workflow](../wiki/guides/cuc-burns-managed.md).
 
 Use `--install-root /path/to/root` only when the materializer was installed with that same managed root. `--registry /path/to/materializers.yaml` is available for an explicitly selected alternate registry; the installed environment must verify against that registry's immutable pin.
 
