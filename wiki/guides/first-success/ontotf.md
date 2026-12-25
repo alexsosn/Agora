@@ -2,7 +2,7 @@
 
 ## Start after installation
 
-Use the prospective Agora marketplace to install both `ontotf@agora` and `context-fabric@agora` on a supported local host. ontoTF launches over local stdio with `uvx` and Python 3.12. Its generated client paths are **experimental** until their own live smoke is observed. The published Agora 1.0 release does not include ontoTF.
+Install both `ontotf@agora` and `context-fabric@agora` on a supported local host. ontoTF launches over local stdio with `uvx` and Python 3.12. The integration is **experimental**.
 
 ## Try this
 

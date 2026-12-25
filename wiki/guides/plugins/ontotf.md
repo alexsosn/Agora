@@ -50,7 +50,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-The plugin is experimental in Agora until generated launch paths have been observed. The server does not establish individual cross-corpus identity, authenticate corpus bytes, align tokens or write mappings. An unmapped selector is not evidence that a phenomenon is absent. Upstream authored code and mapping metadata are MIT; bundled OLiA ontology data are CC BY 3.0. Corpus data have independent rights.
+The plugin remains experimental in Agora: both generated launch paths have passed a live check, but its status has not been promoted. The server does not establish individual cross-corpus identity, authenticate corpus bytes, align tokens or write mappings. An unmapped selector is not evidence that a phenomenon is absent. Upstream authored code and mapping metadata are MIT; bundled OLiA ontology data are CC BY 3.0. Corpus data have independent rights.
 
 Registered plugin-level advisories:
 

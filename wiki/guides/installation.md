@@ -5,7 +5,7 @@ Agora currently targets **Claude Code** and **ChatGPT/Codex**. The repository co
 - `.claude-plugin/marketplace.json`
 - `.agents/plugins/marketplace.json`
 
-The marketplace ID is `agora`. The prospective v1.1 scope offers seven plugins: `context-fabric`, `perseus`, `sefaria`, `sedra`, `cal`, `ontotf` and `simtho`. The published v1.0 scope had four.
+The marketplace ID is `agora`. Agora 1.1 offers seven plugins: `context-fabric`, `perseus`, `sefaria`, `sedra`, `cal`, `ontotf` and `simtho`.
 
 Client behavior changes quickly, so this document records the currently supported flows rather than inventing a common installer that neither platform provides.
 
