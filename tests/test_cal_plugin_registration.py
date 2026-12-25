@@ -8,6 +8,8 @@ import yaml
 
 from scripts.generate_marketplaces import ROOT, check_outputs, render_outputs
 
+PIN = (ROOT / "plugins/cal/runtime-constraints.txt").read_text(encoding="utf-8").strip()
+
 
 def _yaml(name: str) -> dict:
     return yaml.safe_load((ROOT / "registry" / name).read_text(encoding="utf-8"))
@@ -31,7 +33,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
         providers = _yaml("providers.yaml")["providers"]
         provider = next(item for item in providers if item["id"] == "cal")
         self.assertEqual(plugin["upstream"]["repository"], "alexsosn/CAL-MCP")
-        self.assertTrue(plugin["upstream"]["homepage"].endswith("/v0.4.0"))
+        self.assertRegex(PIN, r"^cal-mcp==\d+\.\d+\.\d+$")
         self.assertEqual(plugin["runtime"]["mode"], "local")
         self.assertEqual(plugin["data_mode"], "remote")
         self.assertEqual(plugin["licenses"]["software"], "MIT")
@@ -47,7 +49,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
             self.assertEqual(plugin["verification"]["clients"][client]["transport"], "stdio")
             launch = plugin["runtime"]["launch"][client]
             self.assertEqual(launch["command"], "uvx")
-            self.assertEqual(launch["args"][-3:], ["--from", "cal-mcp==0.4.0", "cal-mcp"])
+            self.assertEqual(launch["args"][-3:], ["--from", PIN, "cal-mcp"])
 
     def test_generated_client_artifacts_are_in_post_one_scope(self) -> None:
         outputs = render_outputs()
@@ -57,7 +59,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
             actual = json.loads(artifact.read_text(encoding="utf-8"))
             target = actual["cal"] if client == "claude" else actual["mcpServers"]["cal"]
             self.assertEqual(target["command"], "uvx")
-            self.assertEqual(target["args"][-3:], ["--from", "cal-mcp==0.4.0", "cal-mcp"])
+            self.assertEqual(target["args"][-3:], ["--from", PIN, "cal-mcp"])
         self.assertEqual(check_outputs(), [])
 
     def test_cal_user_docs_distinguish_client_specific_live_evidence(self) -> None:
@@ -71,14 +73,16 @@ class CalPluginRegistrationTests(unittest.TestCase):
         self.assertIn("**Community**", compatibility)
         cal_row = next(line for line in compatibility.splitlines() if line.startswith("| CAL-MCP |"))
         self.assertIn("**Verified**", cal_row)
-        self.assertIn("0.4.0", cal_row)
+        self.assertIn("plugins/cal.md", cal_row)
         self.assertIn("mcp-live/cal-codex", compatibility)
         self.assertIn("cal@agora", installation)
-        self.assertIn("cal-mcp==0.4.0", installation)
+        plugin_page = (ROOT / "wiki/guides/plugins/cal.md").read_text(encoding="utf-8")
+        self.assertIn(f"`{PIN}`", plugin_page)
+        self.assertRegex(plugin_page, r"/actions/runs/\d+")
 
     def test_upstream_one_call_smoke_contract_is_only_one_cal_lookup(self) -> None:
         guidance = (ROOT / "plugins" / "cal" / "README.md").read_text(encoding="utf-8")
-        self.assertIn("cal-mcp==0.4.0", guidance.split("## First successful use")[0])
+        self.assertIn("(runtime-constraints.txt)", guidance.split("## First successful use")[0])
         self.assertIn("cal_lexicon_lookup", guidance)
         self.assertIn('"query": "br"', guidance)
         self.assertIn('"lemma_key": "br N"', guidance)
