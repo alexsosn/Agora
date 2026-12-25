@@ -6,8 +6,10 @@ import asyncio
 import csv
 import json
 import re
+import shutil
 import sys
 import tempfile
+import threading
 import time
 from datetime import timedelta
 from importlib.metadata import version
@@ -158,6 +160,43 @@ async def probe(corpus: Path, expected_ids: set[int]) -> dict:
             }
 
 
+def probe_explicit_compile(corpus: Path, expected_ids: set[int]) -> dict:
+    """Exercise Agora's bounded worker and public explicit open on real native data."""
+    from agora_context_fabric.cold_compile import ColdCompileSupervisor
+    from cfabric import Fabric
+
+    with tempfile.TemporaryDirectory(prefix="agora-opaque-compile-") as temp:
+        root = Path(temp)
+        source = root / "native"
+        shutil.copytree(corpus, source, ignore=shutil.ignore_patterns(".cf*", ".tf"))
+        stage = root / "staging"
+        stage.mkdir()
+        artifact = stage / "opaque"
+        before = {p.name: (p.stat().st_size, p.stat().st_mtime_ns) for p in source.iterdir()}
+        result = ColdCompileSupervisor().run(
+            path=source, logical_name="explicit-cuc", features=None,
+            artifact_path=artifact, compile_budget_bytes=512 * 1024**2,
+            timeout_seconds=120, min_free_bytes=0, cancel_event=threading.Event(),
+        )
+        stamp = artifact.stat().st_mtime_ns
+        api = Fabric(locations=str(source), silent="deep").openMapped(str(artifact))
+        if set(api.F.otype.s("word")) != expected_ids:
+            raise ValueError("Explicit open does not preserve native word nodes")
+        if artifact.stat().st_mtime_ns != stamp:
+            raise ValueError("Explicit open changed compiled artifact")
+        after = {p.name: (p.stat().st_size, p.stat().st_mtime_ns) for p in source.iterdir()}
+        if before != after:
+            raise ValueError("Explicit compile/open altered native source directory")
+        del api
+        return {
+            "verified_word_nodes": len(expected_ids),
+            "observed_compiled_bytes": result.observed_compiled_bytes,
+            "artifact_bytes": artifact.stat().st_size,
+            "elapsed_seconds": result.elapsed_seconds,
+            "source_unchanged": True,
+        }
+
+
 def main() -> None:
     corpus = Path(sys.argv[1]).resolve()
     report = {
@@ -186,6 +225,8 @@ def main() -> None:
             report["runs"].append(result)
             if not result["cfr_files"]:
                 raise ValueError("No Rust compiled cache was observed")
+        if "--explicit-compile" in sys.argv[2:]:
+            report["explicit_compile"] = probe_explicit_compile(corpus, expected_ids)
     except Exception as exc:
         report["error"] = repr(exc)
         raise

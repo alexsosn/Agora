@@ -9,7 +9,7 @@ from typing import Any
 from .catalog import Catalog
 from .cold_compile import ColdCompileSupervisor
 from .gitstore import GitStore
-from .load_safety import current_cfm_version
+from .load_safety import cfm_version_dir, current_cfm_version
 from .local_import import LocalCatalog, LocalImports
 from .mcp_tools import register_tools
 from .operation import install_shutdown_cleanup
@@ -92,7 +92,9 @@ def build_runtime(
     catalog = LocalCatalog(catalog, local_imports)
     resolver = ContextFabricResolver(catalog, store, local_imports=local_imports)
     cfm_version = current_cfm_version()
-    cold_compiler = ColdCompileSupervisor(cfm_version=cfm_version)
+    cold_compiler = ColdCompileSupervisor(
+        output_directory=lambda path: cfm_version_dir(path, cfm_version),
+    )
     service = ContextFabricService(
         catalog,
         resolver,
