@@ -1,5 +1,7 @@
 # Agora
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25642415.svg)](https://doi.org/10.5281/zenodo.25642415)
+
 <p align="center">
   <img src="assets/agora-logo.png" alt="Agora logo" width="360">
 </p>
@@ -155,7 +157,7 @@ Project architecture, release history, backlog, and review records remain availa
 
 ## Citing Agora
 
-To cite Agora, use **Cite this repository** on GitHub, which reads [CITATION.cff](CITATION.cff).
+To cite Agora, use **Cite this repository** on GitHub, which reads [CITATION.cff](CITATION.cff). Its DOI, [10.5281/zenodo.25642415](https://doi.org/10.5281/zenodo.25642415), always leads to the latest release. To cite the exact version you used, take its DOI from the Zenodo page; for Agora 1.1.0 it is [10.5281/zenodo.25642416](https://doi.org/10.5281/zenodo.25642416).
 
 Cite your sources separately: the upstream plugin, the corpus or edition, and the service that supplied the data. Each [plugin page](wiki/guides/README.md#browse-plugins) links to its upstream project and records its licensing. For a reproducible result, also record the plugin version and the source revision or retrieval time that the tools report.
 
