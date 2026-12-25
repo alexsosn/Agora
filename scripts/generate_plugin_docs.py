@@ -26,6 +26,7 @@ TROUBLESHOOTING_EXITS = {
     "sedra": "For failed live word or lexeme lookup, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails).",
     "ontotf": "For a failed launch, inspect uvx, Python 3.12 and the preserved error. If a mapping version differs from the loaded dataset, stop and inspect the source metadata.",
     "cal": "For HTTP 403 or 429, upstream outages, or CAL token/lexicon errors, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails); do not retry aggressively.",
+    "simtho": "For HTTP 429, a refusal, a cooldown or upstream outages, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails); the server stops after a refusal, so do not retry.",
 } 
 
 GUIDANCE: dict[str, dict[str, Any]] = {
@@ -173,6 +174,41 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
             "while Claude integration remains community and aggregate plugin "
             "status is community. Keyed `cal_token_analysis_api` use is not verified. Neither guarantees remote CAL availability. CAL data/terms are "
             "upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage."
+        ),
+    },
+    "simtho": {
+        "access": (
+            "SIMTHO-MCP is a native Rust stdio MCP server installed from the published "
+            "`simtho-mcp==0.3.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's "
+            "remote SIMTHO corpus on demand; Agora never downloads or mirrors the corpus. It also "
+            "looks up words in SEDRA. `sedra_local_search`, `sedra_local_get` and "
+            "`sedra_match_cal_entry` need a SEDRA release the user downloads: Agora's launchers "
+            "pass no `--sedra-data`, so without it they answer `local_data_not_configured`."
+        ),
+        "first_success": (
+            "Use `simtho_search` with text `ܕܪܕ`, kind `word` and page_size `1`, then "
+            "`simtho_hit_metadata` for the returned token position and document_id. Report "
+            "the corpus version, raw Syriac text and provider citation fields."
+        ),
+        "tasks": (
+            "Use the published [SIMTHO-MCP installation guide]"
+            "(https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/installation.md), "
+            "[feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/feature-parity.md) "
+            "and the [Agora SIMTHO handoff](../../../plugins/simtho/README.md). Keep the corpus "
+            "version, exact query, retrieval scope and source locators visible."
+        ),
+        "cost_note": (
+            "Every live tool call is at most one SIMTHO request. Upstream allows at most six "
+            "request starts per minute in total, one request in flight, no retries, and stops "
+            "on HTTP 401/403/429/503. Do not paginate automatically or harvest the corpus."
+        ),
+        "limitations": (
+            "The generated Codex stdio path is verified by one observed `simtho_search` with "
+            "0.3.0 (run 51827677012), while Claude integration and aggregate plugin status remain "
+            "community. Corpus-local token "
+            "positions are not stable across versions, retrieval errors are not zero results, "
+            "and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data "
+            "and terms are upstream-dependent and not relicensed by MIT."
         ),
     },
 }

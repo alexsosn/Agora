@@ -14,7 +14,7 @@ from scripts.generate_marketplaces import (
     render_outputs,
 )
 
-PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf")
+PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho")
 CAL_PIN = (ROOT / "plugins/cal/runtime-constraints.txt").read_text(encoding="utf-8").strip()
 
 
@@ -297,6 +297,43 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--from",
                 CAL_PIN,
                 "cal-mcp",
+            ],
+        )
+
+    def test_simtho_claude_mcp_runs_pinned_upstream_release(self):
+        with (ROOT / "plugins/simtho/.claude-plugin/mcp.json").open(
+            "r", encoding="utf-8"
+        ) as fh:
+            server = json.load(fh)["simtho"]
+        self.assertEqual(server["command"], "uvx")
+        self.assertEqual(
+            server["args"],
+            [
+                "--constraint",
+                "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
+                "--from",
+                "simtho-mcp==0.3.0",
+                "simtho-mcp",
+                "--live",
+            ],
+        )
+
+    def test_simtho_codex_mcp_runs_pinned_upstream_release(self):
+        with (ROOT / "plugins/simtho/.codex-plugin/mcp.json").open(
+            "r", encoding="utf-8"
+        ) as fh:
+            server = json.load(fh)["mcpServers"]["simtho"]
+        self.assertEqual(server["command"], "uvx")
+        self.assertEqual(server["cwd"], ".")
+        self.assertEqual(
+            server["args"],
+            [
+                "--constraint",
+                "runtime-constraints.txt",
+                "--from",
+                "simtho-mcp==0.3.0",
+                "simtho-mcp",
+                "--live",
             ],
         )
 

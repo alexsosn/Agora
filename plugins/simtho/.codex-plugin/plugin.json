@@ -1,0 +1,33 @@
+{
+  "name": "simtho",
+  "version": "1.1.0",
+  "description": "Read-only concordance, frequency, collocation, keyword and bibliographic metadata tools for SIMTHO, the Syriac Thesaurus, via the published SIMTHO-MCP server.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "corpus-discovery",
+    "digital-philology",
+    "full-text-search",
+    "passage-retrieval",
+    "reference-resolution",
+    "semitic-linguistics",
+    "structured-search",
+    "syriac-studies"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "SIMTHO Syriac Thesaurus MCP",
+    "shortDescription": "Read-only concordance, frequency, collocation, keyword and bibliographic metadata tools for SIMTHO, the Syriac Thesaurus, via the published SIMTHO-MCP server.",
+    "longDescription": "Read-only concordance, frequency, collocation, keyword and bibliographic metadata tools for SIMTHO, the Syriac Thesaurus, via the published SIMTHO-MCP server.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
+  }
+}

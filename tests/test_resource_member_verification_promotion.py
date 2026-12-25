@@ -22,6 +22,7 @@ RUNTIME_SNAPSHOTS = (
     "plugins/sedra/uv.lock",
     "plugins/cal/runtime-constraints.txt",
     "plugins/ontotf/runtime-constraints.txt",
+    "plugins/simtho/runtime-constraints.txt",
     "verification/mcp-smoke/uv.lock",
 )
 

@@ -118,6 +118,18 @@ SMOKE_CASES: dict[str, SmokeCase] = {
         },
         tool_call=("cal_lexicon_lookup", {"query": "br", "lemma_key": "br N"}),
     ),
+    "simtho": SmokeCase(
+        expected_tools={
+            "simtho_status",
+            "simtho_search",
+            "simtho_search_cql",
+            "simtho_hit_metadata",
+            "simtho_get_context",
+            "sedra_lookup_word",
+            "sedra_match_cal_entry",
+        },
+        tool_call=("simtho_search", {"text": "ܕܪܕ", "kind": "word", "page_size": 1}),
+    ),
 }
 
 
