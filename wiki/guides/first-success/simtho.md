@@ -2,7 +2,7 @@
 
 ## Start after installation
 
-Install the **SIMTHO** plugin through Agora’s Claude/Codex marketplace. It starts `simtho-mcp==0.1.0 --live` locally over stdio. Enabling the plugin is your opt-in to bounded live requests to [SIMTHO](https://simtho.bethmardutho.org/). Check that the client lists `simtho_search` and `simtho_hit_metadata` among its 15 tools. Listing tools and `simtho_status` make no request to SIMTHO.
+Install the **SIMTHO** plugin through Agora’s Claude/Codex marketplace. It starts `simtho-mcp==0.3.0 --live` locally over stdio. Enabling the plugin is your opt-in to bounded live requests to [SIMTHO](https://simtho.bethmardutho.org/). Check that the client lists `simtho_search` and `simtho_hit_metadata` among its 21 tools. Listing tools and `simtho_status` make no request to SIMTHO.
 
 ## Try this
 
@@ -23,4 +23,4 @@ Corpus-local token positions are not stable scholarly identifiers across SIMTHO 
 
 ## Next steps
 
-Read the [SIMTHO plugin page](../plugins/simtho.md), the upstream [feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.1.0/docs/feature-parity.md), and [troubleshooting by symptom](../troubleshooting.md#remote-lookup-fails). For wider context, frequency, collocations or keyword comparison, make separate explicit tool calls with selective queries.
+Read the [SIMTHO plugin page](../plugins/simtho.md), the upstream [feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/feature-parity.md), and [troubleshooting by symptom](../troubleshooting.md#remote-lookup-fails). For wider context, frequency, collocations or keyword comparison, make separate explicit tool calls with selective queries.

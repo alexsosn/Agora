@@ -132,7 +132,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
     "cal": {
         "access": (
             "CAL-MCP is a local Python stdio MCP server installed from the published "
-            "`cal-mcp==0.4.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
+            "`cal-mcp==0.5.3` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
             "pages on demand; Agora never downloads or mirrors the CAL text database. "
             "Only `cal_token_analysis_api` needs the user's own `CAL_API_KEY` in the server "
             "environment; Agora's launchers set none, so without it that tool answers "
@@ -145,7 +145,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "tasks": (
             "Use the published [CAL-MCP integration guide]"
-            "(https://github.com/alexsosn/CAL-MCP/blob/v0.4.0/docs/integrations/standalone-mcp.md) "
+            "(https://github.com/alexsosn/CAL-MCP/blob/v0.5.3/docs/integrations/standalone-mcp.md) "
             "and the [Agora CAL research handoff](../../../plugins/cal/README.md). "
             "Keep lexical ambiguity, citation, editorial status and remote service provenance visible."
         ),
@@ -156,7 +156,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "limitations": (
             "The generated Codex stdio path is verified by one observed CAL found/provenance "
-            "lookup with 0.4.0, while Claude integration remains community and aggregate plugin "
+            "lookup with 0.5.3, while Claude integration remains community and aggregate plugin "
             "status is community. Keyed `cal_token_analysis_api` use is not verified. Neither guarantees remote CAL availability. CAL data/terms are "
             "upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage."
         ),
@@ -164,8 +164,11 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
     "simtho": {
         "access": (
             "SIMTHO-MCP is a native Rust stdio MCP server installed from the published "
-            "`simtho-mcp==0.1.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's "
-            "remote SIMTHO corpus on demand; Agora never downloads or mirrors the corpus."
+            "`simtho-mcp==0.3.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's "
+            "remote SIMTHO corpus on demand; Agora never downloads or mirrors the corpus. It also "
+            "looks up words in SEDRA. `sedra_local_search`, `sedra_local_get` and "
+            "`sedra_match_cal_entry` need a SEDRA release the user downloads: Agora's launchers "
+            "pass no `--sedra-data`, so without it they answer `local_data_not_configured`."
         ),
         "first_success": (
             "Use `simtho_search` with text `ܕܪܕ`, kind `word` and page_size `1`, then "
@@ -174,8 +177,8 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "tasks": (
             "Use the published [SIMTHO-MCP installation guide]"
-            "(https://github.com/alexsosn/SIMTHO-MCP/blob/v0.1.0/docs/installation.md), "
-            "[feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.1.0/docs/feature-parity.md) "
+            "(https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/installation.md), "
+            "[feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/feature-parity.md) "
             "and the [Agora SIMTHO handoff](../../../plugins/simtho/README.md). Keep the corpus "
             "version, exact query, retrieval scope and source locators visible."
         ),
@@ -186,7 +189,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "limitations": (
             "The generated Codex stdio path is verified by one observed `simtho_search` with "
-            "0.1.0 (run 48976351976), while Claude integration and aggregate plugin status remain "
+            "0.3.0 (run 48976351976), while Claude integration and aggregate plugin status remain "
             "community. Corpus-local token "
             "positions are not stable across versions, retrieval errors are not zero results, "
             "and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data "

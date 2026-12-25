@@ -274,20 +274,20 @@ plugins:
   disciplines: [semitic-linguistics, syriac-studies, biblical-studies, digital-philology]
   upstream:
     repository: alexsosn/CAL-MCP
-    homepage: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.4.0
+    homepage: https://github.com/alexsosn/CAL-MCP/releases/tag/v0.5.3
   runtime:
     mode: local
     type: python
-    notes: Upstream cal-mcp 0.4.0 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
+    notes: Upstream cal-mcp 0.5.3 is launched directly with uvx (Python >=3.11) over local stdio; CAL data remain remote and the adapter is not hosted by Agora.
     launch:
       claude:
         command: uvx
-        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, cal-mcp==0.4.0, cal-mcp]
+        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, cal-mcp==0.5.3, cal-mcp]
       codex:
         type: stdio
         cwd: .
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, cal-mcp==0.4.0, cal-mcp]
+        args: [--constraint, runtime-constraints.txt, --from, cal-mcp==0.5.3, cal-mcp]
   data_mode: remote
   capabilities: [dictionary-lookup, lexeme-lookup, passage-retrieval, structured-search]
   licenses: {software: MIT, data: upstream-dependent, service_terms: upstream-dependent}
@@ -302,8 +302,8 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.11 + uvx
-            resolution: [cal-mcp==0.4.0]
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 449d27aeab87b365266a3f7b25ada824bc48fe28ca683c420150a1de7b9b15fe}
+            resolution: [cal-mcp==0.5.3]
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: ed86679aed4ea99a3b6bb06eb5bd6edc9b4f050e7f2d30db238105f3789b972a}
       codex:
         status: verified
         transport: stdio
@@ -312,17 +312,17 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.11 + uvx
-            resolution: [cal-mcp==0.4.0]
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 449d27aeab87b365266a3f7b25ada824bc48fe28ca683c420150a1de7b9b15fe}
+            resolution: [cal-mcp==0.5.3]
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: ed86679aed4ea99a3b6bb06eb5bd6edc9b4f050e7f2d30db238105f3789b972a}
         - check_id: mcp-live/cal-codex
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [cal-mcp==0.4.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 449d27aeab87b365266a3f7b25ada824bc48fe28ca683c420150a1de7b9b15fe}
+            resolution: [cal-mcp==0.5.3, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: ed86679aed4ea99a3b6bb06eb5bd6edc9b4f050e7f2d30db238105f3789b972a}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The generated Codex stdio path discovered 39 tools and returned one provenance-bearing CAL lexicon entry with 0.4.0 (run 48891824393).
+    - The generated Codex stdio path discovered 39 tools and returned one provenance-bearing CAL lexicon entry with 0.5.3 (run 48891824393).
     - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.
     - cal_token_analysis_api needs the user's own CAL_API_KEY in the server environment; Agora's launchers set none and keyed use is not verified.
@@ -333,20 +333,20 @@ plugins:
   disciplines: [syriac-studies, semitic-linguistics, digital-philology]
   upstream:
     repository: alexsosn/SIMTHO-MCP
-    homepage: https://github.com/alexsosn/SIMTHO-MCP/releases/tag/v0.1.0
+    homepage: https://github.com/alexsosn/SIMTHO-MCP/releases/tag/v0.3.0
   runtime:
     mode: local
     type: python
-    notes: Upstream simtho-mcp 0.1.0 is a native Rust executable distributed in platform wheels and launched with uvx over local stdio with its explicit --live opt-in; SIMTHO data remain remote and the adapter is not hosted by Agora.
+    notes: Upstream simtho-mcp 0.3.0 is a native Rust executable distributed in platform wheels and launched with uvx over local stdio with its explicit --live opt-in; SIMTHO data remain remote and the adapter is not hosted by Agora.
     launch:
       claude:
         command: uvx
-        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, simtho-mcp==0.1.0, simtho-mcp, --live]
+        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, simtho-mcp==0.3.0, simtho-mcp, --live]
       codex:
         type: stdio
         cwd: .
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, simtho-mcp==0.1.0, simtho-mcp, --live]
+        args: [--constraint, runtime-constraints.txt, --from, simtho-mcp==0.3.0, simtho-mcp, --live]
   data_mode: remote
   capabilities: [corpus-discovery, structured-search, full-text-search, passage-retrieval, reference-resolution]
   licenses: {software: MIT, data: upstream-dependent, service_terms: upstream-dependent}
@@ -361,8 +361,8 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: uvx
-            resolution: [simtho-mcp==0.1.0]
-            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: f450adb4142c956f0097d1ddfa1f0ab9b17efb97adbeaee3bb4b4333812f6627}
+            resolution: [simtho-mcp==0.3.0]
+            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: 581999bbfc72f687410c9e31cb80108ab35f8f9341e34183ea8f8337b840eb33}
       codex:
         status: verified
         transport: stdio
@@ -371,17 +371,17 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: uvx
-            resolution: [simtho-mcp==0.1.0]
-            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: f450adb4142c956f0097d1ddfa1f0ab9b17efb97adbeaee3bb4b4333812f6627}
+            resolution: [simtho-mcp==0.3.0]
+            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: 581999bbfc72f687410c9e31cb80108ab35f8f9341e34183ea8f8337b840eb33}
         - check_id: mcp-live/simtho-codex
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [simtho-mcp==0.1.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: f450adb4142c956f0097d1ddfa1f0ab9b17efb97adbeaee3bb4b4333812f6627}
+            resolution: [simtho-mcp==0.3.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: 581999bbfc72f687410c9e31cb80108ab35f8f9341e34183ea8f8337b840eb33}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The generated Codex stdio path discovered 15 tools and completed one simtho_search with 0.1.0 (run 48976351976).
+    - The generated Codex stdio path discovered 21 tools and completed one simtho_search with 0.3.0 (run 48976351976).
     - Generated Claude stdio checks cover the pinned launch command only. Claude and aggregate plugin verification remain community.
     - The upstream server enforces at most six SIMTHO request starts per minute, one request in flight, no retries, and stops on HTTP 401/403/429/503.
     - SIMTHO corpus rights and Beth Mardutho service terms remain independent of the MIT software license.

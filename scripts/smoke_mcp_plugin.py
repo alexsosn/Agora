@@ -114,6 +114,8 @@ SMOKE_CASES: dict[str, SmokeCase] = {
             "simtho_search_cql",
             "simtho_hit_metadata",
             "simtho_get_context",
+            "sedra_lookup_word",
+            "sedra_match_cal_entry",
         },
         tool_call=("simtho_search", {"text": "ܕܪܕ", "kind": "word", "page_size": 1}),
     ),

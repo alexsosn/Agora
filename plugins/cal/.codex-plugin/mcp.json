@@ -8,7 +8,7 @@
         "--constraint",
         "runtime-constraints.txt",
         "--from",
-        "cal-mcp==0.4.0",
+        "cal-mcp==0.5.3",
         "cal-mcp"
       ]
     }
