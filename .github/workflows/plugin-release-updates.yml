@@ -2,8 +2,8 @@ name: Plugin release updates
 
 # Proposes newer PyPI releases for plugins with `release_tracking` in
 # registry/plugins.yaml. Every plugin has its own check, branch and pull request, so
-# a broken upstream release holds back only its own plugin. Requires the repository setting "Allow GitHub Actions
-# to create and approve pull requests".
+# a broken upstream release holds back only its own plugin. Requires the repository
+# setting "Allow GitHub Actions to create and approve pull requests".
 on:
   schedule:
     - cron: "47 5 * * *"
