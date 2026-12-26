@@ -34,9 +34,11 @@ Claude Code manifests carry no `version`. Claude Code then identifies a plugin b
 python scripts/check_plugin_releases.py
 ```
 
-Compares every plugin that has `release_tracking` in `registry/plugins.yaml` with the latest stable release on PyPI. With `--apply` it moves the pins.
+Compares every plugin that has `release_tracking` in `registry/plugins.yaml` with the latest release on PyPI. Pre-releases count only for a plugin that already runs one. With `--apply` it moves the pins, and compiles `runtime-constraints.txt` again for a plugin that has `runtime-requirements.in`. `--plugin ID` limits it to one plugin.
 
-The daily [plugin release workflow](../.github/workflows/plugin-release-updates.yml) applies new releases, runs one live Codex smoke for each, records the run in the plugin's verification notes and opens one pull request. It never merges. To track another plugin, add `release_tracking` and a `Live Codex smoke: PACKAGE VERSION, N tools, run ID.` note, and keep its version out of hand-written text.
+Every plugin that launches a published package is tracked, and a test keeps it so. SEDRA and Context-Fabric run Agora's own code from this repository, so there is no package to follow. Context-Fabric's engine versions stay a manual choice, because Agora's corpus loaders depend on the engine's cache format.
+
+The daily [plugin release workflow](../.github/workflows/plugin-release-updates.yml) checks each plugin separately: it applies the new release, runs one live smoke through Codex (and through Claude where the plugin has that check), records the Codex run in the plugin's verification notes and opens a pull request for that plugin. It never merges. To track another plugin, add `release_tracking` (with `repository` if the package is not from the upstream repository) and a `Live Codex smoke: PACKAGE VERSION, N tools, run ID.` note, and keep its version out of hand-written text.
 
 ## v0.1 release verification status
 

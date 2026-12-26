@@ -16,7 +16,7 @@ The plugin connects to Sefaria's official hosted Texts MCP and remote Sefaria Li
 
 ## What connects or runs
 
-Claude connects directly to Sefaria's hosted Texts MCP over SSE; Codex bridges the legacy SSE endpoint to stdio with mcp-proxy 0.12.0 constrained to MCP SDK 1.x compatibility because current Codex plugin MCP support does not accept legacy SSE directly.
+Claude connects directly to Sefaria's hosted Texts MCP over SSE; Codex bridges the legacy SSE endpoint to stdio with a pinned mcp-proxy constrained to MCP SDK 1.x compatibility because current Codex plugin MCP support does not accept legacy SSE directly.
 
 ## Local and remote behavior
 

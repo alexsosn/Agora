@@ -23,4 +23,4 @@ This checks mapping discovery and one bounded corpus query. It does not show exh
 
 ## Next steps
 
-See the [ontoTF plugin page](../plugins/ontotf.md), the [upstream skill](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/skills/ontotf-mapping/SKILL.md) for domain guidance, the [Context-Fabric first-success guide](context-fabric.md) for querying, and the [compatibility page](../compatibility.md) for integration evidence.
+See the [ontoTF plugin page](../plugins/ontotf.md), the [upstream skill](https://github.com/alexsosn/ontoTF/blob/main/skills/ontotf-mapping/SKILL.md) for domain guidance, the [Context-Fabric first-success guide](context-fabric.md) for querying, and the [compatibility page](../compatibility.md) for integration evidence.

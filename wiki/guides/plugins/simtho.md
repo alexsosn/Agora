@@ -16,7 +16,7 @@ SIMTHO-MCP is a native Rust stdio MCP server installed from the published `simth
 
 ## What connects or runs
 
-Upstream simtho-mcp 0.4.0 is a native Rust executable distributed in platform wheels and launched with uvx over local stdio with its explicit --live opt-in; SIMTHO data remain remote and the adapter is not hosted by Agora.
+The pinned upstream simtho-mcp release is a native Rust executable distributed in platform wheels and launched with uvx over local stdio with its explicit --live opt-in; SIMTHO data remain remote and the adapter is not hosted by Agora.
 
 ## Local and remote behavior
 
@@ -54,7 +54,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-The generated Codex stdio path is verified by one observed `simtho_search` with 0.4.0 (run 51937601870), while Claude integration and aggregate plugin status remain community. Corpus-local token positions are not stable across versions, retrieval errors are not zero results, and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data and terms are upstream-dependent and not relicensed by MIT.
+The generated Codex stdio path is verified by one observed `simtho_search` with 0.4.0 ([run](https://github.com/alexsosn/Agora/actions/runs/51937601870)), while Claude integration and aggregate plugin status remain community. Corpus-local token positions are not stable across versions, retrieval errors are not zero results, and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data and terms are upstream-dependent and not relicensed by MIT.
 
 Registered plugin-level advisories:
 
@@ -83,4 +83,4 @@ For HTTP 429, a refusal, a cooldown or upstream outages, see [remote lookup reco
 ## Upstream
 
 - Repository: https://github.com/alexsosn/SIMTHO-MCP
-- Homepage/docs: https://github.com/alexsosn/SIMTHO-MCP/releases/tag/v0.4.0
+- Homepage/docs: https://github.com/alexsosn/SIMTHO-MCP/releases

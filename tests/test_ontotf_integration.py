@@ -5,10 +5,12 @@ from pathlib import Path
 
 import yaml
 
+from scripts.check_plugin_releases import tracked_pins
 from scripts.smoke_mcp_plugin import ROOT, SMOKE_CASES, load_plugin_connection
 
 
-REQUIREMENT = "ontotf[mcp]==0.2.0rc1"
+PIN = tracked_pins(ROOT)["ontotf"]
+REQUIREMENT = f"ontotf[mcp]=={PIN.version}"
 
 
 class OntoTFIntegrationTests(unittest.TestCase):

@@ -14,7 +14,7 @@ The local plugin connects to remote Perseus and Scaife scholarly text services. 
 
 ## What connects or runs
 
-Claude and Codex launch the upstream perseus-mcp 1.1.0 package directly through uvx; Agora does not vendor or fork the server. Intel macOS additionally constrains cryptography below 43 because no CPython macOS x86_64 wheel is published after 42.x.
+Claude and Codex launch the pinned upstream perseus-mcp package directly through uvx; Agora does not vendor or fork the server. Intel macOS additionally constrains cryptography below 43 because no CPython macOS x86_64 wheel is published after 42.x.
 
 ## Local and remote behavior
 

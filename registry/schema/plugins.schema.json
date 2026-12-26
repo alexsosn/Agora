@@ -34,7 +34,8 @@
             "required": ["mode", "package"],
             "properties": {
               "mode": {"const": "pypi"},
-              "package": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}
+              "package": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+              "repository": {"type": "string", "pattern": "^[\\w.-]+/[\\w.-]+$"}
             }
           },
           "runtime": {

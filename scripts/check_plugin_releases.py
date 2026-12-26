@@ -2,9 +2,9 @@
 """Move opted-in plugins to newer PyPI releases of their upstream package.
 
 A plugin opts in with ``release_tracking: {mode: pypi, package: NAME}`` in
-``registry/plugins.yaml``. Only plugins whose constraint file is that single pin
-are supported; compiled dependency snapshots need a reviewed re-resolution.
-Only MAJOR.MINOR.PATCH releases are considered.
+``registry/plugins.yaml``. A plugin with a ``runtime-requirements.in`` gets its
+dependency snapshot compiled again with uv. Only MAJOR.MINOR.PATCH releases are
+considered, and pre-releases only for a plugin that already runs one.
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.check_materializer_releases import SemVer
+from scripts.check_runtime_environment_freshness import compile_command
 
 # One machine-written sentence per tracked plugin in its verification notes.
 EVIDENCE_RE = re.compile(
@@ -42,6 +44,7 @@ class PluginReleaseError(RuntimeError):
 @dataclass(frozen=True)
 class Pin:
     package: str
+    requirement: str  # the package with its extras, without a version
     version: str
     repository: str
 
@@ -49,7 +52,7 @@ class Pin:
 @dataclass(frozen=True)
 class Update:
     plugin_id: str
-    package: str
+    requirement: str
     current: str
     latest: str
 
@@ -65,17 +68,20 @@ def tracked_pins(root: Path = ROOT) -> dict[str, Pin]:
         package = tracking["package"]
         requirements = set()
         for launch in plugin["runtime"]["launch"].values():
+            if "url" in launch:
+                continue  # a hosted endpoint runs no package
             args = launch.get("args", [])
             if "--from" not in args[:-1]:
                 raise PluginReleaseError(f"{plugin['id']}: tracked launches need --from")
             requirements.add(args[args.index("--from") + 1])
-        name, separator, version = next(iter(requirements)).partition("==")
-        if len(requirements) != 1 or name != package or not separator:
+        requirement, separator, version = next(iter(requirements), "").partition("==")
+        if len(requirements) != 1 or requirement.split("[")[0] != package or not separator:
             raise PluginReleaseError(
                 f"{plugin['id']}: launches must share one {package}==VERSION pin, "
                 f"found {sorted(requirements)}"
             )
-        pins[plugin["id"]] = Pin(package, version, plugin["upstream"]["repository"])
+        repository = tracking.get("repository") or plugin["upstream"]["repository"]
+        pins[plugin["id"]] = Pin(package, requirement, version, repository)
     return pins
 
 
@@ -91,43 +97,99 @@ def fetch_pypi(package: str) -> dict[str, Any]:
         raise PluginReleaseError(f"cannot read PyPI releases of {package}: {exc}") from exc
 
 
-def latest_stable(payload: dict[str, Any]) -> SemVer:
-    versions = []
+def parse_version(text: str) -> SemVer:
+    """Parse a PyPI version, reading 1.2.0rc1 as the SemVer pre-release 1.2.0-rc.1."""
+    return SemVer.parse(re.sub(r"(?<=\d)(a|b|rc)(\d+)$", r"-\1.\2", text))
+
+
+def latest_release(payload: dict[str, Any], current: SemVer | None = None) -> str:
+    """Return the newest stable release.
+
+    A pre-release counts only when ``current`` is one and no newer stable release exists.
+    """
+    versions: list[tuple[SemVer, str]] = []
     for text, files in payload.get("releases", {}).items():
         try:
-            version = SemVer.parse(text)
+            version = parse_version(text)
         except ValueError:
             continue
-        if version.prerelease is None and any(not item.get("yanked") for item in files):
-            versions.append(version)
+        if any(not item.get("yanked") for item in files):
+            versions.append((version, text))
+    stable = [item for item in versions if item[0].prerelease is None]
+    if current is None or current.prerelease is None or any(v > current for v, _ in stable):
+        versions = stable
     if not versions:
-        raise PluginReleaseError("PyPI lists no installable stable release")
-    return max(versions)
+        raise PluginReleaseError("PyPI lists no installable release")
+    return max(versions, key=lambda item: item[0])[1]
 
 
 def find_updates(
-    root: Path = ROOT, *, fetch: Callable[[str], dict[str, Any]] = fetch_pypi
+    root: Path = ROOT,
+    *,
+    fetch: Callable[[str], dict[str, Any]] = fetch_pypi,
+    plugin_id: str | None = None,
 ) -> list[Update]:
+    pins = tracked_pins(root)
+    if plugin_id is not None:
+        if plugin_id not in pins:
+            raise PluginReleaseError(f"{plugin_id!r} does not track upstream releases")
+        pins = {plugin_id: pins[plugin_id]}
     updates = []
-    for plugin_id, pin in tracked_pins(root).items():
-        latest = latest_stable(fetch(pin.package))
-        if latest > SemVer.parse(pin.version):
-            updates.append(Update(plugin_id, pin.package, pin.version, str(latest)))
+    for tracked_id, pin in pins.items():
+        current = parse_version(pin.version)
+        latest = latest_release(fetch(pin.package), current)
+        if parse_version(latest) > current:
+            updates.append(Update(tracked_id, pin.requirement, pin.version, latest))
     return updates
 
 
-def apply_update(root: Path, update: Update) -> None:
+def compile_snapshot(root: Path, plugin_id: str) -> None:
+    """Resolve a plugin's requirements again, keeping dependencies that still fit."""
+    folder = f"plugins/{plugin_id}"
+    command = compile_command(
+        f"{folder}/runtime-requirements.in", f"{folder}/runtime-constraints.txt"
+    )
+    result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise PluginReleaseError(f"{plugin_id}: uv cannot resolve it: {result.stderr.strip()}")
+
+
+def apply_update(
+    root: Path,
+    update: Update,
+    *,
+    compile_snapshot: Callable[[Path, str], None] = compile_snapshot,
+) -> None:
     """Rewrite one plugin's pin, leaving every other registry byte unchanged."""
-    old, new = f"{update.package}=={update.current}", f"{update.package}=={update.latest}"
+    old = f"{update.requirement}=={update.current}"
+    new = f"{update.requirement}=={update.latest}"
     constraints = root / "plugins" / update.plugin_id / "runtime-constraints.txt"
-    if constraints.read_text(encoding="utf-8") != f"{old}\n":
-        raise PluginReleaseError(f"{update.plugin_id}: constraint file is not just {old}")
+    requirements = constraints.with_name("runtime-requirements.in")
     before, block, after = _plugin_block(root, update.plugin_id)
     if old not in block:
         raise PluginReleaseError(f"{update.plugin_id}: registry does not pin {old}")
 
     old_digest = hashlib.sha256(constraints.read_bytes()).hexdigest()
-    constraints.write_bytes(f"{new}\n".encode())
+    package = update.requirement.split("[")[0]
+    if requirements.exists():
+        lines = requirements.read_text(encoding="utf-8").splitlines()
+        if lines.count(old) != 1:
+            raise PluginReleaseError(f"{update.plugin_id}: {requirements.name} lacks {old}")
+        text = "\n".join(new if line == old else line for line in lines)
+        original = requirements.read_bytes()
+        requirements.write_bytes(f"{text}\n".encode())
+        try:
+            compile_snapshot(root, update.plugin_id)
+        except PluginReleaseError:
+            requirements.write_bytes(original)
+            raise
+        if new not in constraints.read_text(encoding="utf-8").splitlines():
+            raise PluginReleaseError(f"{update.plugin_id}: the new snapshot lacks {new}")
+    elif constraints.read_text(encoding="utf-8") == f"{old}\n":
+        constraints.write_bytes(f"{new}\n".encode())
+    elif re.search(rf"^{re.escape(package)}\b(?!-)", constraints.read_text("utf-8"), re.M):
+        raise PluginReleaseError(f"{update.plugin_id}: constraint file is not just {old}")
+    # Otherwise the file constrains only dependencies, and --from alone pins the package.
     new_digest = hashlib.sha256(constraints.read_bytes()).hexdigest()
     block = re.sub(rf"(?<![\w.-]){re.escape(old)}(?![\w.+-])", new, block)
     _write_registry(root, before + block.replace(old_digest, new_digest) + after)
@@ -155,7 +217,7 @@ def record_evidence(root: Path, report: dict[str, Any]) -> None:
         or report.get("startup_only")
     ):
         raise PluginReleaseError(f"{plugin_id}: not a passing live Codex smoke report")
-    if f"{pin.package}=={pin.version}" not in (report.get("launch") or {}).get("args", []):
+    if f"{pin.requirement}=={pin.version}" not in (report.get("launch") or {}).get("args", []):
         raise PluginReleaseError(f"{plugin_id}: smoke did not launch the pinned release")
     if not run.isdigit() or not isinstance(tools, int) or tools < 1:
         raise PluginReleaseError(f"{plugin_id}: smoke report lacks a CI run or its tools")
@@ -172,7 +234,7 @@ def pr_body(root: Path, updates: list[Update]) -> str:
     for item in updates:
         repository = f"https://github.com/{pins[item.plugin_id].repository}"
         lines.append(
-            f"- **{item.plugin_id}**: `{item.package}` {item.current} → {item.latest} "
+            f"- **{item.plugin_id}**: `{pins[item.plugin_id].package}` {item.current} → {item.latest} "
             f"([release notes]({repository}/releases/tag/v{item.latest}), "
             f"[changes]({repository}/compare/v{item.current}...v{item.latest}))"
         )
@@ -182,8 +244,8 @@ def pr_body(root: Path, updates: list[Update]) -> str:
         "was proposed; the run is recorded in the plugin's verification notes.",
         "",
         "Merging is enough to deliver the update. No marketplace release is needed. "
-        "To skip these versions, close this pull request and keep its branch. "
-        "They return only together with a newer release.",
+        "To skip this version, close this pull request and keep its branch. "
+        "The plugin returns with its next release.",
         "",
         "GitHub does not start Foundation for a pull request opened by the Actions token. "
         "Close and reopen this pull request to run it.",
@@ -209,6 +271,8 @@ def _plugin_block(root: Path, plugin_id: str) -> tuple[str, str, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--list", action="store_true", help="print tracked plugin IDs as JSON")
+    parser.add_argument("--plugin", metavar="ID", help="check only this plugin")
     parser.add_argument("--apply", action="store_true", help="write the newer pins")
     parser.add_argument("--pr-body", type=Path, help="write a pull request description")
     parser.add_argument(
@@ -216,11 +280,14 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
+        if args.list:
+            print(json.dumps(list(tracked_pins(ROOT))))
+            return 0
         if args.record_evidence:
             report = json.loads(args.record_evidence.read_text(encoding="utf-8"))
             record_evidence(ROOT, report)
             return 0
-        updates = find_updates(ROOT)
+        updates = find_updates(ROOT, plugin_id=args.plugin)
         if args.apply:
             for update in updates:
                 apply_update(ROOT, update)
@@ -230,9 +297,10 @@ def main() -> int:
         print(f"Plugin release check failed: {exc}", file=sys.stderr)
         return 1
     for item in updates:
-        print(f"{item.package} {item.current} -> {item.latest}", file=sys.stderr)
-    # stdout carries only the plugin IDs, for the workflow.
-    print(" ".join(item.plugin_id for item in updates))
+        print(f"{item.requirement} {item.current} -> {item.latest}", file=sys.stderr)
+    # stdout names each plugin and its new version, for the workflow.
+    for item in updates:
+        print(item.plugin_id, item.latest)
     return 0
 
 
