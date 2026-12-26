@@ -10,7 +10,7 @@
         "--constraint",
         "runtime-constraints.txt",
         "--from",
-        "ontotf[mcp]==0.2.0rc1",
+        "ontotf[mcp]==0.2.0rc2",
         "ontotf-mcp"
       ]
     }
