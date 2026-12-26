@@ -2,7 +2,7 @@
 
 Agora registers **CTC-TF** (Duncan Burns's *Contents, Texts and Contexts*) as a feature-only Text-Fabric producer over the immutable **Copenhagen Ugaritic Corpus (CUC) 0.2.8**. This is a *local* workflow, not a ChatGPT web-hosted action. The resulting annotations attach to **existing CUC nodes** and never replace `otype.tf`, `oslots.tf`, or `otext.tf`.
 
-Ordinary `cuc` loads select CUC 0.4.0. Selecting `cuc-burns` explicitly selects the older, compatible 0.2.8 parent instead; the module is not compatible with 0.4.0 node IDs.
+Ordinary `cuc` loads select the newer CUC release that Agora pins. Selecting `cuc-burns` explicitly selects the older, compatible 0.2.8 parent instead; the module is not compatible with the node IDs of other releases.
 
 ## Before running
 
