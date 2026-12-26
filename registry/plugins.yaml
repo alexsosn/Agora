@@ -407,12 +407,12 @@ plugins:
     launch:
       claude:
         command: uvx
-        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, simtho-mcp==0.4.0, simtho-mcp, --live]
+        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, simtho-mcp==0.5.0, simtho-mcp, --live]
       codex:
         type: stdio
         cwd: .
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, simtho-mcp==0.4.0, simtho-mcp, --live]
+        args: [--constraint, runtime-constraints.txt, --from, simtho-mcp==0.5.0, simtho-mcp, --live]
   data_mode: remote
   capabilities: [corpus-discovery, structured-search, full-text-search, passage-retrieval, reference-resolution]
   licenses: {software: MIT, data: upstream-dependent, service_terms: upstream-dependent}
@@ -427,8 +427,8 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: uvx
-            resolution: [simtho-mcp==0.4.0]
-            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: dda92d8009269fb0991cfd037eb48f1b1a6cf1c92576a486b083a2438a492dda}
+            resolution: [simtho-mcp==0.5.0]
+            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: 9aa594e7cb077d3601c686240b8203301961bf555c09fdedbdf59813b415c7ca}
       codex:
         status: verified
         transport: stdio
@@ -437,17 +437,17 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: uvx
-            resolution: [simtho-mcp==0.4.0]
-            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: dda92d8009269fb0991cfd037eb48f1b1a6cf1c92576a486b083a2438a492dda}
+            resolution: [simtho-mcp==0.5.0]
+            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: 9aa594e7cb077d3601c686240b8203301961bf555c09fdedbdf59813b415c7ca}
         - check_id: mcp-live/simtho-codex
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [simtho-mcp==0.4.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: dda92d8009269fb0991cfd037eb48f1b1a6cf1c92576a486b083a2438a492dda}
+            resolution: [simtho-mcp==0.5.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: 9aa594e7cb077d3601c686240b8203301961bf555c09fdedbdf59813b415c7ca}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - 'Live Codex smoke: simtho-mcp 0.4.0, 21 tools, run 51937601870.'
+    - 'Live Codex smoke: simtho-mcp 0.5.0, 22 tools, run 52016813793.'
     - The smoke uses the generated Codex stdio path and completes one simtho_search.
     - Generated Claude stdio checks cover the pinned launch command only. Claude and aggregate plugin verification remain community.
     - The upstream server enforces at most six SIMTHO request starts per minute, one request in flight, no retries, and stops on HTTP 401/403/429/503.
