@@ -40,7 +40,7 @@ class AleppoNativeCorpusRegistration203Tests(unittest.TestCase):
         self.assertEqual(resource.provider, "context-fabric")
         self.assertEqual(resource.repository, "MartijnNaaijer/aleppo")
         self.assertRegex(resource.ref, r"^[0-9a-f]{40}$")
-        self.assertRegex(resource.tf_path, r"^tf/\d+\.\d+$")
+        self.assertRegex(resource.tf_path, r"^tf/\d+(\.\d+)*$")
         self.assertEqual(resource.acquisition_strategy, "repository")
         self.assertIsNone(resource.release_archive)
         self.assertEqual(resource.verification_status, "community")

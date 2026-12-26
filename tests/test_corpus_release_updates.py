@@ -15,6 +15,11 @@ import yaml
 
 from scripts import check_corpus_releases as corpora
 from scripts.check_materializer_releases import ReleaseDiscoveryError
+from scripts.generate_context_fabric_collection_indexes import (
+    CollectionIndex,
+    preserve_canonical_verification,
+)
+from agora_context_fabric.collection_index import CollectionIndexMember
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/corpus-release-updates.yml"
@@ -57,7 +62,7 @@ class FakeApi:
         return list(self.folders)
 
     def changed_files(self, repository, base):
-        return self.head, list(self.files)
+        return self.head, {name: "blob" for name in self.files}
 
 
 class CorpusUpdateTests(unittest.TestCase):
@@ -143,7 +148,6 @@ class CorpusUpdateTests(unittest.TestCase):
         for release, served, message in (
             (good, data[:-1] + b"x", "published digest"),
             (undigested, data, "no SHA-256 digest"),
-            (_release("v99.2.0", "other.zip", data), data, "has no asset"),
             (_release("v99.2.0", "tf-99.2.zip", two), two, "one otype.tf"),
         ):
             with self.subTest(message), self.assertRaisesRegex(ReleaseDiscoveryError, message):
@@ -167,8 +171,46 @@ class CorpusUpdateTests(unittest.TestCase):
         self.assertEqual(index["source_revision"], NEW)
         self.assertEqual(generated, ["bible"])
 
+    def test_a_release_without_the_asset_does_not_hide_an_older_one(self):
+        data = _zip("99.1")
+        releases = [_release("v99.2.0", "other.zip", data), _release("v99.1.0", "tf-99.1.zip", data)]
+        update = self.find("pseudepigrapha", FakeApi(releases), data)
+        self.assertEqual(update.version, "99.1.0")
+
+    def test_two_releases_of_the_pinned_dataset_are_not_an_update(self):
+        pinned = self.corpus("TLHdig-TF")["upstream"]["tf_path"].rpartition("/")[2]
+        releases = [_release(f"tlhdig-{number}_tf-{pinned}") for number in ("0.3", "0.4")]
+        self.assertIsNone(self.find("TLHdig-TF", FakeApi(releases)))
+
+    def test_new_commits_without_new_data_keep_the_proposal(self):
+        first = self.find("aleppo", FakeApi(files=["tf/1.1/a.tf"], folders=["1.1"]))
+        second = self.find(
+            "aleppo", FakeApi(files=["README.md", "tf/1.1/a.tf"], folders=["1.1"], head="d" * 40)
+        )
+        self.assertNotEqual(first.after, second.after)
+        self.assertEqual(first.version, second.version)
+
+    def test_verified_members_lose_their_status_at_a_new_revision(self):
+        greek = "registry/collections/greek_literature.yaml"
+        old = self.root / greek
+        member = next(
+            item for item in yaml.safe_load(old.read_text("utf-8"))["members"]
+            if item["verification"]["status"] == "verified"
+        )
+        update = self.find("greek_literature", FakeApi(files=["x/tf/1.0/otype.tf"]))
+        corpora.apply_update(self.root, update, generate=lambda root, corpus_id: None)
+        fresh = CollectionIndexMember(
+            id=member["id"], path=member["path"], tf_path=member["tf_path"],
+            languages=tuple(member["languages"]),
+        )
+        index = CollectionIndex("greek_literature", NEW, "complete", (fresh,))
+        kept = preserve_canonical_verification(index, yaml.safe_load(old.read_text("utf-8")))
+        self.assertNotEqual(kept.members[0].verification_status, "verified")
+        self.assertIn("back to `community`", corpora.pr_body(update))
+
     def test_a_truncated_comparison_counts_as_new_data(self):
-        self.assertIsNotNone(self.find("bible", FakeApi(files=["a.md"] * 300)))
+        update = self.find("bible", FakeApi(files=[f"{number}.md" for number in range(300)]))
+        self.assertEqual(update.version, NEW[:12])
 
     def test_workflow_isolates_each_corpus(self):
         workflow = yaml.safe_load(WORKFLOW.read_text("utf-8"))

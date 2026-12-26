@@ -81,14 +81,12 @@ jobs:
           title=""
           if [[ -n "$updated" ]]; then
             title="Update corpus $CORPUS to ${updated##* }"
-            # The same version is not proposed twice, so closing a pull request skips
-            # it. A branch without a pull request is retried.
-            heads="$(gh pr list --base main --head "$BRANCH" --state all \
-              --json headRefOid,isCrossRepository \
-              --jq '.[] | select(.isCrossRepository | not) | .headRefOid')"
-            if git fetch --quiet --depth 1 origin "$BRANCH" \
-              && [[ "$(git log -1 --format=%s FETCH_HEAD)" == "$title" ]] \
-              && grep -qxF "$(git rev-parse FETCH_HEAD)" <<< "$heads"; then
+            # The same version is not proposed twice: closing a pull request skips it,
+            # and commits added to an open one stay.
+            titles="$(gh pr list --base main --head "$BRANCH" --state all --limit 100 \
+              --json title,isCrossRepository \
+              --jq '.[] | select(.isCrossRepository | not) | .title')"
+            if grep -qxF "$title" <<< "$titles"; then
               echo "This version was already proposed."
               title=""
             fi

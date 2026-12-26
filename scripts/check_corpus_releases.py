@@ -54,6 +54,9 @@ class Update:
     before: str
     after: str
     url: str
+    # Names the proposal. Unlike ``after``, it stays the same while only commits
+    # without new data arrive.
+    version: str
     # (YAML key, old value, new value) inside this corpus's registry entry.
     changes: tuple[tuple[str, str, str], ...] = ()
     index_revision: str | None = None
@@ -71,16 +74,16 @@ class CorpusApi(GitHubApi):
             raise ReleaseDiscoveryError(f"{repository}: {path} is not a directory")
         return [item["name"] for item in payload if item.get("type") == "dir"]
 
-    def changed_files(self, repository: str, base: str) -> tuple[str, list[str]]:
-        """Return the default-branch commit and the files changed since ``base``."""
+    def changed_files(self, repository: str, base: str) -> tuple[str, dict[str, str]]:
+        """Return the default-branch commit, and the files changed since ``base`` by blob."""
         root = f"{self.api_base}/repos/{self._repository_path(repository)}"
         head = self._json(f"{root}/commits/HEAD")["sha"]
         if head == base:
-            return head, []
+            return head, {}
         comparison = self._json(f"{root}/compare/{base}...{head}")
         if comparison["status"] != "ahead":
             raise ReleaseDiscoveryError(f"{repository}: the default branch left {base}")
-        return head, [item["filename"] for item in comparison["files"]]
+        return head, {item["filename"]: str(item["sha"]) for item in comparison["files"]}
 
 
 def fetch_archive(url: str, size: int) -> bytes:
@@ -114,12 +117,31 @@ def tag_version(pattern: str, tag: str) -> SemVer | None:
         return None
 
 
-def _newest_release(resource: dict[str, Any], api: Any) -> tuple[SemVer, dict[str, Any]] | None:
+def _asset_name(resource: dict[str, Any], version: SemVer) -> str:
+    return resource["release_tracking"]["asset"].format(
+        version=version, major=version.major, minor=version.minor
+    )
+
+
+def _newest_release(
+    resource: dict[str, Any], api: Any, current: SemVer
+) -> tuple[SemVer, dict[str, Any]] | None:
+    """Return the newest usable release after ``current``."""
     found = []
     for release in api.list_releases(resource["upstream"]["repository"]):
         version = tag_version(resource["release_tracking"]["tag"], release["tag_name"])
-        if version is not None and not release["draft"] and not release["prerelease"]:
-            found.append((version, release))
+        if version is None or version <= current or release["draft"] or release["prerelease"]:
+            continue
+        if "asset" in resource["release_tracking"]:
+            name = _asset_name(resource, version)
+            if name not in {item["name"] for item in release["assets"]}:
+                # The upstream may release other corpora, or may have renamed the asset.
+                print(
+                    f"::warning::{resource['id']}: {release['tag_name']} has no asset {name}",
+                    file=sys.stderr,
+                )
+                continue
+        found.append((version, release))
     if not found:
         return None
     newest = max(found, key=lambda item: item[0])
@@ -132,15 +154,9 @@ def _archive_update(
     resource: dict[str, Any], version: SemVer, release: dict[str, Any], commit: str,
     fetch: Callable[[str, int], bytes],
 ) -> tuple[tuple[str, str, str], ...]:
-    names = {
-        resource["release_tracking"]["asset"].format(
-            version=version, major=version.major, minor=version.minor
-        )
-    }
-    assets = [item for item in release["assets"] if item["name"] in names]
-    if len(assets) != 1:
-        raise ReleaseDiscoveryError(f"{release['tag_name']} has no asset {names}")
-    asset, size = assets[0], assets[0]["size"]
+    name = _asset_name(resource, version)
+    asset = next(item for item in release["assets"] if item["name"] == name)
+    size = asset["size"]
     algorithm, _, digest = str(asset.get("digest")).partition(":")
     if algorithm != "sha256" or not 0 < size <= MAX_ARCHIVE_BYTES:
         raise ReleaseDiscoveryError(f"{asset['name']} has no SHA-256 digest or is too large")
@@ -172,8 +188,8 @@ def _release_update(
             raise ReleaseDiscoveryError("the pinned release does not match the tracked tag")
     else:
         current = SemVer.parse(upstream["tf_path"].rpartition("/")[2])
-    newest = _newest_release(resource, api)
-    if newest is None or newest[0] <= current:
+    newest = _newest_release(resource, api, current)
+    if newest is None:
         return None
     version, release = newest
     commit = resolve_tag_commit(api, upstream["repository"], release["tag_name"])
@@ -188,7 +204,9 @@ def _release_update(
         changes = (("tf_path", upstream["tf_path"], f"{folder}/{version}"),)
         if ref:
             changes = (("ref", upstream["ref"], ref), *changes)
-    return Update(resource["id"], str(current), str(version), release["html_url"], changes)
+    return Update(
+        resource["id"], str(current), str(version), release["html_url"], str(version), changes
+    )
 
 
 def _branch_update(resource: dict[str, Any], api: Any, root: Path) -> Update | None:
@@ -204,12 +222,19 @@ def _branch_update(resource: dict[str, Any], api: Any, root: Path) -> Update | N
         base, folder = upstream["ref"], upstream["tf_path"].rpartition("/")[0]
         prefix = f"{folder}/"
     head, files = api.changed_files(upstream["repository"], base)
-    data = [name for name in files if name.endswith(".tf") and name.startswith(prefix)]
-    if not data and len(files) < MAX_COMPARED_FILES:
+    data = sorted(
+        item for item in files.items() if item[0].endswith(".tf") and item[0].startswith(prefix)
+    )
+    truncated = len(files) >= MAX_COMPARED_FILES
+    if not data and not truncated:
         return None
     url = f"https://github.com/{upstream['repository']}/compare/{base}...{head}"
+    # A truncated list may miss data, so there only the commit names the state.
+    version = head[:12] if truncated else (
+        "data-" + hashlib.sha256(repr(data).encode()).hexdigest()[:8]
+    )
     if index:
-        return Update(resource["id"], base[:12], head[:12], url, index_revision=head)
+        return Update(resource["id"], base[:12], head[:12], url, version, index_revision=head)
     versions = []
     for name in api.directories(upstream["repository"], folder, head):
         if re.fullmatch(r"\d+(\.\d+)*", name):
@@ -218,7 +243,7 @@ def _branch_update(resource: dict[str, Any], api: Any, root: Path) -> Update | N
         raise ReleaseDiscoveryError(f"no dataset version under {folder}")
     path = f"{folder}/{max(versions)[1]}"
     changes = (("ref", base, head), ("tf_path", upstream["tf_path"], path))
-    return Update(resource["id"], base[:12], head[:12], url, changes)
+    return Update(resource["id"], base[:12], head[:12], url, version, changes)
 
 
 def tracked(root: Path = ROOT) -> dict[str, dict[str, Any]]:
@@ -253,12 +278,11 @@ def apply_update(
     """Write the new pin. Everything else about the corpus stays for review."""
     if update.index_revision:
         index = root / tracked(root)[update.corpus_id]["collection"]["member_index"]
-        text = index.read_text(encoding="utf-8")
-        text = re.sub(
-            r"^source_revision: .*$", f"source_revision: {update.index_revision}", text,
-            count=1, flags=re.M,
-        )
-        index.write_bytes(text.encode("utf-8"))
+        document = yaml.safe_load(index.read_text(encoding="utf-8"))
+        # The generator keeps the trust of members already listed at its revision. Nobody
+        # has checked any member at the new one.
+        document |= {"source_revision": update.index_revision, "members": []}
+        index.write_bytes(yaml.safe_dump(document, sort_keys=False).encode("utf-8"))
         generate(root, update.corpus_id)
         return
     path = _registry_path(root)
@@ -280,14 +304,18 @@ def apply_update(
 
 
 def pr_body(update: Update) -> str:
+    collection = ""
+    if update.index_revision:
+        collection = """
+- Members that Agora had verified are back to `community`, because nobody has checked them at the new revision. Restore their status in the member index only after their checks pass."""
     return f"""Newer upstream data for the pinned corpus **{update.corpus_id}**: {update.before} → {update.after} ([upstream]({update.url})).
 
-Only the pin changed. No upstream code was run, and the corpus was not loaded here.
+Only the pin and the files generated from it changed. No upstream code was run, and the corpus was not loaded here.
 
 Before merging:
 
 - Close and reopen this pull request to start CI, which GitHub does not do for the Actions token. The corpus checks load the new data where Agora has a check for this corpus. A failed node or verse count can mean that the data really changed; then review the counts.
-- Check that the licence, the description and the notes in `registry/resources.yaml` still hold. They keep the date and version at which they were checked.
+- Check that the licence, the description and the notes in `registry/resources.yaml` still hold. They keep the date and version at which they were checked.{collection}
 
 To skip this version, close this pull request and keep its branch. The corpus returns with its next version.
 """
@@ -326,8 +354,8 @@ def main() -> int:
             failed = True
             continue
         print(f"{corpus_id} {update.before} -> {update.after}", file=sys.stderr)
-        # stdout names each corpus and its new version, for the workflow.
-        print(corpus_id, update.after)
+        # stdout names each corpus and the proposed version, for the workflow.
+        print(corpus_id, update.version)
     return int(failed)
 
 
