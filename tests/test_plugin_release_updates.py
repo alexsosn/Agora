@@ -66,11 +66,45 @@ class ReleaseSelectionTests(unittest.TestCase):
                 "1.0.0rc1": _release(),
             }
         }
-        self.assertEqual(str(updates.latest_stable(payload)), "0.10.0")
+        self.assertEqual(updates.latest_release(payload), "0.10.0")
 
     def test_no_installable_release_fails_closed(self):
         with self.assertRaises(updates.PluginReleaseError):
-            updates.latest_stable({"releases": {"1.0.0": []}})
+            updates.latest_release({"releases": {"1.0.0": []}})
+
+    def test_a_prerelease_pin_moves_to_newer_prereleases_and_to_the_final_release(self):
+        def newest(*versions: str) -> str:
+            payload = {"releases": {version: _release() for version in versions}}
+            return updates.latest_release(payload, updates.parse_version("0.2.0rc1"))
+
+        self.assertEqual(newest("0.2.0rc1"), "0.2.0rc1")
+        self.assertEqual(newest("0.2.0rc9", "0.2.0rc10", "0.2.0b20"), "0.2.0rc10")
+        self.assertEqual(newest("0.2.0rc2", "0.2.0"), "0.2.0")
+        self.assertEqual(newest("0.2.0", "0.3.0a1"), "0.2.0")
+        self.assertEqual(newest("0.1.0", "0.2.0rc2"), "0.2.0rc2")
+
+    def test_every_plugin_that_runs_a_package_is_tracked(self):
+        registry = yaml.safe_load((ROOT / "registry/plugins.yaml").read_text("utf-8"))
+        packaged = {
+            plugin["id"]
+            for plugin in registry["plugins"]
+            for launch in plugin["runtime"]["launch"].values()
+            if launch.get("command") == "uvx"
+        }
+        self.assertEqual(set(updates.tracked_pins(ROOT)), packaged)
+
+    def test_one_plugin_can_be_checked_alone(self):
+        asked: list[str] = []
+
+        def fetch(package: str) -> dict:
+            asked.append(package)
+            return {"releases": {"99.0.0": _release()}}
+
+        found = updates.find_updates(ROOT, fetch=fetch, plugin_id="ontotf")
+        self.assertEqual(asked, ["ontotf"])
+        self.assertEqual([(item.requirement, item.latest) for item in found], [("ontotf[mcp]", "99.0.0")])
+        with self.assertRaises(updates.PluginReleaseError):
+            updates.find_updates(ROOT, fetch=fetch, plugin_id="sedra")
 
     def test_only_opted_in_plugins_are_looked_up(self):
         asked: list[str] = []
@@ -100,6 +134,8 @@ class ProposalTests(unittest.TestCase):
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / relative, target)
+        for source in (ROOT / "plugins").glob("*/runtime-requirements.in"):
+            shutil.copy2(source, self.root / source.relative_to(ROOT))
         self.registry = self.root / "registry/plugins.yaml"
         self.old = updates.tracked_pins(ROOT)["cal"].version
 
@@ -121,6 +157,52 @@ class ProposalTests(unittest.TestCase):
             if old != new:
                 self.assertRegex(new, r"cal-mcp==99\.0\.0|plugins/cal/runtime-constraints\.txt")
         self.assertEqual(validate_registry(self.root), [])
+
+    def move(self, plugin_id: str, **options) -> str:
+        pin = updates.tracked_pins(ROOT)[plugin_id]
+        updates.apply_update(
+            self.root, updates.Update(plugin_id, pin.requirement, pin.version, "99.0.0"), **options
+        )
+        self.assertEqual(updates.tracked_pins(self.root)[plugin_id].version, "99.0.0")
+        self.assertNotIn(f"{pin.requirement}=={pin.version}", self.registry.read_text("utf-8"))
+        self.assertEqual(validate_registry(self.root), [])
+        return (self.root / f"plugins/{plugin_id}/runtime-constraints.txt").read_text("utf-8")
+
+    def test_a_dependency_snapshot_is_compiled_again(self):
+        def compile_snapshot(root: Path, plugin_id: str) -> None:
+            folder = root / "plugins" / plugin_id
+            lines = (folder / "runtime-requirements.in").read_text("utf-8").splitlines()
+            (folder / "runtime-constraints.txt").write_text(f"dep==1.0\n{lines[0]}\n", "utf-8")
+
+        for plugin_id, package in (("perseus", "perseus-mcp"), ("sefaria", "mcp-proxy")):
+            with self.subTest(plugin=plugin_id):
+                snapshot = self.move(plugin_id, compile_snapshot=compile_snapshot)
+                self.assertEqual(snapshot, f"dep==1.0\n{package}==99.0.0\n")
+
+    def test_a_snapshot_without_the_new_release_fails_closed(self):
+        with self.assertRaises(updates.PluginReleaseError):
+            self.move("perseus", compile_snapshot=lambda root, plugin_id: None)
+
+    def test_a_failed_resolution_leaves_the_requirements_unchanged(self):
+        def fail(root: Path, plugin_id: str) -> None:
+            raise updates.PluginReleaseError("no solution")
+
+        path = self.root / "plugins/perseus/runtime-requirements.in"
+        before = path.read_bytes()
+        with self.assertRaisesRegex(updates.PluginReleaseError, "no solution"):
+            self.move("perseus", compile_snapshot=fail)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_a_plugin_that_constrains_only_a_dependency_keeps_that_constraint(self):
+        before = (ROOT / "plugins/ontotf/runtime-constraints.txt").read_text("utf-8")
+        self.assertEqual(self.move("ontotf"), before)
+
+    def test_release_links_point_to_the_package_that_moved(self):
+        pin = updates.tracked_pins(ROOT)["sefaria"]
+        body = updates.pr_body(
+            ROOT, [updates.Update("sefaria", pin.requirement, pin.version, "99.0.0")]
+        )
+        self.assertIn("https://github.com/sparfenyuk/mcp-proxy/releases/tag/v99.0.0", body)
 
     def test_a_package_whose_name_ends_the_same_way_keeps_its_pin(self):
         text = self.registry.read_text(encoding="utf-8")
@@ -162,17 +244,10 @@ class ProposalTests(unittest.TestCase):
 
 
 class CommittedStateTests(unittest.TestCase):
-    def test_verified_codex_status_was_observed_on_the_pinned_version(self):
-        plugins = {
-            item["id"]: item
-            for item in yaml.safe_load(
-                (ROOT / "registry/plugins.yaml").read_text(encoding="utf-8")
-            )["plugins"]
-        }
+    def test_live_evidence_names_the_pinned_version(self):
         for plugin_id, pin in updates.tracked_pins(ROOT).items():
-            if plugins[plugin_id]["verification"]["clients"]["codex"]["status"] == "verified":
-                with self.subTest(plugin=plugin_id):
-                    self.assertEqual(updates.evidence(ROOT, plugin_id)["version"], pin.version)
+            with self.subTest(plugin=plugin_id):
+                self.assertEqual(updates.evidence(ROOT, plugin_id)["version"], pin.version)
 
     def test_tracked_pins_and_release_links_are_not_in_hand_written_files(self):
         # Anything listed here would need a manual edit for every upstream release.
@@ -183,15 +258,16 @@ class CommittedStateTests(unittest.TestCase):
             *(ROOT / "wiki/guides").glob("*.md"),
             *(ROOT / "wiki/guides/first-success").glob("*.md"),
             *(ROOT / "tests").glob("test_*.py"),
+            *(ROOT / "plugins").glob("*/skills/*/SKILL.md"),
         ]
         for plugin_id, pin in updates.tracked_pins(ROOT).items():
             repository = re.escape(pin.repository)
             pattern = re.compile(
-                rf"{re.escape(pin.package)}==\d+\.\d+\.\d+"
+                rf"{re.escape(pin.package)}(?:\[\w+\])?==\d+\.\d+\.\d+"
                 rf"|{repository}/(?:blob|releases/tag|tree)/v\d"
             )
             for path in [*files, ROOT / "plugins" / plugin_id / "README.md"]:
-                if path.name == Path(__file__).name:
+                if path.name == Path(__file__).name or not path.exists():
                     continue
                 with self.subTest(plugin=plugin_id, path=str(path.relative_to(ROOT))):
                     self.assertNotRegex(path.read_text(encoding="utf-8"), pattern)
@@ -212,6 +288,11 @@ class WorkflowTests(unittest.TestCase):
         )
         self.assertNotIn("smoke_mcp_plugin.py", str(propose))
 
+    def test_a_broken_release_holds_back_only_its_own_plugin(self):
+        for job in (self.jobs["check"], self.jobs["propose"]):
+            self.assertFalse(job["strategy"]["fail-fast"])
+        self.assertIn("!cancelled()", self.jobs["propose"]["if"])
+
     def test_it_only_proposes(self):
         self.assertIn("schedule:", self.text)
         self.assertIn("workflow_dispatch:", self.text)
@@ -223,8 +304,8 @@ class WorkflowTests(unittest.TestCase):
 class WorkflowStepCase(unittest.TestCase):
     """Run the workflow's own scripts against a local origin with a stubbed `gh`."""
 
-    BRANCH = "automation/plugin-releases"
-    PIN = "plugins/cal/runtime-constraints.txt"
+    BRANCH = "automation/plugin-releases-cal"
+    PIN = "plugins/cal/.codex-plugin/mcp.json"
 
     def setUp(self):
         if os.name == "nt" or not shutil.which("jq"):
@@ -243,7 +324,7 @@ class WorkflowStepCase(unittest.TestCase):
         self.commit(
             {
                 self.PIN: "cal-mcp==1.0.0",
-                "plugins/other/runtime-constraints.txt": "other==1.0.0",
+                "plugins/other/.codex-plugin/mcp.json": "other==1.0.0",
                 "scripts/tool.py": "print('a script that a release update never touches')",
             }
         )
@@ -251,7 +332,7 @@ class WorkflowStepCase(unittest.TestCase):
         stubs = self.tmp / "bin"
         stubs.mkdir()
         for name, body in {
-            "python": f"echo cal-mcp==2.0.0 > {self.PIN}\necho cal",
+            "python": f"echo cal-mcp==2.0.0 > {self.PIN}\necho cal 2.0.0",
             "gh": f"""echo "$*" >> "{self.tmp}/gh.log"
 [[ "$2" != list ]] || jq -r "${{@: -1}}" "{self.tmp}/prs.json\"""",
         }.items():
@@ -263,7 +344,7 @@ class WorkflowStepCase(unittest.TestCase):
             "BRANCH": self.BRANCH,
             "GITHUB_OUTPUT": str(self.tmp / "output"),
             "RUNNER_TEMP": str(self.tmp),
-            "PLUGINS": "cal",
+            "PLUGIN": "cal",
         }
 
     def git(self, *args: str, cwd: Path | None = None) -> str:
@@ -295,40 +376,34 @@ class WorkflowStepCase(unittest.TestCase):
 
 
 class DiscoverStepTests(WorkflowStepCase):
-    def propose(self, *, pull_request: bool = True, fork: bool = False) -> None:
-        self.git("checkout", "-q", "-b", self.BRANCH)
-        head = self.commit({self.PIN: "cal-mcp==2.0.0"})
-        self.git("checkout", "-q", "main")
-        self.prs = [{"headRefOid": head if pull_request else "0" * 40, "isCrossRepository": fork}]
+    def propose(self, version: str = "2.0.0", fork: bool = False) -> None:
+        self.prs = [{"title": f"Update cal to {version}", "isCrossRepository": fork}]
 
     def run_discovery(self) -> int:
         steps = self.jobs["check"]["steps"]
-        return self.run_step(next(s["run"] for s in steps if s.get("id") == "discover"))
+        return self.run_step(next(s["run"] for s in steps if s.get("id") == "update"))
 
     def discover(self) -> str:
         self.assertEqual(self.run_discovery(), 0)
         lines = (self.tmp / "output").read_text(encoding="utf-8").splitlines()
-        return dict(line.split("=", 1) for line in lines)["plugins"]
+        return dict(line.split("=", 1) for line in lines)["updated"]
 
     def test_a_new_release_is_proposed(self):
-        self.assertEqual(self.discover(), "cal")
+        self.assertEqual(self.discover(), "cal 2.0.0")
+        title = (self.checkout / "proposal/title").read_text(encoding="utf-8")
+        self.assertEqual(title, "Update cal to 2.0.0\n")
 
     def test_a_release_with_an_open_or_closed_pull_request_is_not_repeated(self):
         self.propose()
         self.assertEqual(self.discover(), "")
 
-    def test_a_release_whose_pull_request_was_never_created_is_retried(self):
-        self.propose(pull_request=False)
-        self.assertEqual(self.discover(), "cal")
+    def test_a_skipped_release_does_not_hide_the_next_one(self):
+        self.propose("2.0.0-rc.1")
+        self.assertEqual(self.discover(), "cal 2.0.0")
 
     def test_a_pull_request_from_a_fork_does_not_count(self):
         self.propose(fork=True)
-        self.assertEqual(self.discover(), "cal")
-
-    def test_another_plugins_pin_does_not_bring_a_skipped_release_back(self):
-        self.propose()
-        self.commit({"plugins/other/runtime-constraints.txt": "other==1.0.1"})
-        self.assertEqual(self.discover(), "")
+        self.assertEqual(self.discover(), "cal 2.0.0")
 
     def test_an_unreadable_pull_request_list_stops_the_job(self):
         self.propose()
@@ -346,6 +421,7 @@ class ProposeStepTests(WorkflowStepCase):
         patch = self.git("diff", "--cached", "--binary", "--no-renames", cwd=scratch)
         (self.tmp / "proposal").mkdir()
         (self.tmp / "proposal/changes.patch").write_text(patch, encoding="utf-8")
+        (self.tmp / "proposal/title").write_text("Update cal to 2.0.0\n", encoding="utf-8")
         (self.tmp / "proposal/body.md").write_text("body\n", encoding="utf-8")
         return self.run_step(self.jobs["propose"]["steps"][-1]["run"])
 
@@ -371,8 +447,17 @@ class ProposeStepTests(WorkflowStepCase):
         self.assertNotEqual(self.propose("echo changed >> scripts/tool.py"), 0)
         self.assertFalse(self.pushed())
 
+    def test_another_plugins_pin_is_not_pushed(self):
+        change = "echo other==2.0.0 > plugins/other/.codex-plugin/mcp.json"
+        self.assertNotEqual(self.propose(change), 0)
+        self.assertFalse(self.pushed())
+
+    def test_no_update_is_not_an_error(self):
+        self.assertEqual(self.run_step(self.jobs["propose"]["steps"][-1]["run"]), 0)
+        self.assertFalse(self.pushed())
+
     def test_a_script_moved_onto_a_pin_path_is_not_pushed(self):
-        move = "mkdir plugins/new && mv scripts/tool.py plugins/new/runtime-constraints.txt"
+        move = "mv scripts/tool.py plugins/cal/runtime-constraints.txt"
         self.assertNotEqual(self.propose(move), 0)
         self.assertFalse(self.pushed())
 

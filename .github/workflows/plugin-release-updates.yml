@@ -1,8 +1,9 @@
 name: Plugin release updates
 
 # Proposes newer PyPI releases for plugins with `release_tracking` in
-# registry/plugins.yaml. Requires the repository setting "Allow GitHub Actions
-# to create and approve pull requests".
+# registry/plugins.yaml. Every plugin has its own check, branch and pull request, so
+# a broken upstream release holds back only its own plugin. Requires the repository
+# setting "Allow GitHub Actions to create and approve pull requests".
 on:
   schedule:
     - cron: "47 5 * * *"
@@ -15,25 +16,52 @@ concurrency:
   group: plugin-release-updates
   cancel-in-progress: false
 
-env:
-  BRANCH: automation/plugin-releases
-
 jobs:
+  discover:
+    name: List tracked plugins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      plugins: ${{ steps.list.outputs.plugins }}
+      base: ${{ steps.list.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - id: list
+        run: |
+          set -euo pipefail
+          plugins="$(python scripts/check_plugin_releases.py --list)"
+          echo "plugins=$plugins" >> "$GITHUB_OUTPUT"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   check:
-    name: Find and smoke-test new releases
+    name: Check ${{ matrix.plugin }}
+    needs: discover
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # New upstream code runs here, so this job gets no write token.
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      plugins: ${{ steps.discover.outputs.plugins }}
-      base: ${{ steps.discover.outputs.base }}
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.discover.outputs.plugins) }}
+    env:
+      PLUGIN: ${{ matrix.plugin }}
+      BRANCH: automation/plugin-releases-${{ matrix.plugin }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.discover.outputs.base }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -45,56 +73,60 @@ jobs:
           version: "0.12.10"
       - run: python -m pip install -r requirements-dev.txt
 
-      - name: Move pins to the latest stable releases
-        id: discover
+      - name: Move the pin to the latest release
+        id: update
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p proposal
-          plugins="$(python scripts/check_plugin_releases.py --apply --pr-body proposal/body.md)"
-          if [[ -n "$plugins" ]]; then
-            # The same pins are not smoke-tested or proposed twice, so closing a pull
-            # request skips its versions. A branch without a pull request is retried.
-            pins=()
-            for plugin in $plugins; do pins+=("plugins/$plugin/runtime-constraints.txt"); done
-            heads="$(gh pr list --base main --head "$BRANCH" --state all \
-              --json headRefOid,isCrossRepository \
-              --jq '.[] | select(.isCrossRepository | not) | .headRefOid')"
-            if git fetch --quiet --depth 1 origin "$BRANCH" \
-              && git diff --quiet FETCH_HEAD -- "${pins[@]}" \
-              && grep -qxF "$(git rev-parse FETCH_HEAD)" <<< "$heads"; then
-              echo "These releases were already proposed."
-              plugins=""
+          updated="$(python scripts/check_plugin_releases.py --plugin "$PLUGIN" --apply --pr-body proposal/body.md)"
+          if [[ -n "$updated" ]]; then
+            title="Update $PLUGIN to ${updated##* }"
+            # The same version is not smoke-tested or proposed twice: closing a pull
+            # request skips it, and commits added to an open one stay.
+            titles="$(gh pr list --base main --head "$BRANCH" --state all --limit 100 \
+              --json title,isCrossRepository \
+              --jq '.[] | select(.isCrossRepository | not) | .title')"
+            if grep -qxF "$title" <<< "$titles"; then
+              echo "This release was already proposed."
+              updated=""
+            else
+              printf '%s\n' "$title" > proposal/title
+              python scripts/generate_marketplaces.py
             fi
           fi
-          echo "plugins=$plugins" >> "$GITHUB_OUTPUT"
-          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "updated=$updated" >> "$GITHUB_OUTPUT"
 
-      - name: Run one live smoke per new release and record it
-        if: steps.discover.outputs.plugins != ''
+      - name: Smoke the new release live and record it
+        if: steps.update.outputs.updated != ''
         env:
-          PLUGINS: ${{ steps.discover.outputs.plugins }}
           CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS: "25"
         run: |
           set -euo pipefail
-          python scripts/generate_marketplaces.py
-          for plugin in $PLUGINS; do
+          uv run --project verification/mcp-smoke --locked \
+            python scripts/smoke_mcp_plugin.py "$PLUGIN" \
+              --client codex \
+              --check-id "mcp-live/$PLUGIN-codex" \
+              --timeout 180 \
+            | tee "$RUNNER_TEMP/smoke.json"
+          # Some plugins also claim a live check of their Claude launch.
+          if grep -qF "id: mcp-live/$PLUGIN-claude" registry/verification-checks.yaml; then
             uv run --project verification/mcp-smoke --locked \
-              python scripts/smoke_mcp_plugin.py "$plugin" \
-                --client codex \
-                --check-id "mcp-live/$plugin-codex" \
-                --timeout 180 \
-              | tee "$RUNNER_TEMP/smoke-$plugin.json"
-            python scripts/check_plugin_releases.py --record-evidence "$RUNNER_TEMP/smoke-$plugin.json"
-          done
+              python scripts/smoke_mcp_plugin.py "$PLUGIN" \
+                --client claude \
+                --check-id "mcp-live/$PLUGIN-claude" \
+                --timeout 180
+          fi
+          python scripts/check_plugin_releases.py --record-evidence "$RUNNER_TEMP/smoke.json"
           python scripts/generate_plugin_docs.py
 
       - name: Validate the proposed state
-        if: steps.discover.outputs.plugins != ''
+        if: steps.update.outputs.updated != ''
         run: |
           set -euo pipefail
           python scripts/validate_registry.py
+          python scripts/check_runtime_environment_freshness.py
           python scripts/generate_marketplaces.py --check
           python scripts/generate_plugin_docs.py --check
           python scripts/generate_release_status.py --check
@@ -102,6 +134,7 @@ jobs:
             tests.test_plugin_release_updates \
             tests.test_generation \
             tests.test_cal_plugin_registration \
+            tests.test_ontotf_integration \
             tests.test_first_success_tutorials_170 \
             tests.test_plugin_detail_docs \
             tests.test_mcp_smoke \
@@ -109,36 +142,49 @@ jobs:
           git diff --binary > proposal/changes.patch
 
       - uses: actions/upload-artifact@v4
-        if: steps.discover.outputs.plugins != ''
+        if: steps.update.outputs.updated != ''
         with:
-          name: plugin-release-proposal
+          name: plugin-release-proposal-${{ matrix.plugin }}
           path: proposal
           if-no-files-found: error
 
   propose:
-    name: Open or refresh the review pull request
-    needs: check
-    if: needs.check.outputs.plugins != ''
+    name: Propose ${{ matrix.plugin }}
+    needs: [discover, check]
+    # A failed check of one plugin does not hold back the others.
+    if: ${{ !cancelled() && needs.discover.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.discover.outputs.plugins) }}
+    env:
+      PLUGIN: ${{ matrix.plugin }}
+      BRANCH: automation/plugin-releases-${{ matrix.plugin }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.check.outputs.base }}
+          ref: ${{ needs.discover.outputs.base }}
+      # A pattern, unlike a name, may match nothing: most days there is no update.
       - uses: actions/download-artifact@v4
         with:
-          name: plugin-release-proposal
+          pattern: plugin-release-proposal-${{ matrix.plugin }}
+          merge-multiple: true
           path: ${{ runner.temp }}/proposal
       - name: Push the proposal
         env:
           GH_TOKEN: ${{ github.token }}
-          PLUGINS: ${{ needs.check.outputs.plugins }}
         run: |
           set -euo pipefail
-          title="Update plugin releases: $PLUGINS"
+          if [[ ! -e "$RUNNER_TEMP/proposal/changes.patch" ]]; then
+            echo "Nothing to propose for $PLUGIN."
+            exit 0
+          fi
+          title="$(cat "$RUNNER_TEMP/proposal/title")"
           body="$RUNNER_TEMP/proposal/body.md"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -146,7 +192,7 @@ jobs:
           git apply --index "$RUNNER_TEMP/proposal/changes.patch"
           # The patch comes from the job that ran upstream code.
           if git diff --cached --name-only --no-renames | grep -v -E \
-            '^(registry/plugins\.yaml|wiki/guides/plugins/[a-z0-9-]+\.md|plugins/[a-z0-9-]+/(runtime-constraints\.txt|\.(claude|codex)-plugin/mcp\.json))$'; then
+            "^(registry/plugins\.yaml|wiki/guides/plugins/$PLUGIN\.md|plugins/$PLUGIN/(runtime-(constraints\.txt|requirements\.in)|\.(claude|codex)-plugin/mcp\.json))\$"; then
             echo "::error::The proposal changes files that a release update never touches."
             exit 1
           fi

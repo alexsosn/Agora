@@ -33,7 +33,7 @@ GUIDANCE: dict[str, dict[str, Any]] = {
     "ontotf": {
         "access": "The local ontoTF MCP reads the installed XML mapping catalog. Install Context-Fabric separately to acquire and query corpus data. Catalog IDs and TF dataset versions must be checked against the selected resource.",
         "first_success": "Discover the reviewed native word selectors for OLiA Noun in ExtraBiblical TF 0.2; report original selectors, source evidence and versions before running a corpus query.",
-        "tasks": "Follow the upstream [agent skill](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/skills/ontotf-mapping/SKILL.md) and [MCP guide](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/docs/agent-mcp.md). Use Context-Fabric for native searches on the actual loaded corpus.",
+        "tasks": "Follow the upstream [agent skill](https://github.com/alexsosn/ontoTF/blob/v{version}/skills/ontotf-mapping/SKILL.md) and [MCP guide](https://github.com/alexsosn/ontoTF/blob/v{version}/docs/agent-mcp.md). Use Context-Fabric for native searches on the actual loaded corpus.",
         "limitations": "The plugin remains experimental in Agora: both generated launch paths have passed a live check, but its status has not been promoted. The server does not establish individual cross-corpus identity, authenticate corpus bytes, align tokens or write mappings. An unmapped selector is not evidence that a phenomenon is absent. Upstream authored code and mapping metadata are MIT; bundled OLiA ontology data are CC BY 3.0. Corpus data have independent rights.",
         "cost_note": "First launch requires package installation from PyPI and a compatible Python interpreter; mapping lookup itself is local and does not download any corpus.",
     },
@@ -179,7 +179,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
     "simtho": {
         "access": (
             "SIMTHO-MCP is a native Rust stdio MCP server installed from the published "
-            "`simtho-mcp==0.4.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's "
+            "`simtho-mcp=={version}` PyPI wheel and launched with `--live`. It queries Beth Mardutho's "
             "remote SIMTHO corpus on demand; Agora never downloads or mirrors the corpus. It also "
             "looks up words in SEDRA. `sedra_local_search`, `sedra_local_get` and "
             "`sedra_match_cal_entry` need a SEDRA release the user downloads: Agora's launchers "
@@ -192,8 +192,8 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "tasks": (
             "Use the published [SIMTHO-MCP installation guide]"
-            "(https://github.com/alexsosn/SIMTHO-MCP/blob/v0.4.0/docs/installation.md), "
-            "[feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.4.0/docs/feature-parity.md) "
+            "(https://github.com/alexsosn/SIMTHO-MCP/blob/v{version}/docs/installation.md), "
+            "[feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v{version}/docs/feature-parity.md) "
             "and the [Agora SIMTHO handoff](../../../plugins/simtho/README.md). Keep the corpus "
             "version, exact query, retrieval scope and source locators visible."
         ),
@@ -204,7 +204,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "limitations": (
             "The generated Codex stdio path is verified by one observed `simtho_search` with "
-            "0.4.0 (run 51937601870), while Claude integration and aggregate plugin status remain "
+            "{version} ([run](https://github.com/alexsosn/Agora/actions/runs/{run})), while Claude integration and aggregate plugin status remain "
             "community. Corpus-local token "
             "positions are not stable across versions, retrieval errors are not zero results, "
             "and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data "

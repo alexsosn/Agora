@@ -83,12 +83,12 @@ Agora intentionally does not vendor third-party runtimes or corpora.
 The current local MCP launch configurations use `uv`/`uvx`:
 
 - Context-Fabric uses `uv run` against the bundled plugin project;
-- Perseus uses `uvx` to run pinned upstream `perseus-mcp==1.1.0`;
-- Codex's Sefaria bridge uses `uvx` with pinned `mcp-proxy==0.12.0` and its MCP-SDK compatibility constraint;
+- Perseus uses `uvx` to run a pinned upstream [`perseus-mcp`](plugins/perseus.md) release;
+- Codex's Sefaria bridge uses `uvx` with a pinned `mcp-proxy` release and its MCP-SDK compatibility constraint;
 - SEDRA uses `uv run` against the bundled adapter project;
 - CAL uses `uvx` to launch a pinned [`cal-mcp`](plugins/cal.md) release as a local stdio server.
-- ontoTF uses `uvx` with Python 3.12 to launch the pinned PyPI pre-release `ontotf[mcp]==0.2.0rc1`. Initial package installation needs network access; mapping lookup is local. Install Context-Fabric separately for corpus queries.
-- SIMTHO uses `uvx` to launch pinned `simtho-mcp==0.4.0 --live`, a native executable in a platform wheel, as a local stdio server.
+- ontoTF uses `uvx` with Python 3.12 to launch a pinned [`ontotf`](plugins/ontotf.md) release from PyPI. Initial package installation needs network access; mapping lookup is local. Install Context-Fabric separately for corpus queries.
+- SIMTHO uses `uvx` to launch a pinned [`simtho-mcp`](plugins/simtho.md) release with `--live`, a native executable in a platform wheel, as a local stdio server.
 
 Install `uv` using Astral's supported installation method for your operating system if it is not already available on `PATH`.
 

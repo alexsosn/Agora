@@ -82,10 +82,11 @@ plugins:
   description: Access Perseus and Scaife text discovery, CTS passages, and search through tonyjurg/Perseus-mcp.
   disciplines: [classics, digital-philology]
   upstream: {repository: tonyjurg/Perseus-mcp}
+  release_tracking: {mode: pypi, package: perseus-mcp}
   runtime:
     mode: local
     type: python
-    notes: Claude and Codex launch the upstream perseus-mcp 1.1.0 package directly through uvx; Agora does not vendor or fork the server. Intel macOS additionally constrains cryptography below 43 because no CPython macOS x86_64 wheel is published after 42.x.
+    notes: Claude and Codex launch the pinned upstream perseus-mcp package directly through uvx; Agora does not vendor or fork the server. Intel macOS additionally constrains cryptography below 43 because no CPython macOS x86_64 wheel is published after 42.x.
     launch:
       claude:
         command: uvx
@@ -139,7 +140,8 @@ plugins:
       - repository: tonyjurg/Perseus-mcp
         url: https://github.com/tonyjurg/Perseus-mcp/releases/tag/v1.1.0
     notes:
-    - Both clients use the pinned upstream perseus-mcp 1.1.0 package.
+    - 'Live Codex smoke: perseus-mcp 1.1.0, 23 tools, run 51942638217.'
+    - Both clients use the same pinned upstream perseus-mcp package.
     - Generated client paths use the same bounded representative Homer discovery contract through the generic MCP harness.
     - Upstream CTS/Scaife availability remains an external dependency.
 
@@ -152,9 +154,11 @@ plugins:
     repository: Sefaria/sefaria-mcp
     homepage: https://developers.sefaria.org/docs/the-sefaria-mcp
     endpoint: https://mcp.sefaria.org/sse
+  # Only the Codex bridge is a package; the hosted server updates by itself.
+  release_tracking: {mode: pypi, package: mcp-proxy, repository: sparfenyuk/mcp-proxy}
   runtime:
     mode: hosted
-    notes: Claude connects directly to Sefaria's hosted Texts MCP over SSE; Codex bridges the legacy SSE endpoint to stdio with mcp-proxy 0.12.0 constrained to MCP SDK 1.x compatibility because current Codex plugin MCP support does not accept legacy SSE directly.
+    notes: Claude connects directly to Sefaria's hosted Texts MCP over SSE; Codex bridges the legacy SSE endpoint to stdio with a pinned mcp-proxy constrained to MCP SDK 1.x compatibility because current Codex plugin MCP support does not accept legacy SSE directly.
     launch:
       claude: {type: sse, url: 'https://mcp.sefaria.org/sse'}
       codex:
@@ -204,9 +208,10 @@ plugins:
       upstream:
       - repository: Sefaria/sefaria-mcp
     notes:
+    - 'Live Codex smoke: mcp-proxy 0.12.0, 14 tools, run 51942638217.'
     - Claude targets Sefaria's official hosted Texts MCP directly over generated SSE while Codex uses the generated stdio proxy bridge.
     - Both generated paths use the same bounded Genesis 1:1 representative-operation contract; the transports are never substituted for one another.
-    - The proxy environment constrains mcp-proxy 0.12.0 to MCP SDK 1.x to avoid its current incompatibility with MCP SDK 2.x.
+    - The proxy environment constrains mcp-proxy to MCP SDK 1.x to avoid its current incompatibility with MCP SDK 2.x.
 
 - id: sedra
   name: SEDRA
@@ -336,11 +341,12 @@ plugins:
   disciplines: [digital-philology, historical-linguistics]
   upstream:
     repository: alexsosn/ontoTF
-    homepage: https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/docs/agent-mcp.md
+    homepage: https://github.com/alexsosn/ontoTF/blob/main/docs/agent-mcp.md
+  release_tracking: {mode: pypi, package: ontotf}
   runtime:
     mode: local
     type: python
-    notes: "Launch the published ontoTF 0.2.0rc1 pre-release from PyPI via uvx (Python 3.12, optional MCP extra). Local read-only mapping lookup; no corpus acquisition or execution."
+    notes: "Launch the pinned ontoTF release from PyPI via uvx (Python 3.12, optional MCP extra). Local read-only mapping lookup; no corpus acquisition or execution."
     launch:
       claude:
         command: uvx
@@ -379,7 +385,8 @@ plugins:
             environment: {kind: uv-constraints, path: plugins/ontotf/runtime-constraints.txt, sha256: b2a3a41cb92969a57ba10746218731ed453fe6528322ddda667df989ac494035}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The pin is the published PyPI pre-release ontotf 0.2.0rc1 (tag v0.2.0rc1; same code as the reviewed upstream PR #457). Both Agora-generated paths passed a live smoke (run 51831341859); status remains experimental.
+    - 'Live Codex smoke: ontotf 0.2.0rc1, 5 tools, run 51942638217.'
+    - Both Agora-generated paths have passed a live smoke; status remains experimental.
     - The package and MCP SDK are pinned; the constraint is not a full transitive lock.
     - Upstream authored mapping metadata and code are MIT; the bundled pinned OLiA ontology is CC BY 3.0.
     - The installed catalog has reviewed category mappings, not verified cross-corpus individual identities. Corpus data are independently acquired through Context-Fabric and retain upstream rights.
@@ -391,11 +398,12 @@ plugins:
   disciplines: [syriac-studies, semitic-linguistics, digital-philology]
   upstream:
     repository: alexsosn/SIMTHO-MCP
-    homepage: https://github.com/alexsosn/SIMTHO-MCP/releases/tag/v0.4.0
+    homepage: https://github.com/alexsosn/SIMTHO-MCP/releases
+  release_tracking: {mode: pypi, package: simtho-mcp}
   runtime:
     mode: local
     type: python
-    notes: Upstream simtho-mcp 0.4.0 is a native Rust executable distributed in platform wheels and launched with uvx over local stdio with its explicit --live opt-in; SIMTHO data remain remote and the adapter is not hosted by Agora.
+    notes: The pinned upstream simtho-mcp release is a native Rust executable distributed in platform wheels and launched with uvx over local stdio with its explicit --live opt-in; SIMTHO data remain remote and the adapter is not hosted by Agora.
     launch:
       claude:
         command: uvx
@@ -439,7 +447,8 @@ plugins:
             environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: dda92d8009269fb0991cfd037eb48f1b1a6cf1c92576a486b083a2438a492dda}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The generated Codex stdio path discovered 21 tools and completed one simtho_search with 0.4.0 (run 51937601870).
+    - 'Live Codex smoke: simtho-mcp 0.4.0, 21 tools, run 51937601870.'
+    - The smoke uses the generated Codex stdio path and completes one simtho_search.
     - Generated Claude stdio checks cover the pinned launch command only. Claude and aggregate plugin verification remain community.
     - The upstream server enforces at most six SIMTHO request starts per minute, one request in flight, no retries, and stops on HTTP 401/403/429/503.
     - SIMTHO corpus rights and Beth Mardutho service terms remain independent of the MIT software license.
