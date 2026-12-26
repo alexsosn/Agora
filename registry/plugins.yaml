@@ -283,12 +283,12 @@ plugins:
     launch:
       claude:
         command: uvx
-        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, cal-mcp==0.6.0, cal-mcp]
+        args: [--constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, cal-mcp==0.6.1, cal-mcp]
       codex:
         type: stdio
         cwd: .
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, cal-mcp==0.6.0, cal-mcp]
+        args: [--constraint, runtime-constraints.txt, --from, cal-mcp==0.6.1, cal-mcp]
   data_mode: remote
   capabilities: [dictionary-lookup, lexeme-lookup, passage-retrieval, structured-search]
   licenses: {software: MIT, data: upstream-dependent, service_terms: upstream-dependent}
@@ -303,8 +303,8 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.11 + uvx
-            resolution: [cal-mcp==0.6.0]
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 4310d87658c57606950b2850aa9f3f9fefcb351de0e312f2f1c2e0c5a69a2ff8}
+            resolution: [cal-mcp==0.6.1]
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 60e6836decb47a122838dc505e37eb014fe7c2c8534a938d7af2621c2fb13b97}
       codex:
         status: verified
         transport: stdio
@@ -313,17 +313,17 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.11 + uvx
-            resolution: [cal-mcp==0.6.0]
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 4310d87658c57606950b2850aa9f3f9fefcb351de0e312f2f1c2e0c5a69a2ff8}
+            resolution: [cal-mcp==0.6.1]
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 60e6836decb47a122838dc505e37eb014fe7c2c8534a938d7af2621c2fb13b97}
         - check_id: mcp-live/cal-codex
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [cal-mcp==0.6.0, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 4310d87658c57606950b2850aa9f3f9fefcb351de0e312f2f1c2e0c5a69a2ff8}
+            resolution: [cal-mcp==0.6.1, 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/cal/runtime-constraints.txt, sha256: 60e6836decb47a122838dc505e37eb014fe7c2c8534a938d7af2621c2fb13b97}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - 'Live Codex smoke: cal-mcp 0.6.0, 41 tools, run 51860427849.'
+    - 'Live Codex smoke: cal-mcp 0.6.1, 41 tools, run 51937523789.'
     - The smoke uses the generated Codex stdio path and requires one provenance-bearing CAL lexicon entry.
     - Generated Claude stdio checks cover startup and discovery. Claude and aggregate plugin verification remain community.
     - CAL service rate limits and upstream data/edition rights remain independent of the MIT software license.
