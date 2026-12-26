@@ -21,7 +21,9 @@ from agora_context_fabric.service_source_modes import ContextFabricService
 from cfabric_mcp import corpus_manager
 
 RESOURCE = "aleppo"
-PIN = "db38ddc918fd5d6e47a118f24545bd925975a597"
+CATALOG = Catalog.from_plugin_root(ROOT / "plugins/context-fabric")
+PIN = CATALOG.get(RESOURCE).ref
+TF_PATH = CATALOG.get(RESOURCE).tf_path
 FEATURES = ("g_word_utf8", "g_word_norm", "aleppo_extant", "bhsa", "bhsa_seg",
             "qere_utf8", "book", "chapter", "verse")
 
@@ -74,9 +76,8 @@ def assert_semantics(api) -> dict:
 
 
 def main() -> None:
-    catalog = Catalog.from_plugin_root(ROOT / "plugins/context-fabric")
+    catalog = CATALOG
     resource = catalog.get(RESOURCE)
-    assert resource.ref == PIN and resource.tf_path == "tf/1.0"
     assert resource.acquisition_strategy == "repository"
     with tempfile.TemporaryDirectory(prefix="agora-aleppo-203-") as directory:
         store = GitStore(Path(directory) / "cache", min_free_bytes=0)
@@ -84,7 +85,7 @@ def main() -> None:
         listed = service.list_resources(query=RESOURCE)
         assert len(listed) == 1 and listed[0]["id"] == RESOURCE
         prepared = service.prepare(RESOURCE, source_mode="require-fresh")
-        assert prepared["source_revision"] == PIN and prepared["version"] == "1.0"
+        assert prepared["source_revision"] == PIN and prepared["version"] == TF_PATH.rpartition("/")[2]
         path = Path(prepared["path"])
         assert all((path / name).is_file() for name in
                    ("otype.tf", "oslots.tf", "otext.tf", "bhsa.tf", "aleppo_extant.tf"))
@@ -105,7 +106,7 @@ def main() -> None:
             fresh.unload(second["logical_name"])
         print(json.dumps({
             "resource_id": RESOURCE, "source_revision": PIN,
-            "native_path": "tf/1.0", "offline_reopen": "pass",
+            "native_path": TF_PATH, "offline_reopen": "pass",
         }, sort_keys=True), flush=True)
 
 

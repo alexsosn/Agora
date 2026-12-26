@@ -22,8 +22,6 @@ if str(SRC) not in sys.path:
 from agora_context_fabric.catalog import Catalog
 from scripts.generate_context_fabric_catalog import build_catalog_document, check
 
-PIN = "db38ddc918fd5d6e47a118f24545bd925975a597"
-
 
 class AleppoNativeCorpusRegistration203Tests(unittest.TestCase):
     def setUp(self):
@@ -41,14 +39,14 @@ class AleppoNativeCorpusRegistration203Tests(unittest.TestCase):
         self.assertEqual(resource.plugin, "context-fabric")
         self.assertEqual(resource.provider, "context-fabric")
         self.assertEqual(resource.repository, "MartijnNaaijer/aleppo")
-        self.assertEqual(resource.ref, PIN)
-        self.assertEqual(resource.tf_path, "tf/1.0")
+        self.assertRegex(resource.ref, r"^[0-9a-f]{40}$")
+        self.assertRegex(resource.tf_path, r"^tf/\d+\.\d+$")
         self.assertEqual(resource.acquisition_strategy, "repository")
         self.assertIsNone(resource.release_archive)
         self.assertEqual(resource.verification_status, "community")
         self.assertEqual(row["acquisition"]["lazy"], True)
-        self.assertEqual(row["upstream"]["ref"], PIN)
-        self.assertEqual(row["upstream"]["tf_path"], "tf/1.0")
+        self.assertEqual(row["upstream"]["ref"], resource.ref)
+        self.assertEqual(row["upstream"]["tf_path"], resource.tf_path)
         self.assertFalse(row.get("collection"))
         self.assertFalse(row.get("materializer"))
 
@@ -71,7 +69,7 @@ class AleppoNativeCorpusRegistration203Tests(unittest.TestCase):
                 self.assertIn(phrase, license_text)
         self.assertNotEqual(row["verification"]["status"], "verified")
         evidence = " ".join(row["licenses"]["evidence"]["sources"])
-        self.assertIn("/blob/" + PIN + "/tf/1.0/otext.tf", evidence)
+        self.assertRegex(evidence, r"/blob/[0-9a-f]{40}/tf/[\d.]+/otext\.tf")
 
     def test_schema_bundled_projection_and_no_reverse_module_shortcut(self):
         row = self.rows[0]

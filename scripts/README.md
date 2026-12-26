@@ -38,6 +38,16 @@ Compares every plugin that has `release_tracking` in `registry/plugins.yaml` wit
 
 The daily [plugin release workflow](../.github/workflows/plugin-release-updates.yml) applies new releases, runs one live Codex smoke for each, records the run in the plugin's verification notes and opens one pull request. It never merges. To track another plugin, add `release_tracking` and a `Live Codex smoke: PACKAGE VERSION, N tools, run ID.` note, and keep its version out of hand-written text.
 
+## Upstream corpus releases
+
+```bash
+python scripts/check_corpus_releases.py
+```
+
+Most corpora follow their upstream default branch and need no update. This command checks the pinned ones, which have `release_tracking` in `registry/resources.yaml`: against GitHub releases (`github-releases`) or against new Text-Fabric data on the default branch (`default-branch`). With `--apply` it moves the pin, and generates the member index of a collection again.
+
+The daily [corpus release workflow](../.github/workflows/corpus-release-updates.yml) opens one pull request for each corpus. It does not load the corpus. The corpus checks run on the pull request after you close and reopen it. Check the licence and the notes before merging.
+
 ## v0.1 release verification status
 
 ```bash

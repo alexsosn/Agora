@@ -1,0 +1,133 @@
+name: Corpus release updates
+
+# Proposes newer upstream data for corpora with `release_tracking` in
+# registry/resources.yaml. Every corpus has its own check, branch and pull request, so
+# a broken upstream release holds back only its own corpus. No upstream code runs here.
+# Requires the repository setting "Allow GitHub Actions to create and approve pull
+# requests".
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: corpus-release-updates
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: List tracked corpora
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      corpora: ${{ steps.list.outputs.corpora }}
+      base: ${{ steps.list.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - id: list
+        run: |
+          set -euo pipefail
+          corpora="$(python scripts/check_corpus_releases.py --list)"
+          echo "corpora=$corpora" >> "$GITHUB_OUTPUT"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  propose:
+    name: Check ${{ matrix.corpus }}
+    needs: discover
+    runs-on: ubuntu-24.04
+    # Reading the metadata of a large Greek collection can take over 20 minutes.
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        corpus: ${{ fromJSON(needs.discover.outputs.corpora) }}
+    env:
+      CORPUS: ${{ matrix.corpus }}
+      BRANCH: automation/corpus-releases-${{ matrix.corpus }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.discover.outputs.base }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+
+      - name: Look for newer data
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          updated="$(python scripts/check_corpus_releases.py --corpus "$CORPUS")"
+          title=""
+          if [[ -n "$updated" ]]; then
+            title="Update corpus $CORPUS to ${updated##* }"
+            # The same version is not proposed twice, so closing a pull request skips
+            # it. A branch without a pull request is retried.
+            heads="$(gh pr list --base main --head "$BRANCH" --state all \
+              --json headRefOid,isCrossRepository \
+              --jq '.[] | select(.isCrossRepository | not) | .headRefOid')"
+            if git fetch --quiet --depth 1 origin "$BRANCH" \
+              && [[ "$(git log -1 --format=%s FETCH_HEAD)" == "$title" ]] \
+              && grep -qxF "$(git rev-parse FETCH_HEAD)" <<< "$heads"; then
+              echo "This version was already proposed."
+              title=""
+            fi
+          fi
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+
+      - name: Move the pin and validate it
+        if: steps.update.outputs.title != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python scripts/check_corpus_releases.py --corpus "$CORPUS" --apply \
+            --pr-body "$RUNNER_TEMP/body.md"
+          python scripts/generate_context_fabric_catalog.py
+          python scripts/generate_resource_catalog_docs.py
+          python scripts/generate_plugin_docs.py
+          python scripts/validate_registry.py
+          python scripts/generate_context_fabric_catalog.py --check
+          python scripts/generate_release_status.py --check
+
+      - name: Open or refresh the pull request
+        if: steps.update.outputs.title != ''
+        env:
+          TITLE: ${{ steps.update.outputs.title }}
+        run: |
+          set -euo pipefail
+          body="$RUNNER_TEMP/body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add registry plugins/context-fabric/resources wiki/guides
+          git commit -m "$TITLE"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          number="$(gh pr list --base main --head "$BRANCH" --state open --json number,isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not))[0].number // empty')"
+          if [[ -n "$number" ]]; then
+            gh pr edit "$number" --title "$TITLE" --body-file "$body"
+          elif ! gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$body"; then
+            echo "::error::Could not open the pull request. Enable Settings > Actions > General > Allow GitHub Actions to create and approve pull requests, or open it from branch $BRANCH."
+            exit 1
+          fi

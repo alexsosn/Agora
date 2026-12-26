@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -24,13 +25,11 @@ from agora_context_fabric.service import ContextFabricService
 from scripts.audit_context_fabric_sources import audit_catalog
 
 ID = "assyrian-royal-inscriptions"
-PIN = dict(
-    release_tag="v1.0.0",
-    asset_name="assyrian-royal-inscriptions-1.0.0.zip",
-    sha256="788f580604e30054fab34c4c3ea60ec3eb4f399412f1da90f778469d03507468",
-    compressed_bytes=41285702,
-    version="0.4.0",
-)
+PIN = next(
+    item for item in yaml.safe_load(
+        (ROOT / "registry/resources.yaml").read_text(encoding="utf-8")
+    )["resources"] if item["id"] == ID
+)["acquisition"]["archive"]
 
 
 class ORACCGenericRelease223Tests(unittest.TestCase):
@@ -47,10 +46,10 @@ class ORACCGenericRelease223Tests(unittest.TestCase):
         self.assertEqual(self.resource.acquisition_strategy, "github-release-archive")
         self.assertEqual(self.resource.release_archive, PIN)
         self.assertEqual(self.resource.repository, "alexsosn/ORACC-TF")
-        self.assertEqual(self.resource.ref, "60db4b724a687c0f425e78eae924fce89454e106")
+        self.assertRegex(self.resource.ref, r"^[0-9a-f]{40}$")
         self.assertEqual(self.row["licenses"]["redistribution"], "restricted")
         self.assertEqual(self.row["licenses"]["evidence"]["status"], "component-specific")
-        self.assertTrue(all("/blob/v1.0.0/" in url for url in self.row["licenses"]["evidence"]["sources"]))
+        self.assertTrue(all(re.search(r"/blob/v\d+\.\d+\.\d+/", url) for url in self.row["licenses"]["evidence"]["sources"]))
         self.assertNotIn("release", self.row["acquisition"])
         self.assertNotIn("tf_path", self.row["upstream"])
         self.assertFalse(list(Draft202012Validator(self.schema).iter_errors({
@@ -82,10 +81,10 @@ class ORACCGenericRelease223Tests(unittest.TestCase):
             resolver = ContextFabricResolver(self.catalog, store)
             service = ContextFabricService(self.catalog, resolver, object())
             with patch.object(store, "ensure_metadata", side_effect=AssertionError("no Git builder clone")):
-                self.assertEqual(resolver.corpus_versions(ID), ("0.4.0",))
-                self.assertEqual(resolver.default_corpus_version(ID), "0.4.0")
+                self.assertEqual(resolver.corpus_versions(ID), (PIN["version"],))
+                self.assertEqual(resolver.default_corpus_version(ID), PIN["version"])
                 row = service.describe_resource(ID)
-                self.assertEqual(row["default_version"], "0.4.0")
+                self.assertEqual(row["default_version"], PIN["version"])
                 self.assertEqual(row["acquisition"]["archive"], PIN)
                 self.assertEqual(row["source"]["archive"], PIN)
                 with store.source_policy("offline"):
