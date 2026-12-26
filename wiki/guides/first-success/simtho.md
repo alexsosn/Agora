@@ -2,7 +2,7 @@
 
 ## Start after installation
 
-Install the **SIMTHO** plugin through Agora’s Claude/Codex marketplace. It starts `simtho-mcp==0.4.0 --live` locally over stdio. Enabling the plugin is your opt-in to bounded live requests to [SIMTHO](https://simtho.bethmardutho.org/) and to SEDRA, its companion lexicon. Check that the client lists `simtho_search` and `simtho_hit_metadata` among its 21 tools. Listing tools and `simtho_status` make no request to SIMTHO.
+Install the **SIMTHO** plugin through Agora’s Claude/Codex marketplace. It starts the pinned `simtho-mcp` release with `--live` locally over stdio. Enabling the plugin is your opt-in to bounded live requests to [SIMTHO](https://simtho.bethmardutho.org/) and to SEDRA, its companion lexicon. Check that the client lists `simtho_search` and `simtho_hit_metadata` among its tools. Listing tools and `simtho_status` make no request to SIMTHO.
 
 ## Try this
 
@@ -19,8 +19,8 @@ The server initializes, lists the expected tools, and returns one hit with a cor
 
 ## Interpretation limits
 
-Corpus-local token positions are not stable scholarly identifiers across SIMTHO versions. Occurrence counts are not unique literary attestations. A retrieval error is not absence, and a zero is specific to the exact corpus and query. Raw lemma and POS annotations are not contextually disambiguated, and provider bibliography is not independently verified. The software is MIT; SIMTHO data and Beth Mardutho’s service terms are **upstream-dependent**. The generated Codex stdio path completed one search with 0.4.0 in [run 51937601870](https://github.com/alexsosn/Agora/actions/runs/51937601870). Claude and aggregate plugin verification remain **community**.
+Corpus-local token positions are not stable scholarly identifiers across SIMTHO versions. Occurrence counts are not unique literary attestations. A retrieval error is not absence, and a zero is specific to the exact corpus and query. Raw lemma and POS annotations are not contextually disambiguated, and provider bibliography is not independently verified. The software is MIT; SIMTHO data and Beth Mardutho’s service terms are **upstream-dependent**. The generated Codex stdio path completed one search with the [pinned release](../plugins/simtho.md#important-limitations). Claude and aggregate plugin verification remain **community**.
 
 ## Next steps
 
-Read the [SIMTHO plugin page](../plugins/simtho.md), the upstream [feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.4.0/docs/feature-parity.md), and [troubleshooting by symptom](../troubleshooting.md#remote-lookup-fails). For wider context, frequency, collocations or keyword comparison, make separate explicit tool calls with selective queries.
+Read the [SIMTHO plugin page](../plugins/simtho.md), the upstream [feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/main/docs/feature-parity.md), and [troubleshooting by symptom](../troubleshooting.md#remote-lookup-fails). For wider context, frequency, collocations or keyword comparison, make separate explicit tool calls with selective queries.

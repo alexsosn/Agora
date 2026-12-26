@@ -7,6 +7,7 @@ from pathlib import Path
 
 import yaml
 
+from scripts.check_plugin_releases import tracked_pins
 from scripts.generate_marketplaces import (
     ROOT,
     check_outputs,
@@ -15,6 +16,10 @@ from scripts.generate_marketplaces import (
 )
 
 PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho")
+PINS = {
+    plugin_id: f"{pin.requirement}=={pin.version}"
+    for plugin_id, pin in tracked_pins(ROOT).items()
+}
 CAL_PIN = (ROOT / "plugins/cal/runtime-constraints.txt").read_text(encoding="utf-8").strip()
 
 
@@ -146,7 +151,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.1.0",
+                PINS["perseus"],
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -226,7 +231,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.1.0",
+                PINS["perseus"],
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -245,7 +250,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "mcp-proxy==0.12.0",
+                PINS["sefaria"],
                 "--with",
                 "mcp>=1.17,<2",
                 "mcp-proxy",
@@ -312,7 +317,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
                 "--from",
-                "simtho-mcp==0.4.0",
+                PINS["simtho"],
                 "simtho-mcp",
                 "--live",
             ],
@@ -331,7 +336,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "simtho-mcp==0.4.0",
+                PINS["simtho"],
                 "simtho-mcp",
                 "--live",
             ],

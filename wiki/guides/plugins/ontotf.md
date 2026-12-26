@@ -14,7 +14,7 @@ The local ontoTF MCP reads the installed XML mapping catalog. Install Context-Fa
 
 ## What connects or runs
 
-Launch the published ontoTF 0.2.0rc1 pre-release from PyPI via uvx (Python 3.12, optional MCP extra). Local read-only mapping lookup; no corpus acquisition or execution.
+Launch the pinned ontoTF release from PyPI via uvx (Python 3.12, optional MCP extra). Local read-only mapping lookup; no corpus acquisition or execution.
 
 ## Local and remote behavior
 
@@ -79,4 +79,4 @@ For a failed launch, inspect uvx, Python 3.12 and the preserved error. If a mapp
 ## Upstream
 
 - Repository: https://github.com/alexsosn/ontoTF
-- Homepage/docs: https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/docs/agent-mcp.md
+- Homepage/docs: https://github.com/alexsosn/ontoTF/blob/main/docs/agent-mcp.md

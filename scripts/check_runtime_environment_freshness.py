@@ -30,6 +30,15 @@ CONSTRAINT_SNAPSHOTS = (
 Runner = Callable[..., Any]
 
 
+def compile_command(source: str, output: str, *, constraint: str | None = None) -> list[str]:
+    """The canonical uv command for a runtime-constraints.txt snapshot."""
+    command = ["uv", "pip", "compile", "--universal", "--python-version", "3.13"]
+    command += ["--no-header", "--no-annotate"]
+    if constraint is not None:
+        command += ["--constraint", constraint]
+    return [*command, source, "-o", output]
+
+
 def _run(
     command: Sequence[str],
     *,
@@ -122,21 +131,7 @@ def check_runtime_environment_freshness(
                 continue
 
             regenerated = temp_root / f"constraints-{index}.txt"
-            command = [
-                "uv",
-                "pip",
-                "compile",
-                "--universal",
-                "--python-version",
-                "3.13",
-                "--no-header",
-                "--no-annotate",
-                "--constraint",
-                snapshot,
-                source,
-                "-o",
-                str(regenerated),
-            ]
+            command = compile_command(source, str(regenerated), constraint=snapshot)
             try:
                 result = _run(command, root=root, runner=runner)
             except OSError as exc:

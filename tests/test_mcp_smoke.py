@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from datetime import datetime, timezone
 from unittest.mock import patch
 
+from scripts.check_plugin_releases import tracked_pins
 from scripts.smoke_mcp_plugin import (
     ROOT,
     SMOKE_CASES,
@@ -18,6 +19,12 @@ from scripts.smoke_mcp_plugin import (
     load_plugin_launch,
     smoke_plugin,
 )
+
+
+PINS = {
+    plugin_id: f"{pin.requirement}=={pin.version}"
+    for plugin_id, pin in tracked_pins(ROOT).items()
+}
 
 
 class MCPSmokeHarnessTests(unittest.TestCase):
@@ -91,7 +98,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.1.0",
+                PINS["perseus"],
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -107,7 +114,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "mcp-proxy==0.12.0",
+                PINS["sefaria"],
                 "--with",
                 "mcp>=1.17,<2",
                 "mcp-proxy",
@@ -286,7 +293,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(trace["launch"]["args"], list(launch.args))
         self.assertEqual(trace["launch"]["cwd"], "plugins/perseus")
         self.assertEqual(trace["verification_inputs"]["source"]["revision"], "self")
-        self.assertIn("perseus-mcp==1.1.0", trace["verification_inputs"]["resolution"])
+        self.assertIn(PINS["perseus"], trace["verification_inputs"]["resolution"])
 
     def test_trace_metadata_remains_useful_outside_github_actions(self):
         trace = build_trace_metadata(
