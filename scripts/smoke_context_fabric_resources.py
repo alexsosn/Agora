@@ -40,10 +40,15 @@ class SemanticExpectation:
     expected: str
 
 
+CUC_REVISION = next(
+    item for item in yaml.safe_load(
+        (ROOT / "registry/resources.yaml").read_text(encoding="utf-8")
+    )["resources"] if item["id"] == "cuc"
+)["upstream"]["ref"]
 LOAD_CASES = {
     "bhsa": LoadCase("bhsa", ("g_cons", "sp")),
     "cuc": LoadCase("cuc", ("sign", "usign"),
-                    expected_parent_revision="4ae4c9312a161e938c9173c718d359d84721ca8c"),
+                    expected_parent_revision=CUC_REVISION),
     "greek-iliad": LoadCase(
         "greek_literature",
         ("orig", "main"),
@@ -89,7 +94,7 @@ SEMANTIC_EXPECTATIONS = {
         SemanticExpectation("sp", 1, "prep"),
         SemanticExpectation("sp", 2, "subs"),
     ),
-    # CUC 0.4.0: opening editorial ellipsis, then n / U+10390.
+    # CUC: opening editorial ellipsis, then n / U+10390.
     "cuc": (
         SemanticExpectation("sign", 1, "…"),
         SemanticExpectation("usign", 1, "…"),

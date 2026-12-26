@@ -230,6 +230,7 @@ resources:
   period: 300 BCE-400 CE
   description: Greek Old Testament, New Testament, and extra-biblical texts organized as multiple independently loadable TF corpora.
   upstream: {repository: pthu/bible}
+  release_tracking: {mode: default-branch}
   acquisition: {strategy: collection, lazy: true}
   collection: {discovery: indexed, member_id_scheme: stable-relative-id, lazy_members: true, member_index: registry/collections/bible.yaml}
   licenses:
@@ -249,6 +250,7 @@ resources:
   period: 100-500 CE
   description: Greek Church Fathers organized across many author/work TF corpora.
   upstream: {repository: pthu/patristics}
+  release_tracking: {mode: default-branch}
   acquisition: {strategy: collection, lazy: true}
   collection: {discovery: indexed, member_id_scheme: stable-relative-id, lazy_members: true, member_index: registry/collections/patristics.yaml}
   licenses:
@@ -268,6 +270,7 @@ resources:
   period: 400 BCE-400 CE
   description: Perseus and Open Greek texts organized as many independently loadable TF corpora.
   upstream: {repository: pthu/greek_literature}
+  release_tracking: {mode: default-branch}
   acquisition: {strategy: collection, lazy: true}
   collection: {discovery: indexed, member_id_scheme: stable-relative-id, lazy_members: true, member_index: registry/collections/greek_literature.yaml}
   licenses:
@@ -507,10 +510,11 @@ resources:
   period: 1223-1172 BCE
   description: Copenhagen Ugaritic Corpus.
   upstream: {repository: DT-UCPH/cuc, ref: 4ae4c9312a161e938c9173c718d359d84721ca8c, tf_path: tf/0.4.0}
+  release_tracking: {mode: github-releases, tag: "v{version}"}
   acquisition:
     strategy: repository
     lazy: true
-    notes: Pinned to the immutable commit of upstream release v0.4.0 rather than the default branch. The optional Burns feature module independently selects its reviewed v0.2.8 parent. Promote deliberately when a newer CUC release is reviewed.
+    notes: Pinned to the immutable commit of an upstream release rather than the default branch. The optional Burns feature module independently selects its reviewed v0.2.8 parent. A newer release is proposed automatically and merged only after review.
   licenses:
     data: CC-BY-NC-4.0
     redistribution: restricted
@@ -563,6 +567,7 @@ resources:
   period: Early Modern
   description: Collection of separately loadable Text-Fabric manifestations from the TransLatin early modern Latin drama project.
   upstream: {repository: HuygensING/translatin-manif}
+  release_tracking: {mode: default-branch}
   acquisition: {strategy: collection, lazy: true}
   collection:
     discovery: indexed
@@ -731,10 +736,11 @@ resources:
   period: 2nd millennium BCE
   description: Text-Fabric conversion of the Thesaurus Linguarum Hethaeorum digitalis Hittite corpus.
   upstream: {repository: alexsosn/TLHdig-TF, tf_path: tf/0.4.0}
+  release_tracking: {mode: github-releases, tag: "tlhdig-*_tf-{version}"}
   acquisition:
     strategy: repository
     lazy: true
-    notes: Follow the upstream default branch so rebuilt tf/0.4.0 datasets are picked up without introducing a revision pin.
+    notes: Follow the upstream default branch so rebuilt datasets of the selected version are picked up without introducing a revision pin.
   licenses:
     data: CC-BY-4.0
     redistribution: permitted
@@ -753,7 +759,7 @@ resources:
       agora_revision: bf5fb918d513fcf859bc925a10922e841b777b98
       environment: "macOS 24.6.0 x86_64; Python 3.13; cfabric-mcp 0.1.7; context-fabric 0.5.7"
       evidence: "https://github.com/alexsosn/Agora/issues/38#issuecomment-5536924435"
-    notes: "Historical machine-specific observation measured for tf/0.1.0; it does not describe the current tf/0.4.0 artifact. Current-machine cost may differ. Peak RSS came from the related earlier run rather than the final converged compile measurement."
+    notes: "Historical machine-specific observation measured for tf/0.1.0; it does not describe the current artifact. Current-machine cost may differ. Peak RSS came from the related earlier run rather than the final converged compile measurement."
   source_snapshot: {source: alexsosn/TLHdig-TF, checked_at: '2026-09-01'}
 - id: assyrian-royal-inscriptions
   name: Assyrian Royal Inscriptions (RIAO and RINAP)
@@ -766,6 +772,7 @@ resources:
   upstream:
     repository: alexsosn/ORACC-TF
     ref: 60db4b724a687c0f425e78eae924fce89454e106
+  release_tracking: {mode: github-releases, tag: "v{version}", asset: "assyrian-royal-inscriptions-{version}.zip"}
   acquisition:
     strategy: github-release-archive
     lazy: true
@@ -799,7 +806,7 @@ resources:
   verification:
     status: community
     notes:
-    - Pinned ORACC-TF v1.0.0 source publication has independent TF-only load/browser acceptance upstream; Agora-specific integration remains to be verified.
+    - The ORACC-TF source publication has independent TF-only load/browser acceptance upstream; Agora-specific integration remains to be verified.
     - Corpus sign slots include synthetic empty anchors; not every line has official aligned translation, notably rinap5p1.
     - A qualified document_key is required; bare Q identifiers collide across projects.
   integration_issues:
@@ -818,6 +825,7 @@ resources:
   upstream:
     repository: alexsosn/Pseudepigrapha-TF
     ref: 39bd9fb895d1201e9cd9260170512fd8c399a3ac
+  release_tracking: {mode: github-releases, tag: "v{version}", asset: "tf-{major}.{minor}.zip"}
   acquisition:
     strategy: github-release-archive
     lazy: true
@@ -842,7 +850,7 @@ resources:
   verification:
     status: community
     notes:
-    - Release v1.1.0 native TF 1.1 archive identity is SHA256-pinned; Agora requires the native published-asset E2E and offline reload before integration promotion.
+    - The native TF release archive identity is SHA256-pinned; Agora requires the native published-asset E2E and offline reload before integration promotion.
     - Source-version identity and source_ref are essential (for example 1En__Ethiopic); OCP nested sections may use folded TF chapter labels and suffixes for duplicate addresses.
     - Source-declared generated translations are never classified as historical manuscript witnesses. Explicit omission and unattested witness states are distinct.
   integration_issues:
@@ -860,6 +868,7 @@ resources:
   disciplines: [biblical-studies, semitic-linguistics]
   description: Native word-aligned Text-Fabric 1.0 Hebrew Bible edition based on the Aleppo Codex; lost manuscript portions are supplied from related Tiberian witnesses and identified by the verse-level aleppo_extant feature.
   upstream: {repository: MartijnNaaijer/aleppo, ref: db38ddc918fd5d6e47a118f24545bd925975a597, tf_path: tf/1.0}
+  release_tracking: {mode: default-branch}
   acquisition:
     strategy: repository
     lazy: true

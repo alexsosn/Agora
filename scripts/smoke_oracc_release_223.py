@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact published ORACC-TF v1.0.0 -> Agora Context-Fabric consumer smoke."""
+"""Exact pinned ORACC-TF release -> Agora Context-Fabric consumer smoke."""
 from __future__ import annotations
 
 import json
@@ -18,7 +18,9 @@ from cfabric_mcp import corpus_manager
 
 RESOURCE = "assyrian-royal-inscriptions"
 SOURCE_KEY = "riao/ria1:Q001801"
-ASSET_SHA = "788f580604e30054fab34c4c3ea60ec3eb4f399412f1da90f778469d03507468"
+CATALOG = Catalog.from_plugin_root(ROOT / "plugins/context-fabric")
+ARCHIVE = CATALOG.get(RESOURCE).release_archive
+ASSET_SHA = ARCHIVE["sha256"]
 FEATURES = ["document_key", "line", "form", "cf", "gw", "utf8",
             "translation_text", "translation_line", "synthetic"]
 
@@ -54,9 +56,7 @@ def check(api):
 
 
 def main():
-    catalog = Catalog.from_plugin_root(ROOT / "plugins/context-fabric")
-    resource = catalog.get(RESOURCE)
-    assert resource.release_archive["sha256"] == ASSET_SHA
+    catalog = CATALOG
     with tempfile.TemporaryDirectory(prefix="agora-oracc-release-") as d:
         store = GitStore(Path(d) / "cache", min_free_bytes=0)
         service = ContextFabricService(
@@ -64,7 +64,7 @@ def main():
         )
         listed = service.list_resources(query=RESOURCE)
         assert len(listed) == 1 and listed[0]["id"] == RESOURCE
-        assert service.resolver.corpus_versions(RESOURCE) == ("0.4.0",)
+        assert service.resolver.corpus_versions(RESOURCE) == (ARCHIVE["version"],)
         prepared = service.prepare(RESOURCE, source_mode="require-fresh")
         assert prepared["source_revision"] == ASSET_SHA
         assert (Path(prepared["path"]) / ".agora-release.json").is_file()

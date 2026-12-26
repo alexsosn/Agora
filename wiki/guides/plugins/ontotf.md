@@ -38,7 +38,7 @@ Follow the [first-success walkthrough](../first-success/ontotf.md) for a short p
 
 ## Typical research tasks
 
-Follow the upstream [agent skill](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/skills/ontotf-mapping/SKILL.md) and [MCP guide](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc1/docs/agent-mcp.md). Use Context-Fabric for native searches on the actual loaded corpus.
+Follow the upstream [agent skill](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc2/skills/ontotf-mapping/SKILL.md) and [MCP guide](https://github.com/alexsosn/ontoTF/blob/v0.2.0rc2/docs/agent-mcp.md). Use Context-Fabric for native searches on the actual loaded corpus.
 
 See the [human scholarly guidance](../scholarly-guidance.md) for direct links to source-specific research-method sections maintained with the agent skills.
 
