@@ -88,7 +88,7 @@ The current local MCP launch configurations use `uv`/`uvx`:
 - SEDRA uses `uv run` against the bundled adapter project;
 - CAL uses `uvx` to launch a pinned [`cal-mcp`](plugins/cal.md) release as a local stdio server.
 - ontoTF uses `uvx` with Python 3.12 to launch the pinned PyPI pre-release `ontotf[mcp]==0.2.0rc1`. Initial package installation needs network access; mapping lookup is local. Install Context-Fabric separately for corpus queries.
-- SIMTHO uses `uvx` to launch pinned `simtho-mcp==0.3.0 --live`, a native executable in a platform wheel, as a local stdio server.
+- SIMTHO uses `uvx` to launch pinned `simtho-mcp==0.4.0 --live`, a native executable in a platform wheel, as a local stdio server.
 
 Install `uv` using Astral's supported installation method for your operating system if it is not already available on `PATH`.
 
@@ -116,7 +116,7 @@ You do not need all seven plugins for every project.
 - Install **Context-Fabric** for local structured querying of registered Text-Fabric corpora and collection members.
 - Install **ontoTF** alongside Context-Fabric for ontology and cross-corpus mapping discovery. See the [ontoTF walkthrough](first-success/ontotf.md); Agora-generated paths are experimental.
 - Install **CAL** to use the published CAL-MCP local stdio server for remote CAL lexical, text and bibliography research. For a bounded first use, see the [CAL lexicon walkthrough](first-success/cal.md); a successful generated Codex path is observed, while the Claude client path remains community.
-- Install **SIMTHO** for bounded live concordance, frequency, collocation, keyword and bibliographic metadata queries over Beth Mardutho's SIMTHO Syriac corpus. Enabling it opts in to live requests. For a bounded first use, see the [SIMTHO concordance walkthrough](first-success/simtho.md); a successful generated Codex path is observed for 0.3.0, while the Claude client path remains community.
+- Install **SIMTHO** for bounded live concordance, frequency, collocation, keyword and bibliographic metadata queries over Beth Mardutho's SIMTHO Syriac corpus. Enabling it opts in to live requests. For a bounded first use, see the [SIMTHO concordance walkthrough](first-success/simtho.md); a successful generated Codex path is observed for 0.4.0, while the Claude client path remains community.
 - Install **Perseus** for live Classics discovery, passage retrieval, and Scaife-backed search.
 - Install **Sefaria** for Jewish texts, translations, links/commentaries, dictionaries, topics, and manuscript resources exposed by the official Sefaria MCP.
 - Install **SEDRA** for Syriac word-form and lexeme lookup against SEDRA IV.
