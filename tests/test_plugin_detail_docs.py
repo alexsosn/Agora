@@ -144,7 +144,6 @@ class PluginDetailDocumentationTests(unittest.TestCase):
         archive = resource["acquisition"]["archive"]
         release = archive["release_tag"]
         repository = resource["upstream"]["repository"]
-        self.assertEqual(archive["version"], "1.1")
         self.assertEqual(resource["verification"]["status"], "community")
         self.assertIn(f"**{archive['version']}**", section)
         self.assertIn(f"[Pseudepigrapha-TF {release}]", section)

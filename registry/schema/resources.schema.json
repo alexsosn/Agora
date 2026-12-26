@@ -272,6 +272,26 @@
               }
             }
           },
+          "release_tracking": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["mode", "tag"],
+                "properties": {
+                  "mode": {"const": "github-releases"},
+                  "tag": {"type": "string", "pattern": "^[^{}]*\\{version\\}[^{}]*$"},
+                  "asset": {"type": "string", "pattern": "^[^/]+\\.zip$"}
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["mode"],
+                "properties": {"mode": {"const": "default-branch"}}
+              }
+            ]
+          },
           "acquisition": {
             "type": "object",
             "additionalProperties": false,

@@ -13,6 +13,7 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 
+import yaml
 from tf.fabric import Fabric
 
 from scripts.agora_compose_feature_module import (
@@ -22,7 +23,13 @@ from scripts.agora_compose_feature_module import (
 from scripts.context_fabric_mcp_result import decode_mcp_result
 
 CUC_COMMIT = "0408967b1808c1f22c69e299d302b1e7b5e26354"
-DEFAULT_CUC_COMMIT = "4ae4c9312a161e938c9173c718d359d84721ca8c"
+_DEFAULT_CUC = next(
+    item for item in yaml.safe_load(
+        (Path(__file__).resolve().parents[1] / "registry/resources.yaml").read_text("utf-8")
+    )["resources"] if item["id"] == "cuc"
+)["upstream"]
+DEFAULT_CUC_COMMIT = _DEFAULT_CUC["ref"]
+DEFAULT_CUC_VERSION = _DEFAULT_CUC["tf_path"].rpartition("/")[2]
 DEFAULT_COUNTS = {"sign": 177132, "word": 33012, "tablet": 456}
 WARP = ("otype.tf", "oslots.tf", "otext.tf")
 
@@ -74,7 +81,7 @@ async def verify_context_fabric_mcp(
 
             default = await call("prepare_corpus", resource_id="cuc", source_mode="offline")
             assert default["source_revision"] == DEFAULT_CUC_COMMIT, default
-            assert default["version"] == "0.4.0", default
+            assert default["version"] == DEFAULT_CUC_VERSION, default
             prepared = await call(
                 "prepare_corpus", resource_id="cuc", version="0.2.8",
                 source_mode="offline", modules=["cuc-burns"],
@@ -128,7 +135,7 @@ async def verify_context_fabric_mcp(
             # The scoped old overlay must not move the ordinary cached default.
             default = await call("prepare_corpus", resource_id="cuc", source_mode="offline")
             assert default["source_revision"] == DEFAULT_CUC_COMMIT, default
-            assert default["version"] == "0.4.0", default
+            assert default["version"] == DEFAULT_CUC_VERSION, default
             loaded = await call("load_corpus", resource_id="cuc", source_mode="offline",
                                 features=["sign", "usign"], max_compile_minutes=12)
             name = loaded["logical_name"]
@@ -155,7 +162,7 @@ def main() -> None:
     resolver = _bundled_context_fabric_resolver(cache_dir=cache)
     default = resolver.prepare("cuc")
     assert default.source_revision == DEFAULT_CUC_COMMIT, default
-    assert default.version == "0.4.0", default
+    assert default.version == DEFAULT_CUC_VERSION, default
     default_api = Fabric(locations=[str(default.path)], modules=[""],
                          silent="deep").loadAll(silent="deep")
     assert default_api is not None, "new CUC default did not load"
