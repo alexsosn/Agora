@@ -385,7 +385,7 @@ plugins:
             environment: {kind: uv-constraints, path: plugins/ontotf/runtime-constraints.txt, sha256: b2a3a41cb92969a57ba10746218731ed453fe6528322ddda667df989ac494035}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - 'Live Codex smoke: ontotf 0.2.0rc1, 5 tools, run 51942638217.'
+    - 'Live Codex smoke: ontotf 0.2.0rc2, 5 tools, run 52014263568.'
     - Both Agora-generated paths have passed a live smoke; status remains experimental.
     - The package and MCP SDK are pinned; the constraint is not a full transitive lock.
     - Upstream authored mapping metadata and code are MIT; the bundled pinned OLiA ontology is CC BY 3.0.
