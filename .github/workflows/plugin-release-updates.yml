@@ -82,22 +82,23 @@ jobs:
           mkdir -p proposal
           updated="$(python scripts/check_plugin_releases.py --plugin "$PLUGIN" --apply --pr-body proposal/body.md)"
           if [[ -n "$updated" ]]; then
-            python scripts/generate_marketplaces.py
-            # The same pin is not smoke-tested or proposed twice, so closing a pull
-            # request skips its version. A branch without a pull request is retried.
-            heads="$(gh pr list --base main --head "$BRANCH" --state all \
-              --json headRefOid,isCrossRepository \
-              --jq '.[] | select(.isCrossRepository | not) | .headRefOid')"
-            if git fetch --quiet --depth 1 origin "$BRANCH" \
-              && git diff --quiet FETCH_HEAD -- "plugins/$PLUGIN/.codex-plugin/mcp.json" \
-              && grep -qxF "$(git rev-parse FETCH_HEAD)" <<< "$heads"; then
+            title="Update $PLUGIN to ${updated##* }"
+            # The same version is not smoke-tested or proposed twice: closing a pull
+            # request skips it, and commits added to an open one stay.
+            titles="$(gh pr list --base main --head "$BRANCH" --state all --limit 100 \
+              --json title,isCrossRepository \
+              --jq '.[] | select(.isCrossRepository | not) | .title')"
+            if grep -qxF "$title" <<< "$titles"; then
               echo "This release was already proposed."
               updated=""
+            else
+              printf '%s\n' "$title" > proposal/title
+              python scripts/generate_marketplaces.py
             fi
           fi
           echo "updated=$updated" >> "$GITHUB_OUTPUT"
 
-      - name: Run one live smoke of the new release and record it
+      - name: Smoke the new release live and record it
         if: steps.update.outputs.updated != ''
         env:
           CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS: "25"
@@ -109,6 +110,14 @@ jobs:
               --check-id "mcp-live/$PLUGIN-codex" \
               --timeout 180 \
             | tee "$RUNNER_TEMP/smoke.json"
+          # Some plugins also claim a live check of their Claude launch.
+          if grep -qF "id: mcp-live/$PLUGIN-claude" registry/verification-checks.yaml; then
+            uv run --project verification/mcp-smoke --locked \
+              python scripts/smoke_mcp_plugin.py "$PLUGIN" \
+                --client claude \
+                --check-id "mcp-live/$PLUGIN-claude" \
+                --timeout 180
+          fi
           python scripts/check_plugin_releases.py --record-evidence "$RUNNER_TEMP/smoke.json"
           python scripts/generate_plugin_docs.py
 
@@ -175,7 +184,7 @@ jobs:
             echo "Nothing to propose for $PLUGIN."
             exit 0
           fi
-          title="Update plugin releases: $PLUGIN"
+          title="$(cat "$RUNNER_TEMP/proposal/title")"
           body="$RUNNER_TEMP/proposal/body.md"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

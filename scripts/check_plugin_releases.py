@@ -102,17 +102,22 @@ def parse_version(text: str) -> SemVer:
     return SemVer.parse(re.sub(r"(?<=\d)(a|b|rc)(\d+)$", r"-\1.\2", text))
 
 
-def latest_release(payload: dict[str, Any], *, prereleases: bool = False) -> str:
+def latest_release(payload: dict[str, Any], current: SemVer | None = None) -> str:
+    """Return the newest stable release.
+
+    A pre-release counts only when ``current`` is one and no newer stable release exists.
+    """
     versions: list[tuple[SemVer, str]] = []
     for text, files in payload.get("releases", {}).items():
         try:
             version = parse_version(text)
         except ValueError:
             continue
-        if version.prerelease is not None and not prereleases:
-            continue
         if any(not item.get("yanked") for item in files):
             versions.append((version, text))
+    stable = [item for item in versions if item[0].prerelease is None]
+    if current is None or current.prerelease is None or any(v > current for v, _ in stable):
+        versions = stable
     if not versions:
         raise PluginReleaseError("PyPI lists no installable release")
     return max(versions, key=lambda item: item[0])[1]
@@ -132,9 +137,7 @@ def find_updates(
     updates = []
     for tracked_id, pin in pins.items():
         current = parse_version(pin.version)
-        latest = latest_release(
-            fetch(pin.package), prereleases=current.prerelease is not None
-        )
+        latest = latest_release(fetch(pin.package), current)
         if parse_version(latest) > current:
             updates.append(Update(tracked_id, pin.requirement, pin.version, latest))
     return updates
@@ -173,8 +176,13 @@ def apply_update(
         if lines.count(old) != 1:
             raise PluginReleaseError(f"{update.plugin_id}: {requirements.name} lacks {old}")
         text = "\n".join(new if line == old else line for line in lines)
+        original = requirements.read_bytes()
         requirements.write_bytes(f"{text}\n".encode())
-        compile_snapshot(root, update.plugin_id)
+        try:
+            compile_snapshot(root, update.plugin_id)
+        except PluginReleaseError:
+            requirements.write_bytes(original)
+            raise
         if new not in constraints.read_text(encoding="utf-8").splitlines():
             raise PluginReleaseError(f"{update.plugin_id}: the new snapshot lacks {new}")
     elif constraints.read_text(encoding="utf-8") == f"{old}\n":
@@ -290,8 +298,9 @@ def main() -> int:
         return 1
     for item in updates:
         print(f"{item.requirement} {item.current} -> {item.latest}", file=sys.stderr)
-    # stdout carries only the plugin IDs, for the workflow.
-    print(" ".join(item.plugin_id for item in updates))
+    # stdout names each plugin and its new version, for the workflow.
+    for item in updates:
+        print(item.plugin_id, item.latest)
     return 0
 
 

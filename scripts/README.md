@@ -38,7 +38,7 @@ Compares every plugin that has `release_tracking` in `registry/plugins.yaml` wit
 
 Every plugin that launches a published package is tracked, and a test keeps it so. SEDRA and Context-Fabric run Agora's own code from this repository, so there is no package to follow. Context-Fabric's engine versions stay a manual choice, because Agora's corpus loaders depend on the engine's cache format.
 
-The daily [plugin release workflow](../.github/workflows/plugin-release-updates.yml) checks each plugin separately: it applies the new release, runs one live Codex smoke, records the run in the plugin's verification notes and opens a pull request for that plugin. It never merges. To track another plugin, add `release_tracking` (with `repository` if the package is not from the upstream repository) and a `Live Codex smoke: PACKAGE VERSION, N tools, run ID.` note, and keep its version out of hand-written text.
+The daily [plugin release workflow](../.github/workflows/plugin-release-updates.yml) checks each plugin separately: it applies the new release, runs one live smoke through Codex (and through Claude where the plugin has that check), records the Codex run in the plugin's verification notes and opens a pull request for that plugin. It never merges. To track another plugin, add `release_tracking` (with `repository` if the package is not from the upstream repository) and a `Live Codex smoke: PACKAGE VERSION, N tools, run ID.` note, and keep its version out of hand-written text.
 
 ## v0.1 release verification status
 
