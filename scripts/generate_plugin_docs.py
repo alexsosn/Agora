@@ -179,7 +179,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
     "simtho": {
         "access": (
             "SIMTHO-MCP is a native Rust stdio MCP server installed from the published "
-            "`simtho-mcp==0.3.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's "
+            "`simtho-mcp==0.4.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's "
             "remote SIMTHO corpus on demand; Agora never downloads or mirrors the corpus. It also "
             "looks up words in SEDRA. `sedra_local_search`, `sedra_local_get` and "
             "`sedra_match_cal_entry` need a SEDRA release the user downloads: Agora's launchers "
@@ -192,8 +192,8 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "tasks": (
             "Use the published [SIMTHO-MCP installation guide]"
-            "(https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/installation.md), "
-            "[feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/feature-parity.md) "
+            "(https://github.com/alexsosn/SIMTHO-MCP/blob/v0.4.0/docs/installation.md), "
+            "[feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.4.0/docs/feature-parity.md) "
             "and the [Agora SIMTHO handoff](../../../plugins/simtho/README.md). Keep the corpus "
             "version, exact query, retrieval scope and source locators visible."
         ),
@@ -204,7 +204,7 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
         ),
         "limitations": (
             "The generated Codex stdio path is verified by one observed `simtho_search` with "
-            "0.3.0 (run 51827677012), while Claude integration and aggregate plugin status remain "
+            "0.4.0 (run 51937601870), while Claude integration and aggregate plugin status remain "
             "community. Corpus-local token "
             "positions are not stable across versions, retrieval errors are not zero results, "
             "and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data "

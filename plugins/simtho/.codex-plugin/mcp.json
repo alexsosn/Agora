@@ -8,7 +8,7 @@
         "--constraint",
         "runtime-constraints.txt",
         "--from",
-        "simtho-mcp==0.3.0",
+        "simtho-mcp==0.4.0",
         "simtho-mcp",
         "--live"
       ]

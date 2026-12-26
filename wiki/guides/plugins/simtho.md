@@ -12,11 +12,11 @@ Read-only concordance, frequency, collocation, keyword and bibliographic metadat
 
 ## Access and resources
 
-SIMTHO-MCP is a native Rust stdio MCP server installed from the published `simtho-mcp==0.3.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's remote SIMTHO corpus on demand; Agora never downloads or mirrors the corpus. It also looks up words in SEDRA. `sedra_local_search`, `sedra_local_get` and `sedra_match_cal_entry` need a SEDRA release the user downloads: Agora's launchers pass no `--sedra-data`, so without it they answer `local_data_not_configured`.
+SIMTHO-MCP is a native Rust stdio MCP server installed from the published `simtho-mcp==0.4.0` PyPI wheel and launched with `--live`. It queries Beth Mardutho's remote SIMTHO corpus on demand; Agora never downloads or mirrors the corpus. It also looks up words in SEDRA. `sedra_local_search`, `sedra_local_get` and `sedra_match_cal_entry` need a SEDRA release the user downloads: Agora's launchers pass no `--sedra-data`, so without it they answer `local_data_not_configured`.
 
 ## What connects or runs
 
-Upstream simtho-mcp 0.3.0 is a native Rust executable distributed in platform wheels and launched with uvx over local stdio with its explicit --live opt-in; SIMTHO data remain remote and the adapter is not hosted by Agora.
+Upstream simtho-mcp 0.4.0 is a native Rust executable distributed in platform wheels and launched with uvx over local stdio with its explicit --live opt-in; SIMTHO data remain remote and the adapter is not hosted by Agora.
 
 ## Local and remote behavior
 
@@ -40,7 +40,7 @@ Follow the [first-success walkthrough](../first-success/simtho.md) for a short p
 
 ## Typical research tasks
 
-Use the published [SIMTHO-MCP installation guide](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/installation.md), [feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.3.0/docs/feature-parity.md) and the [Agora SIMTHO handoff](../../../plugins/simtho/README.md). Keep the corpus version, exact query, retrieval scope and source locators visible.
+Use the published [SIMTHO-MCP installation guide](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.4.0/docs/installation.md), [feature coverage](https://github.com/alexsosn/SIMTHO-MCP/blob/v0.4.0/docs/feature-parity.md) and the [Agora SIMTHO handoff](../../../plugins/simtho/README.md). Keep the corpus version, exact query, retrieval scope and source locators visible.
 
 See the [human scholarly guidance](../scholarly-guidance.md) for direct links to source-specific research-method sections maintained with the agent skills.
 
@@ -54,7 +54,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-The generated Codex stdio path is verified by one observed `simtho_search` with 0.3.0 (run 51827677012), while Claude integration and aggregate plugin status remain community. Corpus-local token positions are not stable across versions, retrieval errors are not zero results, and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data and terms are upstream-dependent and not relicensed by MIT.
+The generated Codex stdio path is verified by one observed `simtho_search` with 0.4.0 (run 51937601870), while Claude integration and aggregate plugin status remain community. Corpus-local token positions are not stable across versions, retrieval errors are not zero results, and raw lemma/POS annotations are not contextually disambiguated. SIMTHO data and terms are upstream-dependent and not relicensed by MIT.
 
 Registered plugin-level advisories:
 
@@ -83,4 +83,4 @@ For HTTP 429, a refusal, a cooldown or upstream outages, see [remote lookup reco
 ## Upstream
 
 - Repository: https://github.com/alexsosn/SIMTHO-MCP
-- Homepage/docs: https://github.com/alexsosn/SIMTHO-MCP/releases/tag/v0.3.0
+- Homepage/docs: https://github.com/alexsosn/SIMTHO-MCP/releases/tag/v0.4.0
