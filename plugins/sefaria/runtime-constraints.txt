@@ -1,7 +1,7 @@
 annotated-types==0.8.0
 anyio==4.15.0
 attrs==26.1.0
-certifi==2026.7.22
+certifi==2026.11.20
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
 click==8.5.0
 cryptography==50.0.1
@@ -13,13 +13,13 @@ httpx-sse==0.4.3
 idna==3.19
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
-mcp==1.29.1
-mcp-proxy==0.12.0
+mcp==1.30.0
+mcp-proxy==0.15.4
 pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
 pydantic==2.13.5
 pydantic-core==2.46.5
 pydantic-settings==2.15.0
-pyjwt==2.13.0
+pyjwt==2.15.1
 python-dotenv==1.2.3
 python-multipart==0.0.32
 pywin32==312 ; sys_platform == 'win32'
