@@ -439,7 +439,7 @@ plugins:
             environment: {kind: uv-constraints, path: plugins/simtho/runtime-constraints.txt, sha256: dda92d8009269fb0991cfd037eb48f1b1a6cf1c92576a486b083a2438a492dda}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     notes:
-    - The generated Codex stdio path discovered 21 tools and completed one simtho_search with 0.4.0 (run 51827677012).
+    - The generated Codex stdio path discovered 21 tools and completed one simtho_search with 0.4.0 (run 51937601870).
     - Generated Claude stdio checks cover the pinned launch command only. Claude and aggregate plugin verification remain community.
     - The upstream server enforces at most six SIMTHO request starts per minute, one request in flight, no retries, and stops on HTTP 401/403/429/503.
     - SIMTHO corpus rights and Beth Mardutho service terms remain independent of the MIT software license.
