@@ -164,7 +164,7 @@ plugins:
       codex:
         type: stdio
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, mcp-proxy==0.12.0, --with, 'mcp>=1.17,<2', mcp-proxy, 'https://mcp.sefaria.org/sse']
+        args: [--constraint, runtime-constraints.txt, --from, mcp-proxy==0.15.4, --with, 'mcp>=1.17,<2', mcp-proxy, 'https://mcp.sefaria.org/sse']
         cwd: .
   data_mode: remote
   capabilities: [passage-retrieval, full-text-search, reference-resolution, linked-text-navigation, dictionary-lookup]
@@ -197,8 +197,8 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [mcp-proxy==0.12.0, 'mcp>=1.17,<2', 'https://mcp.sefaria.org/sse', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-constraints, path: plugins/sefaria/runtime-constraints.txt, sha256: 04e7e558dda68be2f81d6ee78bc5fc9175e32d7f603136fac3357e96edf96708}
+            resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://mcp.sefaria.org/sse', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-constraints, path: plugins/sefaria/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     known_issues:
     - id: sefaria/search-version-duplicates
@@ -208,7 +208,7 @@ plugins:
       upstream:
       - repository: Sefaria/sefaria-mcp
     notes:
-    - 'Live Codex smoke: mcp-proxy 0.12.0, 14 tools, run 51942638217.'
+    - 'Live Codex smoke: mcp-proxy 0.15.4, 14 tools, run 52016813793.'
     - Claude targets Sefaria's official hosted Texts MCP directly over generated SSE while Codex uses the generated stdio proxy bridge.
     - Both generated paths use the same bounded Genesis 1:1 representative-operation contract; the transports are never substituted for one another.
     - The proxy environment constrains mcp-proxy to MCP SDK 1.x to avoid its current incompatibility with MCP SDK 2.x.
