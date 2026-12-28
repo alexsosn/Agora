@@ -530,6 +530,15 @@ def run_case(
     member = None
     member_id = None
     source_revision = None
+    if case.modules and case.expected_parent_revision is not None:
+        # Acquire the reviewed parent on a cold runner before requesting its
+        # exact cached revision; never substitute a newer upstream HEAD.
+        resource = catalog.get(case.resource_id)
+        repo = store.ensure_metadata(resource.repository, cache_key=resource.id,
+                                     ref=case.expected_parent_revision)
+        source_revision = store.selected_revision(repo)
+        if source_revision != case.expected_parent_revision:
+            raise RuntimeError(f"{case_name}: reviewed parent acquisition drifted")
     if case.member_path_contains:
         member = select_collection_member(
             resolver.list_members(case.resource_id), case.member_path_contains
