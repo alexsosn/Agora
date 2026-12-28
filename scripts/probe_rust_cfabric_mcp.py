@@ -7,6 +7,8 @@ import csv
 import json
 import re
 import shutil
+import subprocess
+import hashlib
 import sys
 import tempfile
 import threading
@@ -188,7 +190,36 @@ def probe_explicit_compile(corpus: Path, expected_ids: set[int]) -> dict:
         if before != after:
             raise ValueError("Explicit compile/open altered native source directory")
         del api
+        # A separate interpreter must reopen the opaque artifact without
+        # compiling or modifying either the native source or the artifact.
+        # Compare actual node identities rather than only cardinality.
+        digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+        expected_digest = hashlib.sha256(
+            ",".join(map(str, sorted(expected_ids))).encode("ascii")
+        ).hexdigest()
+        subprocess.run(
+            [sys.executable, "-c", """
+import hashlib, sys
+from cfabric import Fabric
+source, artifact, expected = sys.argv[1:]
+api = Fabric(locations=source, silent="deep").openMapped(artifact)
+actual = hashlib.sha256(
+    ",".join(map(str, sorted(api.F.otype.s("word")))).encode("ascii")
+).hexdigest()
+if actual != expected:
+    raise RuntimeError("Fresh explicit open changed native word identities")
+""", str(source), str(artifact), expected_digest],
+            check=True, timeout=60,
+        )
+        if (artifact.stat().st_mtime_ns != stamp
+                or hashlib.sha256(artifact.read_bytes()).hexdigest() != digest):
+            raise ValueError("Fresh explicit open rewrote the artifact")
+        if before != {p.name: (p.stat().st_size, p.stat().st_mtime_ns)
+                      for p in source.iterdir()}:
+            raise ValueError("Fresh explicit open changed native sources")
         return {
+            "fresh_process_reopen_verified": True,
+            "artifact_sha256": digest,
             "verified_word_nodes": len(expected_ids),
             "observed_compiled_bytes": result.observed_compiled_bytes,
             "artifact_bytes": artifact.stat().st_size,
