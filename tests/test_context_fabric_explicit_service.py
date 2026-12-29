@@ -11,7 +11,7 @@ PLUGIN_SRC = ROOT / "plugins" / "context-fabric" / "src"
 if str(PLUGIN_SRC) not in sys.path:
     sys.path.insert(0, str(PLUGIN_SRC))
 
-from agora_context_fabric.catalog import Catalog
+from agora_context_fabric.catalog import Catalog, ResourceSpec
 from agora_context_fabric.gitstore import GitStore
 from agora_context_fabric.resolver import PreparedCorpus
 from agora_context_fabric.service import ContextFabricService
@@ -40,7 +40,11 @@ class ExplicitServiceTests(unittest.TestCase):
         self.patch.start()
         self.addCleanup(self.patch.stop)
         self.service = ContextFabricService(
-            Catalog([]), self.resolver, self.loader, cold_compiler=self.compiler,
+            Catalog([ResourceSpec(id="cuc", name="CUC fixture", plugin="context-fabric",
+                                  provider="context-fabric", kind="corpus",
+                                  repository="unused/cuc", languages=("ugaritic",),
+                                  disciplines=("testing",))]),
+            self.resolver, self.loader, cold_compiler=self.compiler,
             explicit_engine_version="0.6.0",
         )
         self.addCleanup(self.service.unload, self.prepared.logical_name)
