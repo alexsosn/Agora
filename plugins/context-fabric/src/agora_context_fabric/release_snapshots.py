@@ -125,10 +125,12 @@ class ReleaseSnapshots:
         # materializes its own derived indexes under .cfm/ during a real load.
         # ORACC's published large corpus confirmed .cfm/ is created on first
         # load even though a minimal Pseudepigrapha fixture only made .tf/.
-        # Neither directory is a source feature or part of the signed receipt.
+        # Agora explicit artifacts are also derived, and validated separately
+        # against their source identity and public engine open operation.
+        # None of these directories is a source feature or part of the receipt.
         # Permit only these *directories*, never root symlinks, arbitrary
         # new files/directories, or modified/additional original .tf features.
-        for name in (".tf", ".cfm"):
+        for name in (".tf", ".cfm", ".agora-compiled"):
             if name in actual:
                 compiled = destination / name
                 if compiled.is_symlink() or not compiled.is_dir():
