@@ -42,15 +42,22 @@ class ContextFabricService:
         *,
         cold_compiler: Any | None = None,
         cfm_version: str | None = None,
+        explicit_engine_version: str | None = None,
     ):
         self.catalog = catalog
         self.resolver = resolver
         self.loader = loader
         self.store = getattr(resolver, "store", None)
         self.cold_compiler = cold_compiler
+        self.explicit_engine_version = explicit_engine_version
+        if explicit_engine_version is not None and (
+            not explicit_engine_version or cfm_version is not None
+            or cold_compiler is None or self.store is None
+        ):
+            raise ValueError("explicit compilation requires a managed store and supervisor, without CFM mode")
         self.cfm_version = (
-            cfm_version
-            if cfm_version is not None
+            None if explicit_engine_version is not None else cfm_version
+            if explicit_engine_version is not None or cfm_version is not None
             else (current_cfm_version() if cold_compiler is not None else None)
         )
         self._loaded_leases: dict[str, Any] = {}
@@ -511,6 +518,7 @@ class ContextFabricService:
         new_lease: Any,
         *,
         features: str | list[str] | None,
+        compiled_path: Path | None = None,
     ) -> dict[str, Any]:
         logical_name = prepared.logical_name
         with self._lifecycle_lock(logical_name):
@@ -522,6 +530,7 @@ class ContextFabricService:
                     str(prepared.path),
                     name=logical_name,
                     features=features,
+                    **({"compiled_path": compiled_path} if compiled_path is not None else {}),
                 )
             except Exception:
                 # Failed load may leave a previously loaded corpus intact.
@@ -533,8 +542,9 @@ class ContextFabricService:
                 # Context-Fabric 0.5.x's CFM fast path omits C.sections on
                 # selective loads. Restore its in-memory navigation index
                 # before exposing the replacement corpus and its lease.
-                from .cfm_compat import restore_compiled_section_index
-                restore_compiled_section_index(self.loader, logical_name)
+                if compiled_path is None:
+                    from .cfm_compat import restore_compiled_section_index
+                    restore_compiled_section_index(self.loader, logical_name)
             except Exception:
                 try:
                     self.loader.unload(logical_name)
@@ -601,6 +611,52 @@ class ContextFabricService:
         active_id: str | None = None
         installed_lease = False
         try:
+            if self.explicit_engine_version is not None:
+                from .compiled_artifact import ensure_compiled_artifact
+                from cfabric import Fabric
+
+                source_bytes = source_tf_bytes(prepared.path)
+                budget_bytes = compile_budget_bytes(source_bytes, max_compile_gb=max_compile_gb)
+                timeout_seconds = compile_timeout_seconds(max_compile_minutes=max_compile_minutes)
+                active_id, cancel_event = self._reserve_active_load(
+                    prepared, source_bytes=source_bytes, budget_bytes=budget_bytes,
+                    timeout_seconds=timeout_seconds,
+                )
+
+                def compile_artifact(path: Path) -> None:
+                    self._update_active(active_id, phase="compiling")
+                    self.cold_compiler.run(
+                        path=prepared.path, logical_name=prepared.logical_name, features=None,
+                        artifact_path=path, compile_budget_bytes=budget_bytes,
+                        timeout_seconds=timeout_seconds, min_free_bytes=int(self.store.min_free_bytes),
+                        cancel_event=cancel_event,
+                        progress=lambda observation: self._progress_active(active_id, observation),
+                    )
+
+                def validate_artifact(path: Path) -> None:
+                    api = Fabric(locations=str(prepared.path), silent="deep").openMapped(str(path))
+                    if not api:
+                        raise RuntimeError("Context-Fabric rejected explicit compiled artifact")
+                    del api
+
+                artifact = ensure_compiled_artifact(
+                    self.store, prepared, lease=new_lease,
+                    engine_version=self.explicit_engine_version,
+                    compile_artifact=compile_artifact, validate_artifact=validate_artifact,
+                    cancelled=cancel_event.is_set,
+                )
+                # Transition atomically with respect to cancel_load: after this
+                # point we do not advertise cancellation of the parent open.
+                with self._active_loads_lock:
+                    if cancel_event.is_set():
+                        raise RuntimeError("compiled artifact load cancelled")
+                    self._update_active(active_id, phase="warm-load")
+                result = self._parent_warm_load(
+                    prepared, new_lease, features=features, compiled_path=artifact,
+                )
+                installed_lease = True
+                return result
+
             if not self._is_warm(prepared.path):
                 source_bytes = source_tf_bytes(prepared.path)
                 budget_bytes = compile_budget_bytes(
