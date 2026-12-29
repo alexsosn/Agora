@@ -216,7 +216,7 @@ class ContextFabricService(_BaseContextFabricService):
         operation.stage("loading/compiling")
         return load_id, operation.cancel_event
 
-    def _parent_warm_load(self, prepared, new_lease, *, features):
+    def _parent_warm_load(self, prepared, new_lease, *, features, compiled_path=None):
         operation = current_operation()
         if operation is not None:
             operation.raise_if_cancelled()
@@ -225,6 +225,7 @@ class ContextFabricService(_BaseContextFabricService):
             prepared,
             new_lease,
             features=features,
+            **({"compiled_path": compiled_path} if compiled_path is not None else {}),
         )
 
     def list_members(
