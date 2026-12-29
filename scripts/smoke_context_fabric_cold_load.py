@@ -14,7 +14,7 @@ if str(PLUGIN_SRC) not in sys.path:
 from agora_context_fabric.catalog import Catalog, ResourceSpec
 from agora_context_fabric.cold_compile import ColdCompileSupervisor
 from agora_context_fabric.gitstore import GitStore
-from agora_context_fabric.load_safety import cfm_marker, current_cfm_version
+from agora_context_fabric.load_safety import cfm_marker, cfm_version_dir, current_cfm_version
 from agora_context_fabric.resolver import PreparedCorpus
 from agora_context_fabric.service import ContextFabricService
 
@@ -103,7 +103,7 @@ def run_smoke() -> dict[str, object]:
         )
         cfm_version = current_cfm_version()
         supervisor = ColdCompileSupervisor(
-            cfm_version=cfm_version,
+            output_directory=lambda path: cfm_version_dir(path, cfm_version),
             poll_interval=0.05,
             terminate_grace_seconds=1.0,
         )

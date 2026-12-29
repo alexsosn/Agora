@@ -222,6 +222,9 @@ class PinnedReleaseSnapshot251Tests(unittest.TestCase):
         cfm = prepared.path / ".cfm"
         cfm.mkdir()
         (cfm / "compiled-indices.bin").write_bytes(b"Context-Fabric derived cache")
+        opaque = prepared.path / ".agora-compiled"
+        opaque.mkdir()
+        (opaque / "artifact").write_bytes(b"derived opaque artifact")
         reopened = self.prepare()
         self.assertEqual(prepared.path, reopened.path)
         self.assertEqual(self.identity["asset_sha256"], reopened.source_revision)
@@ -236,6 +239,11 @@ class PinnedReleaseSnapshot251Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "integrity|symlink|unsafe"):
             self.prepare()
         cfm.unlink()
+        opaque.rename(self.root / "saved-opaque")
+        opaque.symlink_to(self.root / "saved-opaque", target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "integrity|symlink|unsafe"):
+            self.prepare()
+        opaque.unlink()
         (prepared.path / "unrelated-directory").mkdir()
         with self.assertRaisesRegex(ValueError, "integrity|unexpected"):
             self.prepare()

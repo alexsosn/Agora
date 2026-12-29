@@ -10,7 +10,17 @@ _MAX_DIAGNOSTIC_CHARS = 16_384
 
 
 def run_payload(payload: dict[str, Any]) -> Any:
-    """Invoke the pinned upstream loader unchanged inside the worker process."""
+    """Invoke public upstream compilation or the legacy loader in the worker."""
+
+    if "artifact_path" in payload:
+        from cfabric import Fabric
+
+        # Compile all features once; selection belongs to the later explicit
+        # open. Do not write an implicit engine cache beside native inputs.
+        fabric = Fabric(locations=payload["path"], silent="deep")
+        if not fabric.compile(payload["artifact_path"], silent="deep"):
+            raise RuntimeError("Context-Fabric explicit compilation failed")
+        return True
 
     from cfabric_mcp import corpus_manager
 

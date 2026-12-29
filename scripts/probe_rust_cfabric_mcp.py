@@ -6,8 +6,12 @@ import asyncio
 import csv
 import json
 import re
+import shutil
+import subprocess
+import hashlib
 import sys
 import tempfile
+import threading
 import time
 from datetime import timedelta
 from importlib.metadata import version
@@ -158,6 +162,132 @@ async def probe(corpus: Path, expected_ids: set[int]) -> dict:
             }
 
 
+def probe_explicit_compile(corpus: Path, expected_ids: set[int]) -> dict:
+    """Exercise Agora's bounded worker and public explicit open on real native data."""
+    from agora_context_fabric.cold_compile import ColdCompileSupervisor
+    from cfabric import Fabric
+
+    with tempfile.TemporaryDirectory(prefix="agora-opaque-compile-") as temp:
+        root = Path(temp)
+        source = root / "native"
+        shutil.copytree(corpus, source, ignore=shutil.ignore_patterns(".cf*", ".tf"))
+        stage = root / "staging"
+        stage.mkdir()
+        artifact = stage / "opaque"
+        before = {p.name: (p.stat().st_size, p.stat().st_mtime_ns) for p in source.iterdir()}
+        result = ColdCompileSupervisor().run(
+            path=source, logical_name="explicit-cuc", features=None,
+            artifact_path=artifact, compile_budget_bytes=512 * 1024**2,
+            timeout_seconds=120, min_free_bytes=0, cancel_event=threading.Event(),
+        )
+        stamp = artifact.stat().st_mtime_ns
+        api = Fabric(locations=str(source), silent="deep").openMapped(str(artifact))
+        if set(api.F.otype.s("word")) != expected_ids:
+            raise ValueError("Explicit open does not preserve native word nodes")
+        if artifact.stat().st_mtime_ns != stamp:
+            raise ValueError("Explicit open changed compiled artifact")
+        after = {p.name: (p.stat().st_size, p.stat().st_mtime_ns) for p in source.iterdir()}
+        if before != after:
+            raise ValueError("Explicit compile/open altered native source directory")
+        del api
+        # A separate interpreter must reopen the opaque artifact without
+        # compiling or modifying either the native source or the artifact.
+        # Compare actual node identities rather than only cardinality.
+        digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+        expected_digest = hashlib.sha256(
+            ",".join(map(str, sorted(expected_ids))).encode("ascii")
+        ).hexdigest()
+        subprocess.run(
+            [sys.executable, "-c", """
+import hashlib, sys
+from cfabric import Fabric
+source, artifact, expected = sys.argv[1:]
+api = Fabric(locations=source, silent="deep").openMapped(artifact)
+actual = hashlib.sha256(
+    ",".join(map(str, sorted(api.F.otype.s("word")))).encode("ascii")
+).hexdigest()
+if actual != expected:
+    raise RuntimeError("Fresh explicit open changed native word identities")
+""", str(source), str(artifact), expected_digest],
+            check=True, timeout=60,
+        )
+        if (artifact.stat().st_mtime_ns != stamp
+                or hashlib.sha256(artifact.read_bytes()).hexdigest() != digest):
+            raise ValueError("Fresh explicit open rewrote the artifact")
+        if before != {p.name: (p.stat().st_size, p.stat().st_mtime_ns)
+                      for p in source.iterdir()}:
+            raise ValueError("Fresh explicit open changed native sources")
+        return {
+            "fresh_process_reopen_verified": True,
+            "artifact_sha256": digest,
+            "verified_word_nodes": len(expected_ids),
+            "observed_compiled_bytes": result.observed_compiled_bytes,
+            "artifact_bytes": artifact.stat().st_size,
+            "elapsed_seconds": result.elapsed_seconds,
+            "source_unchanged": True,
+        }
+
+
+def probe_managed_artifact(corpus: Path, expected_ids: set[int]) -> dict:
+    """Exercise existing cache lease, publication, warm reuse and eviction."""
+    from agora_context_fabric.compiled_artifact import ensure_compiled_artifact
+    from agora_context_fabric.cold_compile import ColdCompileSupervisor
+    from agora_context_fabric.gitstore import GitStore
+    from agora_context_fabric.resolver import PreparedCorpus
+    from cfabric import Fabric
+
+    with tempfile.TemporaryDirectory(prefix="agora-managed-compiled-") as tmp:
+        store = GitStore(Path(tmp), min_free_bytes=0)
+        revision = "0408967b1808c1f22c69e299d302b1e7b5e26354"
+        source = store.snapshots_dir / "cuc" / revision / "corpora" / "tf" / "0.2.8"
+        source.parent.mkdir(parents=True)
+        shutil.copytree(corpus, source, ignore=shutil.ignore_patterns(".cf*", ".tf"))
+        prepared = PreparedCorpus("cuc", None, "cuc@0.2.8", "tf/0.2.8",
+                                  source, "0.2.8", revision)
+
+        def compile_artifact(path):
+            ColdCompileSupervisor().run(
+                path=source, logical_name=prepared.logical_name, features=None,
+                artifact_path=path, compile_budget_bytes=512 * 1024**2,
+                timeout_seconds=120, min_free_bytes=store.min_free_bytes,
+                cancel_event=threading.Event(),
+            )
+
+        def validate_artifact(path):
+            api = Fabric(locations=str(source), silent="deep").openMapped(str(path))
+            if set(api.F.otype.s("word")) != expected_ids:
+                raise ValueError("Managed explicit artifact changed native node IDs")
+            del api
+
+        def no_compile(_path):
+            raise AssertionError("Warm managed artifact tried to compile again")
+
+        with store.acquire_cache_lease(source) as lease:
+            options = dict(lease=lease, engine_version=version("context-fabric"),
+                           validate_artifact=validate_artifact)
+            artifact = ensure_compiled_artifact(
+                store, prepared, compile_artifact=compile_artifact, **options
+            )
+            size = artifact.stat().st_size
+            if store.remove_cache_object(source)["skipped_in_use"] != 1:
+                raise ValueError("Leased compiled artifact was not protected")
+        # A new store instance simulates reopening the persisted cache.
+        store = GitStore(Path(tmp), min_free_bytes=0)
+        with store.acquire_cache_lease(source) as lease:
+            options["lease"] = lease
+            reused = ensure_compiled_artifact(
+                store, prepared, compile_artifact=no_compile, **options
+            )
+            if reused != artifact or reused.stat().st_size != size:
+                raise ValueError("Managed artifact reuse changed output")
+            if store.cache_status()["indexed_cache_bytes"] < size:
+                raise ValueError("Managed artifact missing from cache accounting")
+        if store.remove_cache_object(source)["removed_entries"] != 1 or artifact.exists():
+            raise ValueError("Managed artifact was not evicted with its source")
+        return {"artifact_bytes": size, "native_words": len(expected_ids),
+                "warm_reuse": True, "lease_protected": True, "evicted": True}
+
+
 def main() -> None:
     corpus = Path(sys.argv[1]).resolve()
     report = {
@@ -186,6 +316,9 @@ def main() -> None:
             report["runs"].append(result)
             if not result["cfr_files"]:
                 raise ValueError("No Rust compiled cache was observed")
+        if "--explicit-compile" in sys.argv[2:]:
+            report["explicit_compile"] = probe_explicit_compile(corpus, expected_ids)
+            report["managed_artifact"] = probe_managed_artifact(corpus, expected_ids)
     except Exception as exc:
         report["error"] = repr(exc)
         raise

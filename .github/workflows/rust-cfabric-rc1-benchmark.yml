@@ -7,6 +7,9 @@ on:
       - 'scripts/benchmark_rust_context_fabric_rc1.py'
       - 'tests/test_rust_cfabric_rc1_benchmark.py'
       - 'scripts/probe_rust_cfabric_mcp.py'
+      - 'plugins/context-fabric/src/agora_context_fabric/cold_compile.py'
+      - 'plugins/context-fabric/src/agora_context_fabric/compile_worker.py'
+      - 'tests/test_context_fabric_load_safety_terminal_observations.py'
       - 'scripts/context_fabric_mcp_result.py'
   workflow_dispatch:
 
@@ -44,7 +47,7 @@ jobs:
 
   agora-runtime-compatibility:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,7 +84,7 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/rust-cuc" rev-parse HEAD)" = 0408967b1808c1f22c69e299d302b1e7b5e26354
       - name: Real upstream stdio count and cache regression probe
         run: |
-          "$RUNNER_TEMP/rust-mcp/bin/python" -m scripts.probe_rust_cfabric_mcp "$RUNNER_TEMP/rust-cuc/tf/0.2.8"
+          PYTHONPATH=plugins/context-fabric/src "$RUNNER_TEMP/rust-mcp/bin/python" -m scripts.probe_rust_cfabric_mcp "$RUNNER_TEMP/rust-cuc/tf/0.2.8" --explicit-compile
       - name: Independently probe unmodified Agora startup with candidate pair
         if: always()
         run: |
@@ -105,6 +108,21 @@ jobs:
           Path("agora-rust-rc1-compatibility.json").write_text(json.dumps(result, indent=2))
           print(json.dumps(result, indent=2))
           PY
+      - name: Build exact upstream API proposal for research only
+        run: |
+          git init "$RUNNER_TEMP/explicit-cfabric"
+          git -C "$RUNNER_TEMP/explicit-cfabric" remote add origin https://github.com/alexsosn/context-fabric.git
+          git -C "$RUNNER_TEMP/explicit-cfabric" fetch --depth 1 origin 30b33a37a802cfe4f06e0642ccfb860daad2c5fc
+          git -C "$RUNNER_TEMP/explicit-cfabric" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/explicit-cfabric" rev-parse HEAD)" = 30b33a37a802cfe4f06e0642ccfb860daad2c5fc
+          python -m venv "$RUNNER_TEMP/explicit-mcp"
+          "$RUNNER_TEMP/explicit-mcp/bin/python" -m pip install \
+            "$RUNNER_TEMP/explicit-cfabric/libs/core" "$RUNNER_TEMP/explicit-cfabric/libs/mcp" \
+            'PyYAML>=6,<7' 'portalocker[win32]==4.3.0'
+          "$RUNNER_TEMP/explicit-mcp/bin/python" -m pip check
+      - name: Real managed service and proposed public CorpusManager API
+        run: |
+          PYTHONPATH=plugins/context-fabric/src "$RUNNER_TEMP/explicit-mcp/bin/python" -m scripts.probe_rust_explicit_service "$RUNNER_TEMP/rust-cuc/tf/0.2.8"
       - name: Upload compatibility result
         if: always()
         uses: actions/upload-artifact@v4
@@ -113,4 +131,5 @@ jobs:
           path: |
             agora-rust-rc1-compatibility.json
             rust-mcp-cuc-probe.json
+            rust-explicit-service-probe.json
           if-no-files-found: warn
