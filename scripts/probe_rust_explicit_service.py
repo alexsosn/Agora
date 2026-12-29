@@ -56,7 +56,14 @@ def run(corpus: Path) -> dict:
         api = manager.get_api(name)
         assert set(api.F.otype.s("word")) == expected
         assert api.F.agora_test_label.v(node) == "fixture"
-        assert "sign" not in api.Fall()
+        # TF selection includes warp and otext-required features implicitly.
+        # Compare with the public native selective load on the same overlay.
+        from cfabric import Fabric
+        native = Fabric(locations=result["path"], silent="deep").load("agora_test_label")
+        assert native
+        assert set(api.Fall()) == set(native.Fall()), (api.Fall(), native.Fall())
+        assert set(api.Eall()) == set(native.Eall())
+        del native
         assert result["source_revision"] == parent["source_revision"]
         assert result["modules"][0]["source_revision"] == annotation["source_revision"]
         del api
@@ -72,6 +79,11 @@ def run(corpus: Path) -> dict:
         assert set(api.F.otype.s("word")) == expected
         assert "sign" in api.Fall()
         assert "agora_test_label" not in api.Fall()
+        native = Fabric(locations=result["path"], silent="deep").load("sign")
+        assert native
+        assert set(api.Fall()) == set(native.Fall()), (api.Fall(), native.Fall())
+        assert set(api.Eall()) == set(native.Eall())
+        del native
         del api
         assert second.unload(result["logical_name"])["was_loaded"]
         return {"native_word_nodes": len(expected), "synthetic_module_verified": True,
