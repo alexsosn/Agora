@@ -865,8 +865,8 @@ resources:
   description: Copenhagen Ugaritic Corpus.
   upstream:
     repository: DT-UCPH/cuc
-    ref: 4ae4c9312a161e938c9173c718d359d84721ca8c
-    tf_path: tf/0.4.0
+    ref: d267e2c13329809ed5b9de6e0e71788b3eddbc30
+    tf_path: tf/0.5.0
   release_tracking:
     mode: github-releases
     tag: v{version}
