@@ -134,3 +134,27 @@ plugins:
         - Explicit third-party Python code-execution approval is required for Agora installation. The host acquires full Brown source at 0b7dc8358ccdfd0c9391f049da4839fbd91c26e5, including taxonomy, person and Zotero bibliography files, before network-denied sandbox materialization.
         - Source/generated IIP corpus data are CC BY-NC 4.0 and require Brown and edition attribution. The software version is 0.1.0.dev0, not final IIP-TF 0.1.0; corpus-data prerelease assets are separate from this Python producer.
         - A complete materialization produces TF/app and provenance locally. Context-Fabric catalog/resource registration and independent client-facing load are separate Agora issue 187 acceptance gates.
+
+  - id: oraec-tf
+    name: ORAEC-TF
+    description: Convert the pinned Open Richly Annotated Egyptian Corpus to native Text-Fabric locally with ORAEC-TF v0.1.0rc1.
+    repository: alexsosn/ORAEC-TF
+    ref: 93704c83bf982f23cd2504d43965f0fdf270aa8c
+    version: 0.1.0.dev0
+    manifest: agora.materializer.json
+    package:
+      type: python-project
+      path: .
+      install_trust: explicit-code-execution
+    materializers:
+      - oraec-native-text-fabric
+    disciplines: [digital-philology]
+    licenses:
+      software: MIT
+      data: CC-BY-SA-4.0
+    verification:
+      status: community
+      notes:
+        - Software release v0.1.0rc1 (https://doi.org/10.5281/zenodo.25841811) declares plugin version 0.1.0.dev0 in its immutable manifest. Keep this pin manual.
+        - Requires explicit Python installation approval and oraec/corpus_raw_data at b83a0ee5fae27a40d4c0a2a9a8c9c2973d45e9cd. Run locally with network denied after acquisition.
+        - Preserve upstream attribution and share-alike terms. Auxiliary mappings have separate terms. The adapter excludes Karnak. No hosted corpus or Context-Fabric catalog entry is provided.
