@@ -1229,6 +1229,7 @@ resources:
   description: Text-Fabric conversion of the Thesaurus Linguarum Hethaeorum digitalis Hittite corpus.
   upstream:
     repository: alexsosn/TLHdig-TF
+    ref: e743127bdf2be01c4788a1e3b583f449790ec7a6
     tf_path: tf/0.4.0
   release_tracking:
     mode: github-releases
@@ -1236,7 +1237,7 @@ resources:
   acquisition:
     strategy: repository
     lazy: true
-    notes: Follow the upstream default branch so rebuilt datasets of the selected version are picked up without introducing a revision pin.
+    notes: Keep TF 0.4.0 available during the Beta 0.4 release transition (Agora 329).
   licenses:
     data: CC-BY-4.0
     redistribution: permitted

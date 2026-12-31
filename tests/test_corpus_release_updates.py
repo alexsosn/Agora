@@ -104,6 +104,8 @@ class CorpusUpdateTests(unittest.TestCase):
         self.assertLessEqual(len(changed), 2)
 
     def test_corpus_without_a_commit_pin_moves_its_dataset_path(self):
+        path = self.root / "registry/resources.yaml"
+        path.write_text(path.read_text("utf-8").replace("ref: e743127bdf2be01c4788a1e3b583f449790ec7a6, ", ""), "utf-8")
         update = self.find(
             "TLHdig-TF", FakeApi([_release("tlhdig-0.3_tf-99.0.0")], ["99.0.0"])
         )
