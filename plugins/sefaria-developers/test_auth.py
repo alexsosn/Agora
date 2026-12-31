@@ -83,3 +83,12 @@ class TestAuth(unittest.TestCase):
     def test_locked(self):
         self.store.get_password.side_effect = RuntimeError("sensitive")
         self.assertEqual(c.start("sefaria")["status"], "unavailable")
+
+    def test_stale_confirmation(self):
+        for before, remove in [(None, False), ("old-key1", False), ("old-key1", True)]:
+            self.store.get_password.return_value = before
+            self.form(remove)
+            self.store.get_password.return_value = "different-key"
+            self.assertEqual(self.post().status_code, 409)
+        self.store.set_password.assert_not_called()
+        self.store.delete_password.assert_not_called()

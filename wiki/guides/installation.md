@@ -5,7 +5,7 @@ Agora currently targets **Claude Code** and **ChatGPT/Codex**. The repository co
 - `.claude-plugin/marketplace.json`
 - `.agents/plugins/marketplace.json`
 
-The marketplace ID is `agora`. Agora 1.1 offers seven plugins: `context-fabric`, `perseus`, `sefaria`, `sedra`, `cal`, `ontotf` and `simtho`.
+The marketplace ID is `agora`. Available plugins include `context-fabric`, `perseus`, `sefaria`, `sefaria-developers`, `sedra`, `cal`, `ontotf` and `simtho`.
 
 Client behavior changes quickly, so this document records the currently supported flows rather than inventing a common installer that neither platform provides.
 
@@ -25,6 +25,7 @@ Then install whichever Agora plugins you need:
 /plugin install context-fabric@agora
 /plugin install perseus@agora
 /plugin install sefaria@agora
+/plugin install sefaria-developers@agora
 /plugin install sedra@agora
 /plugin install cal@agora
 /plugin install ontotf@agora
@@ -46,6 +47,7 @@ claude plugin marketplace add alexsosn/Agora
 claude plugin install context-fabric@agora
 claude plugin install perseus@agora
 claude plugin install sefaria@agora
+claude plugin install sefaria-developers@agora
 claude plugin install sedra@agora
 claude plugin install cal@agora
 claude plugin install ontotf@agora
@@ -111,13 +113,14 @@ Context-Fabric corpus data remains external to Agora and is acquired lazily only
 
 ## What to install for a task
 
-You do not need all seven plugins for every project.
+You do not need all plugins for every project.
 
 - Install **Context-Fabric** for local structured querying of registered Text-Fabric corpora and collection members.
 - Install **ontoTF** alongside Context-Fabric for ontology and cross-corpus mapping discovery. See the [ontoTF walkthrough](first-success/ontotf.md); Agora-generated paths are experimental.
 - Install **CAL** to use the published CAL-MCP local stdio server for remote CAL lexical, text and bibliography research. For a bounded first use, see the [CAL lexicon walkthrough](first-success/cal.md); a successful generated Codex path is observed, while the Claude client path remains community.
 - Install **SIMTHO** for bounded live concordance, frequency, collocation, keyword and bibliographic metadata queries over Beth Mardutho's SIMTHO Syriac corpus. Enabling it opts in to live requests. For a bounded first use, see the [SIMTHO concordance walkthrough](first-success/simtho.md); a successful generated Codex path is observed for 0.4.0, while the Claude client path remains community.
 - Install **Perseus** for live Classics discovery, passage retrieval, and Scaife-backed search.
+- Install **Sefaria Developers** for public API documentation and optional [keyed semantic search](../../plugins/sefaria-developers/README.md). Both clients need uv.
 - Install **Sefaria** for Jewish texts, translations, links/commentaries, dictionaries, topics, and manuscript resources exposed by the official Sefaria MCP.
 - Install **SEDRA** for Syriac word-form and lexeme lookup against SEDRA IV.
 

@@ -1,5 +1,6 @@
 """One local, short-lived confirmation page. No key ever enters an MCP request."""
 
+import hmac
 import os
 import secrets
 import sys
@@ -43,6 +44,11 @@ def credential(provider):
 def status(provider):
     state, _ = credential(provider)
     return {"provider": provider, "status": state}
+
+
+def snapshot(salt, value):
+    """Compare the store at confirmation time without retaining the key."""
+    return hmac.digest(salt, (value or "").encode(), "sha256")
 
 
 class Page(BaseHTTPRequestHandler):
@@ -136,6 +142,13 @@ class Page(BaseHTTPRequestHandler):
         self.server.done = True
         try:
             store = backend()
+            current = store.get_password("Agora", self.server.provider)
+            if not hmac.compare_digest(
+                self.server.initial, snapshot(self.server.salt, current)
+            ):
+                return self.reply(
+                    409, "The stored key changed. Close this tab and start again."
+                )
             if self.server.action == "remove":
                 store.delete_password("Agora", self.server.provider)
             else:
@@ -149,7 +162,8 @@ class Page(BaseHTTPRequestHandler):
 
 def start(provider, remove=False, *, ttl=300, launch=True):
     global _active
-    state = status(provider)
+    source, initial = credential(provider)
+    state = {"provider": provider, "status": source}
     if state["status"] in ("environment", "unavailable") or (
         remove and state["status"] == "missing"
     ):
@@ -164,6 +178,8 @@ def start(provider, remove=False, *, ttl=300, launch=True):
         srv.path = "/" + secrets.token_urlsafe(32)
         srv.link = "http://" + srv.host + srv.path
         srv.provider = provider
+        srv.salt = secrets.token_bytes(32)
+        srv.initial = snapshot(srv.salt, initial)
         srv.action = (
             "remove" if remove else "replace" if state["status"] == "stored" else "save"
         )

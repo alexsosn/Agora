@@ -153,7 +153,8 @@ async def _request(*, reference=None, search_body=None, transport=None):
                 }
             data = response.json()
             if (
-                key in json.dumps(data, ensure_ascii=False)
+                json.dumps(key, ensure_ascii=False)[1:-1]
+                in json.dumps(data, ensure_ascii=False)
                 or not isinstance(
                     data, (dict, list) if search_body is not None else dict
                 )

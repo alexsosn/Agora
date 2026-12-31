@@ -120,3 +120,15 @@ class Boundary(unittest.IsolatedAsyncioTestCase):
                 )
             ],
         )
+
+    async def test_escaped_echo(self):
+        secret = r'synthetic-"key\value'
+        with patch.object(
+            server.credentials, "credential", return_value=("stored", secret)
+        ):
+            for data in [{"results": [{"text": "echo " + secret}]}, {secret: 1}]:
+                transport = httpx.MockTransport(
+                    lambda req: httpx.Response(200, json=data)
+                )
+                result = await server.read("Genesis 1:1", transport)
+                self.assertEqual(result, {"error": "Unexpected API response"})

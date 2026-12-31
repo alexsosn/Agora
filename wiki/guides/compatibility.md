@@ -39,6 +39,7 @@ A check with `kind: live` means GitHub Actions observed runtime behavior. It doe
 |---|---|---|---|
 | Context-Fabric | stdio | stdio | Claude `manifest/context-fabric-claude` + `mcp-live/context-fabric-claude`; Codex `mcp-live/context-fabric-codex` |
 | Perseus | stdio | stdio | Claude `manifest/perseus-claude` + `mcp-live/perseus-claude`; Codex `mcp-live/perseus-codex` |
+| Sefaria Developers | **stdio** | **stdio** | `mcp-live/sefaria-developers-claude` and `mcp-live/sefaria-developers-codex` cover keyless discovery. |
 | Sefaria | **direct HTTP** | **stdio-via-HTTP-proxy** | Claude `manifest/sefaria-claude` + `mcp-live/sefaria-claude`; Codex `mcp-live/sefaria-codex` |
 | SEDRA | stdio | stdio | Claude `manifest/sedra-claude` + `mcp-live/sedra-claude`; Codex `mcp-live/sedra-codex` |
 | CAL-MCP | stdio | stdio | Claude `manifest/cal-claude` (deterministic only); Codex `manifest/cal-codex` + `mcp-live/cal-codex` (one verified lookup). |
