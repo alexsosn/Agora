@@ -208,7 +208,7 @@ plugins:
       upstream:
       - repository: Sefaria/sefaria-mcp
     notes:
-    - 'Live Codex smoke: mcp-proxy 0.15.4, 14 tools, run 52016813793.'
+    - 'Live Codex smoke: mcp-proxy 0.15.4, 19 tools, run 52871561461.'
     - Both generated paths use the same bounded Genesis 1:1 representative-operation contract; the transports are never substituted for one another.
     - The proxy environment constrains mcp-proxy to MCP SDK 1.x to avoid its current incompatibility with MCP SDK 2.x.
 
