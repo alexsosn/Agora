@@ -3,10 +3,11 @@
 import asyncio
 import json
 import re
-from typing import Literal
+from typing import Annotated, Literal
 
 import credentials
 import httpx
+from pydantic import Field, StrictBool
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 from mcp.server.fastmcp import FastMCP
@@ -94,6 +95,28 @@ async def read(reference, transport=None):
         r"[A-Za-z][A-Za-z ]{0,70} [1-9][0-9]{0,3}:[1-9][0-9]{0,3}", reference
     ):
         return {"error": "Expected a verse such as Genesis 1:1"}
+    return await _request(reference=reference, transport=transport)
+
+
+@mcp.tool()
+async def sefaria_semantic_search(
+    query: Annotated[str, Field(min_length=1, max_length=1000)],
+    result_limit: Annotated[int, Field(strict=True, ge=1, le=10)] = 3,
+    include_text: StrictBool = False,
+):
+    """Search Sefaria passages by meaning with the local key. Uses project quota. Returns metadata by default."""
+    if not query.strip():
+        return {"error": "Enter a search query"}
+    return await _request(
+        search_body={
+            "query": query.strip(),
+            "result_limit": result_limit,
+            "include_text": include_text,
+        }
+    )
+
+
+async def _request(*, reference=None, search_body=None, transport=None):
     state, key = credentials.credential("sefaria")
     if not key:
         return {
@@ -103,12 +126,23 @@ async def read(reference, transport=None):
         }
     if not re.fullmatch(r"[!-~]{8,512}", key):
         return {"error": "Invalid credential format"}
-    url = "https://www.sefaria.org/api/v3/texts/" + reference.replace(" ", "_")
+    headers = {"x-api-key": key}
     try:
         async with httpx.AsyncClient(
             transport=transport, trust_env=False, follow_redirects=False, timeout=15
         ) as client:
-            response = await client.get(url, headers={"x-api-key": key})
+            if search_body is not None:
+                response = await client.post(
+                    "https://www.sefaria.org/api/knn-search",
+                    json=search_body,
+                    headers=headers,
+                    timeout=60,
+                )
+            else:
+                url = "https://www.sefaria.org/api/v3/texts/" + reference.replace(
+                    " ", "_"
+                )
+                response = await client.get(url, headers=headers)
             if response.status_code != 200:
                 return {
                     "error": {
@@ -120,7 +154,9 @@ async def read(reference, transport=None):
             data = response.json()
             if (
                 key in json.dumps(data, ensure_ascii=False)
-                or not isinstance(data, dict)
+                or not isinstance(
+                    data, (dict, list) if search_body is not None else dict
+                )
                 or "error" in data
             ):
                 return {"error": "Unexpected API response"}

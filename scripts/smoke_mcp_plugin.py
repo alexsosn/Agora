@@ -114,7 +114,7 @@ SMOKE_CASES: dict[str, SmokeCase] = {
     ),
     "sefaria-developers": SmokeCase(
         expected_tools={"list-endpoints", "get-endpoint", "search-endpoints", "search", "fetch",
-                        "agora_auth_setup", "agora_auth_status", "agora_auth_remove", "sefaria_read_text"},
+                        "agora_auth_setup", "agora_auth_status", "agora_auth_remove", "sefaria_read_text", "sefaria_semantic_search"},
         tool_call=("search-endpoints", {"pattern": "texts"}),
     ),
     "sefaria": SmokeCase(

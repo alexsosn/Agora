@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -20,6 +21,7 @@ class Boundary(unittest.IsolatedAsyncioTestCase):
                 "agora_auth_status",
                 "agora_auth_remove",
                 "sefaria_read_text",
+                "sefaria_semantic_search",
             },
         )
 
@@ -68,3 +70,53 @@ class Boundary(unittest.IsolatedAsyncioTestCase):
             store.return_value = ("environment", "bad\r\nheader")
             self.assertIn("error", await server.read("Genesis 1:1", transport))
             self.assertEqual(len(seen), 7)
+
+    async def test_semantic(self):
+        seen = []
+
+        def handler(req):
+            seen.append(
+                (
+                    req.method,
+                    str(req.url),
+                    json.loads(req.content),
+                    req.headers["x-api-key"],
+                )
+            )
+            return httpx.Response(200, json={"results": [{"ref": "Genesis 1:1"}]})
+
+        client = httpx.AsyncClient
+        with (
+            patch.object(
+                server.credentials,
+                "credential",
+                return_value=("stored", "synthetic-secret"),
+            ),
+            patch.object(
+                server.httpx,
+                "AsyncClient",
+                side_effect=lambda **kw: client(
+                    **{**kw, "transport": httpx.MockTransport(handler)}
+                ),
+            ),
+        ):
+            result = await server.sefaria_semantic_search(" Sabbath ", 1)
+            self.assertEqual(result["results"][0]["ref"], "Genesis 1:1")
+            self.assertIn("error", await server.sefaria_semantic_search(" "))
+            for limit in [0, 11, True]:
+                with self.assertRaises(Exception):
+                    await server.mcp.call_tool(
+                        "sefaria_semantic_search",
+                        {"query": "test", "result_limit": limit},
+                    )
+        self.assertEqual(
+            seen,
+            [
+                (
+                    "POST",
+                    "https://www.sefaria.org/api/knn-search",
+                    {"query": "Sabbath", "result_limit": 1, "include_text": False},
+                    "synthetic-secret",
+                )
+            ],
+        )

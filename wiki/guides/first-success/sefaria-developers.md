@@ -19,3 +19,5 @@ This describes an API contract. Use sefaria@agora for the passage itself.
 ## Next steps
 
 See [Sefaria Developers](../plugins/sefaria-developers.md) for optional local setup.
+
+For a topic search with a personal key, ask Developers to run `sefaria_semantic_search` with query Sabbath and result_limit 1. This consumes one search from your project quota. See [key setup](../../../plugins/sefaria-developers/README.md#personal-key).
