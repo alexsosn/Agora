@@ -24,6 +24,7 @@ class ProviderHealthStateTests(unittest.TestCase):
         for relative_path in (
             "plugins/context-fabric/uv.lock",
             "plugins/sedra/uv.lock",
+            "plugins/sefaria-developers/uv.lock",
             "plugins/cal/runtime-constraints.txt",
             "plugins/ontotf/runtime-constraints.txt",
             "plugins/simtho/runtime-constraints.txt",

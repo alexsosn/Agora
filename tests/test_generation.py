@@ -15,7 +15,7 @@ from scripts.generate_marketplaces import (
     render_outputs,
 )
 
-PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho")
+PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho", "sefaria-developers")
 PINS = {
     plugin_id: f"{pin.requirement}=={pin.version}"
     for plugin_id, pin in tracked_pins(ROOT).items()

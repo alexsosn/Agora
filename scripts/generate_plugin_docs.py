@@ -22,6 +22,7 @@ OUTPUT_DIR = ROOT / "wiki" / "guides" / "plugins"
 TROUBLESHOOTING_EXITS = {
     "context-fabric": "If a corpus load stalls, see [cold-load recovery](../troubleshooting.md#corpus-acquisition-or-compilation-appears-stuck); for result interpretation, see the [search count and result cache](../troubleshooting.md#search-count-stops-at-10000) and [CUC text-format discovery](../troubleshooting.md#cuc-text-formats-appear-missing).",
     "perseus": "If passage retrieval works but legacy navigation fails, see [Perseus navigation recovery](../troubleshooting.md#perseus-passage-works-but-navigation-fails).",
+    "sefaria-developers": "See [remote lookup recovery](../troubleshooting.md#remote-lookup-fails).",
     "sefaria": "For repeated search references, see [Sefaria duplicate-reference recovery](../troubleshooting.md#sefaria-search-repeats-a-reference).",
     "sedra": "For failed live word or lexeme lookup, see [remote lookup recovery](../troubleshooting.md#remote-lookup-fails).",
     "ontotf": "For a failed launch, inspect uvx, Python 3.12 and the preserved error. If a mapping version differs from the loaded dataset, stop and inspect the source metadata.",
@@ -106,6 +107,12 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
             "Provider-wide CTS navigation is not advertised: legacy CTS metadata/navigation can fail, "
             "and merged discovery can include Scaife-only works that CTS resource lookup does not resolve."
         ),
+    },
+    "sefaria-developers": {
+        "access": "Local uv adapter for remote Sefaria API documentation. Discovery requires no key.",
+        "first_success": "Search for texts with search-endpoints and inspect the GET schema with get-endpoint.",
+        "tasks": "See [setup and trusted requests](../../../plugins/sefaria-developers/README.md).",
+        "limitations": "Arbitrary execute-request is disabled. Use Sefaria Texts for passage research.",
     },
     "sefaria": {
         "access": (

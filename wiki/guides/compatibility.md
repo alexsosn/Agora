@@ -8,6 +8,7 @@ The canonical Agora registry records **client-specific generated MCP integration
 |---|---|---|---|
 | Context-Fabric | Verified path (stdio) | Verified path (stdio) | Corpora are acquired separately. Search result pagination can be truncated and CUC text-format discovery can omit sign features. |
 | Perseus | Verified path (stdio) | Verified path (stdio) | Passage retrieval and Scaife discovery work through a different path than unreliable legacy CTS metadata/navigation. |
+| Sefaria Developers | Local stdio | Local stdio | Public API discovery over HTTP. Personal keys require a local OS credential store. |
 | Sefaria | Verified path (direct HTTP) | Verified path (stdio via HTTP proxy) | Duplicate version-indexed search references must not be counted as independent occurrences. |
 | SEDRA | Verified path (stdio) | Verified path (stdio) | A successful integration check is not a guarantee of remote service availability or a unique Syriac analysis. |
 | CAL-MCP | **Community** (generated stdio startup and discovery) | **Verified** (generated stdio, one `found` lexicon lookup) | Agora observed one Codex lookup with CAL provenance using the [pinned release](plugins/cal.md#important-limitations). |
@@ -38,6 +39,7 @@ A check with `kind: live` means GitHub Actions observed runtime behavior. It doe
 |---|---|---|---|
 | Context-Fabric | stdio | stdio | Claude `manifest/context-fabric-claude` + `mcp-live/context-fabric-claude`; Codex `mcp-live/context-fabric-codex` |
 | Perseus | stdio | stdio | Claude `manifest/perseus-claude` + `mcp-live/perseus-claude`; Codex `mcp-live/perseus-codex` |
+| Sefaria Developers | **stdio** | **stdio** | `mcp-live/sefaria-developers-claude` and `mcp-live/sefaria-developers-codex` cover keyless discovery. |
 | Sefaria | **direct HTTP** | **stdio-via-HTTP-proxy** | Claude `manifest/sefaria-claude` + `mcp-live/sefaria-claude`; Codex `mcp-live/sefaria-codex` |
 | SEDRA | stdio | stdio | Claude `manifest/sedra-claude` + `mcp-live/sedra-claude`; Codex `mcp-live/sedra-codex` |
 | CAL-MCP | stdio | stdio | Claude `manifest/cal-claude` (deterministic only); Codex `manifest/cal-codex` + `mcp-live/cal-codex` (one verified lookup). |

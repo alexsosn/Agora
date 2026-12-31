@@ -113,7 +113,7 @@ class ReleaseFrontDoorTests(unittest.TestCase):
 
         self.assertIn("workflow_dispatch:", self.live_smoke)
         self.assertIn("schedule:", self.live_smoke)
-        self.assertIn("plugin: [context-fabric, perseus, sefaria, sedra, ontotf]", self.live_smoke)
+        self.assertIn("plugin: [context-fabric, perseus, sefaria, sefaria-developers, sedra, ontotf]", self.live_smoke)
         self.assertIn("--client codex", self.live_smoke)
         self.assertIn("--client claude", self.live_smoke)
         self.assertIn("local-runtime-platform:", self.live_smoke)

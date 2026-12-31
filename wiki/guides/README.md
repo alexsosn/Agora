@@ -41,11 +41,12 @@ If you are not sure which plugin fits the question, use [Choose a plugin](../../
 
 ## Browse plugins
 
-The current [plugin chooser](../../README.md#choosing-a-plugin) maps common research tasks to the seven plugin families without requiring internal marketplace terminology. For a pre-install decision, open the matching detail page:
+The current [plugin chooser](../../README.md#choosing-a-plugin) maps common research tasks to the available plugins without requiring internal marketplace terminology. For a pre-install decision, open the matching detail page:
 
 - [Context-Fabric](plugins/context-fabric.md)
 - [Perseus](plugins/perseus.md)
 - [Sefaria](plugins/sefaria.md)
+- [Sefaria Developers](plugins/sefaria-developers.md)
 - [SEDRA](plugins/sedra.md)
 - [CAL](plugins/cal.md)
 - [ontoTF](plugins/ontotf.md)
@@ -69,6 +70,7 @@ Start after installation with a bounded walkthrough:
 
 - [Context-Fabric / BHSA](first-success/context-fabric.md)
 - [Perseus / Iliad](first-success/perseus.md)
+- [Sefaria Developers](first-success/sefaria-developers.md)
 - [Sefaria / Genesis](first-success/sefaria.md)
 - [SEDRA / Syriac lexicon](first-success/sedra.md)
 - [CAL / Aramaic lexicon](first-success/cal.md)

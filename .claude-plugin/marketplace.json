@@ -76,6 +76,16 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "sefaria-developers",
+      "source": "./plugins/sefaria-developers",
+      "description": "Search Sefaria API documentation and inspect endpoint schemas.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }

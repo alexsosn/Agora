@@ -388,3 +388,31 @@ checks:
       job: claude-live-mcp
       matrix: {plugin: ontotf}
       artifact: mcp-smoke-ontotf-claude
+
+  - id: mcp-live/sefaria-developers-claude
+    kind: live
+    plugin: sefaria-developers
+    provider: sefaria-developers
+    client: claude
+    transport: stdio
+    evidence_level: verified
+    executor:
+      type: github-actions
+      workflow: .github/workflows/external-mcp-smoke.yml
+      job: claude-live-mcp
+      matrix: {plugin: sefaria-developers}
+      artifact: mcp-smoke-sefaria-developers-claude
+
+  - id: mcp-live/sefaria-developers-codex
+    kind: live
+    plugin: sefaria-developers
+    provider: sefaria-developers
+    client: codex
+    transport: stdio
+    evidence_level: verified
+    executor:
+      type: github-actions
+      workflow: .github/workflows/external-mcp-smoke.yml
+      job: live-mcp
+      matrix: {plugin: sefaria-developers}
+      artifact: mcp-smoke-sefaria-developers

@@ -451,3 +451,48 @@ plugins:
     - Generated Claude stdio checks cover the pinned launch command only. Claude and aggregate plugin verification remain community.
     - The upstream server enforces at most six SIMTHO request starts per minute, one request in flight, no retries, and stops on HTTP 401/403/429/503.
     - SIMTHO corpus rights and Beth Mardutho service terms remain independent of the MIT software license.
+
+- id: sefaria-developers
+  name: Sefaria Developers
+  icon: ./assets/icon.png
+  description: Search Sefaria API documentation and inspect endpoint schemas.
+  disciplines: [biblical-studies, digital-philology]
+  upstream: {homepage: 'https://developers.sefaria.org/'}
+  runtime:
+    mode: local
+    type: python
+    notes: Local documentation adapter with optional credential storage and restricted text reads.
+    launch:
+      claude:
+        command: uv
+        args: [run, --locked, --project, '${CLAUDE_PLUGIN_ROOT}', python, '${CLAUDE_PLUGIN_ROOT}/server.py']
+      codex:
+        type: stdio
+        cwd: .
+        command: uv
+        args: [run, --locked, --project, ., python, server.py]
+  data_mode: remote
+  capabilities: [api-documentation]
+  licenses: {software: MIT, data: upstream-dependent, service_terms: upstream-dependent}
+  verification:
+    status: verified
+    clients:
+      claude:
+        status: verified
+        transport: stdio
+        checks:
+        - check_id: mcp-live/sefaria-developers-claude
+          inputs: &sefaria-developers_live_inputs
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13
+            resolution: ['mcp>=1.20,<2', 'keyring>=25,<26', 'httpx>=0.28,<1', 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-lock, path: plugins/sefaria-developers/uv.lock, sha256: 0556b58d9d9a33bd16c93f8723f15d1c62e10203f8fb77c624964dd92b4d8e4c}
+            harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
+      codex:
+        status: verified
+        transport: stdio
+        checks:
+        - check_id: mcp-live/sefaria-developers-codex
+          inputs: *sefaria-developers_live_inputs
+    notes:
+    - Both checks inspect public documentation without credentials.

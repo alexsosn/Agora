@@ -29,6 +29,7 @@ class ParentBasePinAlignmentTests(unittest.TestCase):
         for relative_path in (
             "plugins/context-fabric/uv.lock",
             "plugins/sedra/uv.lock",
+            "plugins/sefaria-developers/uv.lock",
             "plugins/perseus/runtime-constraints.txt",
             "plugins/sefaria/runtime-constraints.txt",
             "verification/mcp-smoke/uv.lock",

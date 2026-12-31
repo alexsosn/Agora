@@ -89,7 +89,9 @@ class LiveSmokeRuntimeEnvironmentTests(unittest.TestCase):
             "plugins/sefaria/runtime-requirements.in",
             "plugins/sefaria/runtime-constraints.txt",
             "plugins/sedra/pyproject.toml",
+            "plugins/sefaria-developers/pyproject.toml",
             "plugins/sedra/uv.lock",
+            "plugins/sefaria-developers/uv.lock",
             "verification/mcp-smoke/pyproject.toml",
             "verification/mcp-smoke/uv.lock",
         )

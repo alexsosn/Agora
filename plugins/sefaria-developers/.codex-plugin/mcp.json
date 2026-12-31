@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "sefaria-developers": {
+      "type": "stdio",
+      "cwd": ".",
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "--project",
+        ".",
+        "python",
+        "server.py"
+      ]
+    }
+  }
+}

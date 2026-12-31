@@ -1,0 +1,28 @@
+{
+  "name": "sefaria-developers",
+  "version": "1.1.0",
+  "description": "Search Sefaria API documentation and inspect endpoint schemas.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "api-documentation",
+    "biblical-studies",
+    "digital-philology"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Sefaria Developers",
+    "shortDescription": "Search Sefaria API documentation and inspect endpoint schemas.",
+    "longDescription": "Search Sefaria API documentation and inspect endpoint schemas.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
+  }
+}

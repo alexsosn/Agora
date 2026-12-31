@@ -149,3 +149,10 @@ For a substantive result, record:
 - manuscript identifier when material-witness evidence is used.
 
 If the question requires a historical-critical conclusion beyond what the tools directly establish, separate retrieved evidence from your interpretation.
+
+
+## Bounded examples
+
+Use `specific_keyword_search(query="בראשית", size=1)` or `search_in_book(query="בראשית", book_name="Genesis", size=1)`. For a topic use `semantic_search(query="Sabbath")`. A timeout leaves the question open. Recover a citation by passing the returned ref to `get_text(reference="Genesis 1:1")` when that is the hit. Record the version titles where supplied and keep translations separate from the source.
+
+Compare `get_english_translations(reference="Genesis 1:1")` with `get_links_between_texts(reference="Genesis 1:1", with_text="0")`. The string flag requests link metadata. Report missing links explicitly. For API schemas choose the separate Sefaria Developers plugin.
