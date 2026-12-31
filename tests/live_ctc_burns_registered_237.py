@@ -30,7 +30,8 @@ _DEFAULT_CUC = next(
 )["upstream"]
 DEFAULT_CUC_COMMIT = _DEFAULT_CUC["ref"]
 DEFAULT_CUC_VERSION = _DEFAULT_CUC["tf_path"].rpartition("/")[2]
-DEFAULT_COUNTS = {"sign": 177132, "word": 33012, "tablet": 456}
+# DT-UCPH/cuc d267e2c1, tf/0.5.0/otype.tf. The Burns parent remains 0.2.8.
+DEFAULT_COUNTS = {"sign": 298016, "word": 61880, "tablet": 1284}
 WARP = ("otype.tf", "oslots.tf", "otext.tf")
 
 

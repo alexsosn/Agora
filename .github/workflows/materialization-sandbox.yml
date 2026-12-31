@@ -203,6 +203,33 @@ jobs:
               for path in artifact.glob('*.tf')
           )
           assert f'@upstreamCommit={expected}' in tf_metadata
+          assert report['status'] == 'ok'
+          del tf_metadata
+          PY
+
+      - name: Query the sandboxed Pseudepigrapha corpus with Text-Fabric
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from tf.fabric import Fabric
+          from pseudepigrapha_tf.translations import Translations
+
+          artifact = Path(os.environ["RUNNER_TEMP"]) / "pseudepigrapha-tf"
+          tf = Fabric(locations=[str(artifact)], modules=[""], silent="deep")
+          features = (*Translations.REQUIRED_FEATURES, "translation_passage_of")
+          api = tf.load(" ".join(features), silent="deep")
+          assert api is not None
+          section = ("DeathJos__Diplomatic_draft", "162r", "a")
+          verse = api.T.nodeFromSection(section)
+          assert verse and api.T.text(verse, descend=True).strip()
+          translations = Translations(api)
+          versions = translations.versions(work="ElMod")
+          assert len(versions) == 2
+          for version in versions:
+              passage, = translations.aligned_units(version["node"])
+              assert passage["translation_text"]
+          print("Verified DeathJos 162r.a and both ElMod translations in one corpus.")
           PY
 
   registered-burns-cuc-e2e:
