@@ -41,7 +41,7 @@ class ResourceIntegrationMetadataTests(unittest.TestCase):
         self.assertEqual(resource.licenses["evidence"]["status"], "resolved")
         self.assertEqual(resource.integration_issues, ())
         self.assertEqual(resource.source_snapshot["source"], "alexsosn/TLHdig-TF")
-        self.assertEqual(resource.ref, "e743127bdf2be01c4788a1e3b583f449790ec7a6")
+        self.assertIsNone(resource.ref)
         self.assertRegex(resource.tf_path, r"^tf/\d+\.\d+\.\d+$")
 
     def test_service_exposes_integration_and_source_configuration(self):
@@ -55,7 +55,7 @@ class ResourceIntegrationMetadataTests(unittest.TestCase):
         self.assertEqual(item["licenses"]["evidence"]["status"], "resolved")
         self.assertEqual(item["integration_issues"], [])
         self.assertEqual(item["source_snapshot"]["source"], "alexsosn/TLHdig-TF")
-        self.assertEqual(item["source"]["configured_ref"], "e743127bdf2be01c4788a1e3b583f449790ec7a6")
+        self.assertIsNone(item["source"]["configured_ref"])
         self.assertRegex(item["source"]["tf_path"], r"^tf/\d+\.\d+\.\d+$")
 
 

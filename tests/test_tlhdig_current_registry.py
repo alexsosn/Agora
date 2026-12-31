@@ -16,12 +16,16 @@ def _resource(path: Path) -> dict:
 
 
 class TLHdigCurrentRegistryTests(unittest.TestCase):
-    def test_tlhdig_holds_previous_release_during_cutover(self):
+    def test_tlhdig_tracks_current_upstream_artifact_without_revision_pin(self):
         source = _resource(ROOT / "registry" / "resources.yaml")
         upstream = source["upstream"]
-        self.assertEqual(upstream["ref"], "e743127bdf2be01c4788a1e3b583f449790ec7a6")
+        self.assertNotIn("ref", upstream)
         self.assertEqual(upstream["repository"], "alexsosn/TLHdig-TF")
         self.assertRegex(upstream["tf_path"], r"^tf/\d+\.\d+\.\d+$")
+        version = tuple(map(int, upstream["tf_path"].split("/")[-1].split(".")))
+        self.assertGreaterEqual(version, (0, 5, 0))
+        self.assertEqual(source["licenses"]["data"], "CC-BY-4.0")
+        self.assertEqual(source["licenses"]["redistribution"], "permitted")
         self.assertNotIn("tf/0.1.0", source["acquisition"].get("notes", ""))
 
     def test_runtime_catalog_is_fresh_after_tlhdig_path_change(self):
