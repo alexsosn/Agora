@@ -39,7 +39,7 @@ class CompatibilityDecisionFirstContracts(unittest.TestCase):
         expected = {
             "context-fabric": ("Context-Fabric", "stdio", "stdio"),
             "perseus": ("Perseus", "stdio", "stdio"),
-            "sefaria": ("Sefaria", "direct SSE", "stdio via SSE proxy"),
+            "sefaria": ("Sefaria", "direct HTTP", "stdio via HTTP proxy"),
             "sedra": ("SEDRA", "stdio", "stdio"),
         }
         for key, (name, claude, codex) in expected.items():
@@ -48,10 +48,10 @@ class CompatibilityDecisionFirstContracts(unittest.TestCase):
                 self.assertEqual(canonical["claude"]["status"], "verified")
                 self.assertEqual(canonical["codex"]["status"], "verified")
                 self.assertEqual(canonical["claude"]["transport"], {
-                    "direct SSE": "sse", "stdio": "stdio"
+                    "direct HTTP": "http", "stdio": "stdio"
                 }[claude])
                 self.assertEqual(canonical["codex"]["transport"], {
-                    "stdio via SSE proxy": "stdio-via-sse-proxy", "stdio": "stdio"
+                    "stdio via HTTP proxy": "stdio-via-http-proxy", "stdio": "stdio"
                 }[codex])
                 self.assertIn(
                     f"| {name} | Verified path ({claude}) | Verified path ({codex}) |",

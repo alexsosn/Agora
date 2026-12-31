@@ -55,7 +55,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         )
         self.assertEqual(
             SMOKE_CASES["sefaria"].expected_tools,
-            {"get_text", "text_search", "get_links_between_texts"},
+            {"get_text", "specific_keyword_search", "semantic_search", "get_links_between_texts"},
         )
         self.assertEqual(
             SMOKE_CASES["sedra"].expected_tools,
@@ -118,7 +118,9 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "--with",
                 "mcp>=1.17,<2",
                 "mcp-proxy",
-                "https://mcp.sefaria.org/sse",
+                "--transport",
+                "streamablehttp",
+                "https://chat.sefaria.org/mcp",
             ),
         )
         self.assertEqual(sefaria.cwd, ROOT / "plugins/sefaria")
@@ -144,7 +146,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
             SMOKE_CASES["sefaria"].tool_call,
             (
                 "get_text",
-                {"reference": "Genesis 1:1", "version_language": "english"},
+                {"reference": "Genesis 1:1"},
             ),
         )
         self.assertEqual(

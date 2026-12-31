@@ -86,10 +86,10 @@ SMOKE_CASES: dict[str, SmokeCase] = {
         known_issue_canaries=(PERSEUS_ROUTING_KNOWN_ISSUE_ID,),
     ),
     "sefaria": SmokeCase(
-        expected_tools={"get_text", "text_search", "get_links_between_texts"},
+        expected_tools={"get_text", "specific_keyword_search", "semantic_search", "get_links_between_texts"},
         tool_call=(
             "get_text",
-            {"reference": "Genesis 1:1", "version_language": "english"},
+            {"reference": "Genesis 1:1"},
         ),
     ),
     "sedra": SmokeCase(
@@ -260,14 +260,14 @@ def load_plugin_connection(
             root=root,
             expand_claude_root=True,
         )
-    if transport_type == "sse":
+    if transport_type in {"http", "sse"}:
         url = server.get("url")
         if not isinstance(url, str) or not url.startswith(("http://", "https://")):
-            raise ValueError(f"plugin {plugin_id!r} has invalid generated Claude SSE URL")
+            raise ValueError(f"plugin {plugin_id!r} has invalid generated Claude remote URL")
         return ConnectionSpec(
             plugin_id=plugin_id,
             client=client,
-            transport="sse",
+            transport=transport_type,
             cwd=plugin_root.resolve(),
             url=url,
         )
@@ -534,7 +534,7 @@ def build_trace_metadata(
         }
 
     generated_transport = connection.transport if connection is not None else "stdio"
-    endpoint = connection.url if connection is not None and connection.transport == "sse" else None
+    endpoint = connection.url if connection is not None and connection.transport in {"sse", "http"} else None
     return {
         "check_id": check["id"],
         "checked_at": _iso_utc(when),
@@ -979,14 +979,18 @@ async def smoke_plugin(
                             startup_only=startup_only,
                             root=Path(root),
                         )
-        elif connection.transport == "sse":
+        elif connection.transport in {"sse", "http"}:
             if not connection.url:
-                raise ValueError(f"plugin {plugin_id!r} has incomplete SSE connection metadata")
-            try:
+                raise ValueError(f"plugin {plugin_id!r} has incomplete remote connection metadata")
+            if connection.transport == "http":
+                from mcp.client.streamable_http import streamable_http_client
+
+                remote = streamable_http_client(connection.url)
+            else:
                 from mcp.client.sse import sse_client
-            except ImportError as exc:
-                raise RuntimeError("the live smoke harness requires MCP SDK legacy SSE client support") from exc
-            async with sse_client(connection.url) as (read, write):
+
+                remote = sse_client(connection.url)
+            async with remote as (read, write):
                 async with ClientSession(read, write) as session:
                     initialize_result, tool_names, tool_name, known_issue_evidence = await _exercise_session(
                         session,

@@ -8,7 +8,7 @@ The canonical Agora registry records **client-specific generated MCP integration
 |---|---|---|---|
 | Context-Fabric | Verified path (stdio) | Verified path (stdio) | Corpora are acquired separately. Search result pagination can be truncated and CUC text-format discovery can omit sign features. |
 | Perseus | Verified path (stdio) | Verified path (stdio) | Passage retrieval and Scaife discovery work through a different path than unreliable legacy CTS metadata/navigation. |
-| Sefaria | Verified path (direct SSE) | Verified path (stdio via SSE proxy) | Duplicate version-indexed search references must not be counted as independent occurrences. |
+| Sefaria | Verified path (direct HTTP) | Verified path (stdio via HTTP proxy) | Duplicate version-indexed search references must not be counted as independent occurrences. |
 | SEDRA | Verified path (stdio) | Verified path (stdio) | A successful integration check is not a guarantee of remote service availability or a unique Syriac analysis. |
 | CAL-MCP | **Community** (generated stdio startup and discovery) | **Verified** (generated stdio, one `found` lexicon lookup) | Agora observed one Codex lookup with CAL provenance using the [pinned release](plugins/cal.md#important-limitations). |
 | ontoTF | **Experimental** (stdio, live check passed) | **Experimental** (stdio, live check passed) | A missing mapping does not mean that the category is absent from the corpus. |
@@ -38,13 +38,13 @@ A check with `kind: live` means GitHub Actions observed runtime behavior. It doe
 |---|---|---|---|
 | Context-Fabric | stdio | stdio | Claude `manifest/context-fabric-claude` + `mcp-live/context-fabric-claude`; Codex `mcp-live/context-fabric-codex` |
 | Perseus | stdio | stdio | Claude `manifest/perseus-claude` + `mcp-live/perseus-claude`; Codex `mcp-live/perseus-codex` |
-| Sefaria | **direct SSE** | **stdio-via-SSE-proxy** | Claude `manifest/sefaria-claude` + `mcp-live/sefaria-claude`; Codex `mcp-live/sefaria-codex` |
+| Sefaria | **direct HTTP** | **stdio-via-HTTP-proxy** | Claude `manifest/sefaria-claude` + `mcp-live/sefaria-claude`; Codex `mcp-live/sefaria-codex` |
 | SEDRA | stdio | stdio | Claude `manifest/sedra-claude` + `mcp-live/sedra-claude`; Codex `mcp-live/sedra-codex` |
 | CAL-MCP | stdio | stdio | Claude `manifest/cal-claude` (deterministic only); Codex `manifest/cal-codex` + `mcp-live/cal-codex` (one verified lookup). |
 | ontoTF | stdio | stdio | Experimental; `mcp-live/ontotf-claude` and `mcp-live/ontotf-codex` both passed with ontoTF 0.2.0rc1 ([run 51831341859](https://github.com/alexsosn/Agora/actions/runs/51831341859)). The registry status has not been promoted. |
 | SIMTHO-MCP | stdio | stdio | Claude `manifest/simtho-claude` (deterministic only); Codex `manifest/simtho-codex` + `mcp-live/simtho-codex` (one verified search). |
 
-The Claude Sefaria check connects to the generated direct SSE endpoint. It does not silently substitute the Codex `stdio-via-sse-proxy` bridge. Conversely, the Codex check exercises its generated proxy path.
+The Claude Sefaria check connects to the generated direct HTTP endpoint. It does not silently substitute the Codex `stdio-via-http-proxy` bridge. Conversely, the Codex check exercises its generated proxy path.
 
 The original four Claude representative-operation checks were promoted to `verified` after live workflow observations. For the pinned CAL-MCP release, the generated Codex path completed a bounded live lexicon lookup. The generated Claude path initialized and listed tools with 0.4.0. The aggregate CAL plugin status remains `community`, the weakest supported client status. For the pinned SIMTHO-MCP release, the generated Codex path completed one bounded live search; the generated Claude path is covered by deterministic launch checks only, so the aggregate SIMTHO status is also `community`. Provider health is tracked separately.
 

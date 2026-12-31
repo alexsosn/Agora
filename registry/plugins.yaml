@@ -153,18 +153,18 @@ plugins:
   upstream:
     repository: Sefaria/sefaria-mcp
     homepage: https://developers.sefaria.org/docs/the-sefaria-mcp
-    endpoint: https://mcp.sefaria.org/sse
+    endpoint: https://chat.sefaria.org/mcp
   # Only the Codex bridge is a package; the hosted server updates by itself.
   release_tracking: {mode: pypi, package: mcp-proxy, repository: sparfenyuk/mcp-proxy}
   runtime:
     mode: hosted
-    notes: Claude connects directly to Sefaria's hosted Texts MCP over SSE; Codex bridges the legacy SSE endpoint to stdio with a pinned mcp-proxy constrained to MCP SDK 1.x compatibility because current Codex plugin MCP support does not accept legacy SSE directly.
+    notes: Claude Code connects directly to https://chat.sefaria.org/mcp over Streamable HTTP. Codex launches the pinned mcp-proxy over stdio with --transport streamablehttp for the same endpoint.
     launch:
-      claude: {type: sse, url: 'https://mcp.sefaria.org/sse'}
+      claude: {type: http, url: 'https://chat.sefaria.org/mcp'}
       codex:
         type: stdio
         command: uvx
-        args: [--constraint, runtime-constraints.txt, --from, mcp-proxy==0.15.4, --with, 'mcp>=1.17,<2', mcp-proxy, 'https://mcp.sefaria.org/sse']
+        args: [--constraint, runtime-constraints.txt, --from, mcp-proxy==0.15.4, --with, 'mcp>=1.17,<2', mcp-proxy, --transport, streamablehttp, 'https://chat.sefaria.org/mcp']
         cwd: .
   data_mode: remote
   capabilities: [passage-retrieval, full-text-search, reference-resolution, linked-text-navigation, dictionary-lookup]
@@ -174,30 +174,30 @@ plugins:
     clients:
       claude:
         status: verified
-        transport: sse
+        transport: http
         checks:
         - check_id: manifest/sefaria-claude
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
-            runtime: hosted-sse
-            resolution: ['https://mcp.sefaria.org/sse']
+            runtime: hosted-http
+            resolution: ['https://chat.sefaria.org/mcp']
             environment: {kind: hosted}
         - check_id: mcp-live/sefaria-claude
           inputs: &sefaria_claude_live_inputs
             source: {repository: alexsosn/Agora, revision: self}
-            runtime: hosted-sse + python==3.13 harness
-            resolution: ['https://mcp.sefaria.org/sse', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            runtime: hosted-http + python==3.13 harness
+            resolution: ['https://chat.sefaria.org/mcp', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
             environment: {kind: hosted}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
       codex:
         status: verified
-        transport: stdio-via-sse-proxy
+        transport: stdio-via-http-proxy
         checks:
         - check_id: mcp-live/sefaria-codex
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13 + uvx
-            resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://mcp.sefaria.org/sse', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://chat.sefaria.org/mcp', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
             environment: {kind: uv-constraints, path: plugins/sefaria/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
     known_issues:
@@ -208,8 +208,7 @@ plugins:
       upstream:
       - repository: Sefaria/sefaria-mcp
     notes:
-    - 'Live Codex smoke: mcp-proxy 0.15.4, 14 tools, run 52016813793.'
-    - Claude targets Sefaria's official hosted Texts MCP directly over generated SSE while Codex uses the generated stdio proxy bridge.
+    - 'Live Codex smoke: mcp-proxy 0.15.4, 19 tools, run 52871561461.'
     - Both generated paths use the same bounded Genesis 1:1 representative-operation contract; the transports are never substituted for one another.
     - The proxy environment constrains mcp-proxy to MCP SDK 1.x to avoid its current incompatibility with MCP SDK 2.x.
 

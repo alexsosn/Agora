@@ -165,7 +165,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
             server = json.load(fh)["sefaria"]
         self.assertEqual(
             server,
-            {"type": "sse", "url": "https://mcp.sefaria.org/sse"},
+            {"type": "http", "url": "https://chat.sefaria.org/mcp"},
         )
 
     def test_sedra_claude_mcp_runs_bundled_adapter(self):
@@ -238,7 +238,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
             ],
         )
 
-    def test_sefaria_codex_mcp_bridges_legacy_sse_over_stdio(self):
+    def test_sefaria_codex_mcp_bridges_streamable_http_over_stdio(self):
         with (ROOT / "plugins/sefaria/.codex-plugin/mcp.json").open(
             "r", encoding="utf-8"
         ) as fh:
@@ -254,7 +254,9 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--with",
                 "mcp>=1.17,<2",
                 "mcp-proxy",
-                "https://mcp.sefaria.org/sse",
+                "--transport",
+                "streamablehttp",
+                "https://chat.sefaria.org/mcp",
             ],
         )
 

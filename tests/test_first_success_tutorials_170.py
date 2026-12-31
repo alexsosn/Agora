@@ -95,7 +95,7 @@ class FirstSuccessTutorialContracts(unittest.TestCase):
 
     def test_sefaria_does_not_count_version_duplicate_search_rows(self):
         body = (TUTORIALS / "sefaria.md").read_text(encoding="utf-8")
-        self.assertIn("version_language", body)
+        self.assertIn("get_english_translations", body)
         self.assertIn("duplicate", body.lower())
         self.assertIn("not", body.lower())
         self.assertIn("version", body.lower())
