@@ -1229,8 +1229,8 @@ resources:
   description: Text-Fabric conversion of the Thesaurus Linguarum Hethaeorum digitalis Hittite corpus.
   upstream:
     repository: alexsosn/TLHdig-TF
-    ref: e743127bdf2be01c4788a1e3b583f449790ec7a6
-    tf_path: tf/0.4.0
+    ref: 7881e5ead266432b07a0592977bdef0d0bb7cb1e
+    tf_path: tf/0.5.0
   release_tracking:
     mode: github-releases
     tag: tlhdig-*_tf-{version}
