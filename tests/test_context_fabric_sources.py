@@ -62,10 +62,10 @@ class PinnedGitStoreTests(unittest.TestCase):
 
 
 class PinnedCatalogTests(unittest.TestCase):
-    def test_tlhdig_follows_upstream_default_branch_and_preserves_tf_path(self):
+    def test_tlhdig_holds_previous_release_and_preserves_tf_path(self):
         catalog = Catalog.from_registry(ROOT)
         tlhdig = catalog.get("TLHdig-TF")
-        self.assertIsNone(tlhdig.ref)
+        self.assertEqual(tlhdig.ref, "e743127bdf2be01c4788a1e3b583f449790ec7a6")
         self.assertRegex(tlhdig.tf_path, r"^tf/\d+\.\d+\.\d+$")
 
     def test_translatin_is_a_collection(self):
