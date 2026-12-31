@@ -28,7 +28,7 @@ REQUIRED_SKILLS = {
         },
     },
     "sefaria": {
-        "sefaria-research": {"get_text", "text_search", "get_links_between_texts"},
+        "sefaria-research": {"get_text", "specific_keyword_search", "semantic_search", "get_links_between_texts"},
     },
     "sedra": {
         "sedra-research": {"lookup_word", "get_lexeme"},

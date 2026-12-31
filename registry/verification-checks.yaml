@@ -24,7 +24,7 @@ checks:
     kind: deterministic
     plugin: sefaria
     client: claude
-    transport: sse
+    transport: http
     evidence_level: community
     executor:
       type: unittest
@@ -138,7 +138,7 @@ checks:
     plugin: sefaria
     provider: sefaria
     client: codex
-    transport: stdio-via-sse-proxy
+    transport: stdio-via-http-proxy
     evidence_level: verified
     executor:
       type: github-actions
@@ -194,7 +194,7 @@ checks:
     plugin: sefaria
     provider: sefaria
     client: claude
-    transport: sse
+    transport: http
     evidence_level: verified
     executor:
       type: github-actions

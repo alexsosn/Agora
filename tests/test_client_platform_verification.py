@@ -71,7 +71,7 @@ PLATFORM_CHECKS = {
 CLAUDE_CHECKS = {
     "context-fabric": ("mcp-live/context-fabric-claude", "stdio"),
     "perseus": ("mcp-live/perseus-claude", "stdio"),
-    "sefaria": ("mcp-live/sefaria-claude", "sse"),
+    "sefaria": ("mcp-live/sefaria-claude", "http"),
     "sedra": ("mcp-live/sedra-claude", "stdio"),
     "ontotf": ("mcp-live/ontotf-claude", "stdio"),
 }
@@ -275,12 +275,12 @@ class ClientTransportHarnessTests(unittest.TestCase):
         self.assertEqual(sedra.transport, "stdio")
         self.assertIn(str(root / "plugins/sedra"), sedra.args)
 
-    def test_sefaria_claude_uses_generated_direct_sse_not_codex_proxy(self):
+    def test_sefaria_claude_uses_generated_direct_http_not_codex_proxy(self):
         loader = getattr(smoke, "load_plugin_connection")
         connection = loader("sefaria", client="claude")
         self.assertEqual(connection.client, "claude")
-        self.assertEqual(connection.transport, "sse")
-        self.assertEqual(connection.url, "https://mcp.sefaria.org/sse")
+        self.assertEqual(connection.transport, "http")
+        self.assertEqual(connection.url, "https://chat.sefaria.org/mcp")
         self.assertIsNone(connection.command)
         self.assertNotIn("mcp-proxy", repr(connection))
 
@@ -529,8 +529,8 @@ class CompatibilityDocumentationTests(unittest.TestCase):
             "codex",
             "intel",
             "x86_64",
-            "direct sse",
-            "stdio-via-sse-proxy",
+            "direct http",
+            "stdio-via-http-proxy",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, folded)

@@ -1,6 +1,6 @@
 {
   "sefaria": {
-    "type": "sse",
-    "url": "https://mcp.sefaria.org/sse"
+    "type": "http",
+    "url": "https://chat.sefaria.org/mcp"
   }
 }

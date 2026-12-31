@@ -11,7 +11,9 @@
         "--with",
         "mcp>=1.17,<2",
         "mcp-proxy",
-        "https://mcp.sefaria.org/sse"
+        "--transport",
+        "streamablehttp",
+        "https://chat.sefaria.org/mcp"
       ],
       "cwd": "."
     }

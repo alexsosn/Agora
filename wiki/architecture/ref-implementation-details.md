@@ -92,7 +92,7 @@ Agora launches the published upstream `perseus-mcp==1.0.2` package directly thro
 
 ### Sefaria
 
-Claude can connect directly to the official hosted Sefaria SSE endpoint. Current Codex plugin MCP configuration uses a stdio bridge through `mcp-proxy==0.12.0`. Because that proxy currently resolves an incompatible MCP SDK 2.x unless constrained, Agora explicitly pins the proxy environment to `mcp>=1.17,<2`. The current live Codex-path verification retrieves Genesis 1:1 from Sefaria.
+Claude can connect directly to the official hosted Sefaria Streamable HTTP endpoint at `https://chat.sefaria.org/mcp`. Current Codex plugin MCP configuration uses a stdio bridge through `mcp-proxy==0.15.4`. Because that proxy currently resolves an incompatible MCP SDK 2.x unless constrained, Agora explicitly pins the proxy environment to `mcp>=1.17,<2`. The current live Codex-path verification retrieves Genesis 1:1 from Sefaria.
 
 ### SEDRA
 

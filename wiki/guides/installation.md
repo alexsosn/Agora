@@ -139,7 +139,7 @@ Agora records verification per **client and transport**, rather than treating on
 
 The platform startup cells are not end-to-end Claude Code or Codex executable tests and do not make claims about ARM, Apple Silicon, or other operating systems. Deterministic checks separately validate generated configuration structure and registry bindings.
 
-See [compatibility and verification](compatibility.md) for the exact check IDs, transport differences such as Sefaria's Claude direct SSE versus Codex `stdio-via-sse-proxy`, current provider limitations, and the evidence boundaries behind each status.
+See [compatibility and verification](compatibility.md) for the exact check IDs, transport differences such as Sefaria's Claude direct HTTP versus Codex `stdio-via-http-proxy`, current provider limitations, and the evidence boundaries behind each status.
 
 These integration checks do **not** mean that every underlying scholarly resource has Verified data quality. Consult resource status and the plugin's scholarly skills before using a corpus for research conclusions.
 

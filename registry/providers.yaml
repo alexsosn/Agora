@@ -42,13 +42,13 @@ providers:
       data_mode: remote
     upstream:
       repository: Sefaria/sefaria-mcp
-      endpoint: https://mcp.sefaria.org/sse
+      endpoint: https://chat.sefaria.org/mcp
     health:
       status: observed-operational
       evidence:
         - check_id: mcp-live/sefaria-codex
       notes:
-        - A live Agora smoke has observed the hosted provider through the Codex stdio/SSE bridge; Claude and Codex integration evidence remains separate.
+        - A live Agora smoke has observed the hosted provider through the Codex stdio/HTTP bridge; Claude and Codex integration evidence remains separate.
 
   - id: sedra
     name: Beth Mardutho SEDRA IV

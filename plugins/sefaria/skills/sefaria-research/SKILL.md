@@ -30,13 +30,13 @@ Keep the exact resolved reference in your notes and in reported results.
 
 Use `get_text` for the passage itself.
 
-Specify `version_language` deliberately when the research question depends on source text versus English translation. Do not quote an English rendering as though it were the source-language wording.
+Pass only `reference` to `get_text`. Identify the language and version of each returned layer. Do not quote an English rendering as though it were the source-language wording.
 
-Use the English-translations tool when comparing available translations rather than assuming the default English version is unique or authoritative.
+Use `get_english_translations` when comparing available translations rather than assuming the default English version is unique or authoritative.
 
 ### 3. Search the library with language awareness
 
-Use `text_search` for library-wide search and the book-specific search tool when the work is already known.
+Use `specific_keyword_search` for an exact Hebrew or Aramaic term or phrase. Use `semantic_search` for a topic and `search_in_book` for a known work.
 
 The upstream Sefaria MCP documentation explicitly warns that **Hebrew/Aramaic searches are generally more reliable than English searches**, because English wording varies across translations.
 
@@ -99,7 +99,7 @@ Do not claim that a manuscript image confirms a reading unless the relevant writ
 
 Use `get_text` when you know the reference and need text.
 
-Use `text_search` when the text/reference is unknown and you are searching broadly.
+Use `semantic_search` to discover sources on a topic.
 
 Use the book-specific search when the work is known but the location is not.
 
