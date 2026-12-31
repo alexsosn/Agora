@@ -97,9 +97,7 @@ class Page(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if (
-            not self.valid()
-            or self.headers.get_all("Origin") != ["http://" + self.server.host]
-            or self.headers.get_content_type() != "application/x-www-form-urlencoded"
+            self.headers.get_content_type() != "application/x-www-form-urlencoded"
             or self.headers.get("Transfer-Encoding")
             or len(self.headers.get_all("Content-Length", [])) != 1
         ):
@@ -108,9 +106,16 @@ class Page(BaseHTTPRequestHandler):
             n = int(self.headers["Content-Length"])
             if not 0 < n <= 4096:
                 raise ValueError
-            fields = parse_qs(
-                self.rfile.read(n).decode(), max_num_fields=3, keep_blank_values=True
-            )
+            # Drain the bounded body before refusing an origin so TCP close
+            # cannot reset the response while the browser is still sending.
+            body = self.rfile.read(n)
+            if (
+                len(body) != n
+                or not self.valid()
+                or self.headers.get_all("Origin") != ["http://" + self.server.host]
+            ):
+                return self.reply(403, "Invalid session")
+            fields = parse_qs(body.decode(), max_num_fields=3, keep_blank_values=True)
         except ValueError:
             return self.reply(400, "Invalid form")
         if not self.valid() or fields.get("csrf") != [self.server.csrf]:
