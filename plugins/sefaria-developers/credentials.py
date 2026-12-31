@@ -61,7 +61,7 @@ class Page(BaseHTTPRequestHandler):
             "Content-Security-Policy",
             "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; style-src 'unsafe-inline'",
         )
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Referrer-Policy", "same-origin")
         self.end_headers()
         self.wfile.write(
             (

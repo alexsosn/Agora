@@ -19,10 +19,11 @@ class TestAuth(unittest.TestCase):
     def form(self, remove=False):
         self.url = c.start("sefaria", remove, launch=False)["url"]
         self.headers = {"Origin": self.url.rsplit("/", 1)[0]}
+        page = self.client.get(self.url)
+        # no-referrer can cause browsers to send Origin: null on POST.
+        self.assertEqual(page.headers["Referrer-Policy"], "same-origin")
         self.data = {
-            "csrf": re.search(
-                'name="csrf" value="([^"]+)', self.client.get(self.url).text
-            )[1],
+            "csrf": re.search('name="csrf" value="([^"]+)', page.text)[1],
             "action": c._active.action,
             "key": "synthetic-secret",
         }
