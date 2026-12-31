@@ -101,6 +101,7 @@ class ReleaseFrontDoorTests(unittest.TestCase):
             '"plugins/perseus/runtime-constraints.txt"',
             '"plugins/sefaria/runtime-constraints.txt"',
             '"plugins/sedra/uv.lock"',
+            '"plugins/ontotf/runtime-constraints.txt"',
             '"verification/mcp-smoke/uv.lock"',
             '"scripts/generate_marketplaces.py"',
             '"scripts/smoke_mcp_plugin.py"',
@@ -112,7 +113,7 @@ class ReleaseFrontDoorTests(unittest.TestCase):
 
         self.assertIn("workflow_dispatch:", self.live_smoke)
         self.assertIn("schedule:", self.live_smoke)
-        self.assertIn("plugin: [context-fabric, perseus, sefaria, sedra]", self.live_smoke)
+        self.assertIn("plugin: [context-fabric, perseus, sefaria, sedra, ontotf]", self.live_smoke)
         self.assertIn("--client codex", self.live_smoke)
         self.assertIn("--client claude", self.live_smoke)
         self.assertIn("local-runtime-platform:", self.live_smoke)

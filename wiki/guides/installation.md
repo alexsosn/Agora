@@ -5,7 +5,7 @@ Agora currently targets **Claude Code** and **ChatGPT/Codex**. The repository co
 - `.claude-plugin/marketplace.json`
 - `.agents/plugins/marketplace.json`
 
-The marketplace ID is `agora`. The prospective v1.1 scope offers five plugins: `context-fabric`, `perseus`, `sefaria`, `sedra` and `cal`. The published v1.0 scope had four.
+The marketplace ID is `agora`. Agora 1.1 offers seven plugins: `context-fabric`, `perseus`, `sefaria`, `sedra`, `cal`, `ontotf` and `simtho`.
 
 Client behavior changes quickly, so this document records the currently supported flows rather than inventing a common installer that neither platform provides.
 
@@ -27,6 +27,8 @@ Then install whichever Agora plugins you need:
 /plugin install sefaria@agora
 /plugin install sedra@agora
 /plugin install cal@agora
+/plugin install ontotf@agora
+/plugin install simtho@agora
 ```
 
 Run:
@@ -46,6 +48,8 @@ claude plugin install perseus@agora
 claude plugin install sefaria@agora
 claude plugin install sedra@agora
 claude plugin install cal@agora
+claude plugin install ontotf@agora
+claude plugin install simtho@agora
 ```
 
 To inspect the installed marketplace/plugin state, use `/plugin` in Claude Code. Agora skills are discovered automatically from each plugin root's `skills/<name>/SKILL.md` directories and appear under the plugin namespace.
@@ -79,16 +83,18 @@ Agora intentionally does not vendor third-party runtimes or corpora.
 The current local MCP launch configurations use `uv`/`uvx`:
 
 - Context-Fabric uses `uv run` against the bundled plugin project;
-- Perseus uses `uvx` to run pinned upstream `perseus-mcp==1.0.2`;
-- Codex's Sefaria bridge uses `uvx` with pinned `mcp-proxy==0.12.0` and its MCP-SDK compatibility constraint;
+- Perseus uses `uvx` to run a pinned upstream [`perseus-mcp`](plugins/perseus.md) release;
+- Codex's Sefaria bridge uses `uvx` with a pinned `mcp-proxy` release and its MCP-SDK compatibility constraint;
 - SEDRA uses `uv run` against the bundled adapter project;
-- CAL uses `uvx` to launch pinned `cal-mcp==0.1.0` as a local stdio server.
+- CAL uses `uvx` to launch a pinned [`cal-mcp`](plugins/cal.md) release as a local stdio server.
+- ontoTF uses `uvx` with Python 3.12 to launch a pinned [`ontotf`](plugins/ontotf.md) release from PyPI. Initial package installation needs network access; mapping lookup is local. Install Context-Fabric separately for corpus queries.
+- SIMTHO uses `uvx` to launch a pinned [`simtho-mcp`](plugins/simtho.md) release with `--live`, a native executable in a platform wheel, as a local stdio server.
 
 Install `uv` using Astral's supported installation method for your operating system if it is not already available on `PATH`.
 
 ### Python
 
-The Context-Fabric plugin currently requires Python 3.13. The SEDRA adapter and published `cal-mcp==0.1.0` require Python 3.11 or later. `uv` can manage project Python environments, but a compatible interpreter must be obtainable on the machine.
+The Context-Fabric plugin currently requires Python 3.13. The SEDRA adapter and `cal-mcp` require Python 3.11 or later. `uv` can manage project Python environments, but a compatible interpreter must be obtainable on the machine.
 
 ### Network access
 
@@ -98,16 +104,19 @@ Network access is needed for:
 - live Perseus/Scaife access;
 - Sefaria's hosted MCP endpoint;
 - SEDRA IV API lookups;
-- live Comprehensive Aramaic Lexicon (CAL) lookups from the local CAL-MCP server.
+- live Comprehensive Aramaic Lexicon (CAL) lookups from the local CAL-MCP server;
+- live SIMTHO corpus requests from the local SIMTHO-MCP server (at most six request starts per minute).
 
 Context-Fabric corpus data remains external to Agora and is acquired lazily only when selected.
 
 ## What to install for a task
 
-You do not need all five plugins for every project.
+You do not need all seven plugins for every project.
 
 - Install **Context-Fabric** for local structured querying of registered Text-Fabric corpora and collection members.
+- Install **ontoTF** alongside Context-Fabric for ontology and cross-corpus mapping discovery. See the [ontoTF walkthrough](first-success/ontotf.md); Agora-generated paths are experimental.
 - Install **CAL** to use the published CAL-MCP local stdio server for remote CAL lexical, text and bibliography research. For a bounded first use, see the [CAL lexicon walkthrough](first-success/cal.md); a successful generated Codex path is observed, while the Claude client path remains community.
+- Install **SIMTHO** for bounded live concordance, frequency, collocation, keyword and bibliographic metadata queries over Beth Mardutho's SIMTHO Syriac corpus. Enabling it opts in to live requests. For a bounded first use, see the [SIMTHO concordance walkthrough](first-success/simtho.md); a successful generated Codex path is observed for 0.4.0, while the Claude client path remains community.
 - Install **Perseus** for live Classics discovery, passage retrieval, and Scaife-backed search.
 - Install **Sefaria** for Jewish texts, translations, links/commentaries, dictionaries, topics, and manuscript resources exposed by the official Sefaria MCP.
 - Install **SEDRA** for Syriac word-form and lexeme lookup against SEDRA IV.
@@ -130,19 +139,28 @@ Agora records verification per **client and transport**, rather than treating on
 
 The platform startup cells are not end-to-end Claude Code or Codex executable tests and do not make claims about ARM, Apple Silicon, or other operating systems. Deterministic checks separately validate generated configuration structure and registry bindings.
 
-See [compatibility and verification](compatibility.md) for the exact check IDs, transport differences such as Sefaria's Claude direct SSE versus Codex `stdio-via-sse-proxy`, current provider limitations, and the evidence boundaries behind each status.
+See [compatibility and verification](compatibility.md) for the exact check IDs, transport differences such as Sefaria's Claude direct HTTP versus Codex `stdio-via-http-proxy`, current provider limitations, and the evidence boundaries behind each status.
 
 These integration checks do **not** mean that every underlying scholarly resource has Verified data quality. Consult resource status and the plugin's scholarly skills before using a corpus for research conclusions.
 
 ## Updating
 
-For Claude Code, refresh the marketplace with:
+Plugin updates do not wait for a marketplace release. A newer upstream version, a corpus entry or a fix is available as soon as it is merged into Agora. Corpora you have already downloaded stay in their own cache.
 
-```text
-/plugin marketplace update agora
+Claude Code does not update third-party marketplaces by itself unless you ask it to. Run `/plugin`, open **Marketplaces**, select `agora` and turn on auto-update. If the option is missing, automatic updates are turned off in your environment. To update by hand, refresh the marketplace and then each plugin you use:
+
+```bash
+claude plugin marketplace update agora
+claude plugin update cal@agora
 ```
 
-and reload plugins after updates when prompted.
+Inside Claude Code, `/plugin marketplace update agora` refreshes the marketplace. Reload plugins or restart after updates when prompted.
+
+For the Codex CLI:
+
+```bash
+codex plugin marketplace upgrade agora
+```
 
 For a managed ChatGPT/Codex GitHub marketplace, workspace administrators can use **Sync now** in the marketplace settings; automatic daily sync is also available for imported marketplaces.
 

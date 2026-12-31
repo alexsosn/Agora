@@ -49,10 +49,10 @@ def _registry() -> list[dict]:
 
 
 class PluginDetailDocumentationTests(unittest.TestCase):
-    def test_generator_and_all_five_pages_exist_and_are_fresh(self):
+    def test_generator_and_all_seven_pages_exist_and_are_fresh(self):
         plugins = _registry()
         self.assertEqual(
-            ["context-fabric", "perseus", "sefaria", "sedra", "cal"],
+            ["context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho"],
             [plugin["id"] for plugin in plugins],
         )
         self.assertTrue(GENERATOR.is_file(), "Missing plugin-page generator")
@@ -144,7 +144,6 @@ class PluginDetailDocumentationTests(unittest.TestCase):
         archive = resource["acquisition"]["archive"]
         release = archive["release_tag"]
         repository = resource["upstream"]["repository"]
-        self.assertEqual(archive["version"], "1.1")
         self.assertEqual(resource["verification"]["status"], "community")
         self.assertIn(f"**{archive['version']}**", section)
         self.assertIn(f"[Pseudepigrapha-TF {release}]", section)

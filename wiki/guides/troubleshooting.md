@@ -67,11 +67,11 @@ Choose the behavior you observe. Each section separates the likely cause from a 
 
 ## Search count stops at 10,000
 
-**Likely cause:** The pinned cfabric-mcp count-only search is computed after the result cache cap of 10,000, so that count can be a lower bound.
+**Likely cause:** Older cfabric-mcp releases could return the 10,000-result cache limit as the total count. In Agora’s pinned 0.1.9, `total_count` reports the number of matches while `cached_count` reports the size of the available result cache.
 
-**Safe next action:** Narrow the query or verify the intended exact aggregate with a corpus-native Text-Fabric method; do not report 10,000 as an exact total for potentially larger matches.
+**Safe next action:** Check the installed cfabric-mcp version and use `return_type="count"` for the total. If `results_truncated` is true, refine the query to inspect matches beyond the cached results. For an older installation, verify large totals with a corpus-native Text-Fabric method.
 
-**Details:** [Verified known-issue statement](compatibility.md#current-upstream-limitations) and [Context-Fabric limitations](plugins/context-fabric.md#important-limitations).
+**Details:** [Upstream count verification issue](https://github.com/alexsosn/Agora/issues/318) and [Context-Fabric limitations](plugins/context-fabric.md#important-limitations).
 
 ## CUC text formats appear missing
 

@@ -39,7 +39,7 @@ class CompatibilityDecisionFirstContracts(unittest.TestCase):
         expected = {
             "context-fabric": ("Context-Fabric", "stdio", "stdio"),
             "perseus": ("Perseus", "stdio", "stdio"),
-            "sefaria": ("Sefaria", "direct SSE", "stdio via SSE proxy"),
+            "sefaria": ("Sefaria", "direct HTTP", "stdio via HTTP proxy"),
             "sedra": ("SEDRA", "stdio", "stdio"),
         }
         for key, (name, claude, codex) in expected.items():
@@ -48,10 +48,10 @@ class CompatibilityDecisionFirstContracts(unittest.TestCase):
                 self.assertEqual(canonical["claude"]["status"], "verified")
                 self.assertEqual(canonical["codex"]["status"], "verified")
                 self.assertEqual(canonical["claude"]["transport"], {
-                    "direct SSE": "sse", "stdio": "stdio"
+                    "direct HTTP": "http", "stdio": "stdio"
                 }[claude])
                 self.assertEqual(canonical["codex"]["transport"], {
-                    "stdio via SSE proxy": "stdio-via-sse-proxy", "stdio": "stdio"
+                    "stdio via HTTP proxy": "stdio-via-http-proxy", "stdio": "stdio"
                 }[codex])
                 self.assertIn(
                     f"| {name} | Verified path ({claude}) | Verified path ({codex}) |",
@@ -84,7 +84,6 @@ class CompatibilityDecisionFirstContracts(unittest.TestCase):
         )[0]
         issue_links = {
             "sefaria/search-version-duplicates": "[Sefaria](plugins/sefaria.md)",
-            "context-fabric/search-count-cache-cap": "[Context-Fabric](plugins/context-fabric.md)",
             "context-fabric/cuc-text-format-discovery": "[Context-Fabric](plugins/context-fabric.md)",
             "perseus/legacy-cts-malformed-navigation": "[Perseus](plugins/perseus.md)",
         }
@@ -100,7 +99,6 @@ class CompatibilityDecisionFirstContracts(unittest.TestCase):
                        "mcp-live/sefaria-claude", "mcp-live/sefaria-codex",
                        "platform-startup/sedra-macos-x86-64",
                        "sefaria/search-version-duplicates",
-                       "context-fabric/search-count-cache-cap",
                        "context-fabric/cuc-text-format-discovery",
                        "perseus/legacy-cts-malformed-navigation",
                        "provider/service health", "scholarly"):

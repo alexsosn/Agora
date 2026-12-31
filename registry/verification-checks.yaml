@@ -24,7 +24,7 @@ checks:
     kind: deterministic
     plugin: sefaria
     client: claude
-    transport: sse
+    transport: http
     evidence_level: community
     executor:
       type: unittest
@@ -73,6 +73,37 @@ checks:
       job: live-cal
       matrix: {plugin: cal}
       artifact: mcp-smoke-cal
+  - id: manifest/simtho-claude
+    kind: deterministic
+    plugin: simtho
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_simtho_claude_mcp_runs_pinned_upstream_release
+  - id: manifest/simtho-codex
+    kind: deterministic
+    plugin: simtho
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_simtho_codex_mcp_runs_pinned_upstream_release
+  - id: mcp-live/simtho-codex
+    kind: live
+    plugin: simtho
+    provider: simtho
+    client: codex
+    transport: stdio
+    evidence_level: verified
+    executor:
+      type: github-actions
+      workflow: .github/workflows/simtho-mcp-smoke.yml
+      job: live-simtho
+      matrix: {plugin: simtho}
+      artifact: mcp-smoke-simtho
 
   - id: mcp-live/context-fabric-codex
     kind: live
@@ -107,7 +138,7 @@ checks:
     plugin: sefaria
     provider: sefaria
     client: codex
-    transport: stdio-via-sse-proxy
+    transport: stdio-via-http-proxy
     evidence_level: verified
     executor:
       type: github-actions
@@ -163,7 +194,7 @@ checks:
     plugin: sefaria
     provider: sefaria
     client: claude
-    transport: sse
+    transport: http
     evidence_level: verified
     executor:
       type: github-actions
@@ -331,3 +362,29 @@ checks:
       job: representative-loads
       matrix: {case: greek-known-bad, check_id: member-canary/greek-argonautica}
       artifact: context-fabric-load-greek-known-bad
+
+  - id: mcp-live/ontotf-codex
+    kind: live
+    plugin: ontotf
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: github-actions
+      workflow: .github/workflows/external-mcp-smoke.yml
+      job: live-mcp
+      matrix: {plugin: ontotf}
+      artifact: mcp-smoke-ontotf
+
+  - id: mcp-live/ontotf-claude
+    kind: live
+    plugin: ontotf
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: github-actions
+      workflow: .github/workflows/external-mcp-smoke.yml
+      job: claude-live-mcp
+      matrix: {plugin: ontotf}
+      artifact: mcp-smoke-ontotf-claude

@@ -1,5 +1,7 @@
 # Agora
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25642415.svg)](https://doi.org/10.5281/zenodo.25642415)
+
 <p align="center">
   <img src="assets/agora-logo.png" alt="Agora logo" width="360">
 </p>
@@ -8,13 +10,15 @@
 
 It lets Claude Code and ChatGPT/Codex use research tools for Biblical Studies, Classics, Syriac, Ugaritic, Hittite, and related fields without requiring every resource to use the same backend or corpus format.
 
-The prospective Agora v1.1 marketplace includes five plugin families (the published v1.0 scope contained four):
+Agora 1.1 includes seven plugin families:
 
 - **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** — structured local querying of registered Text-Fabric corpora, including BHSA, Ugaritic and Hittite corpora, and large Greek collections.
 - **[Perseus](wiki/guides/plugins/perseus.md)** — live Perseus/Scaife text discovery, passage retrieval, and full-text search.
 - **[Sefaria](wiki/guides/plugins/sefaria.md)** — Jewish texts, translations, links and commentaries, dictionaries, topics, and manuscript resources through the official Sefaria MCP.
 - **[SEDRA](wiki/guides/plugins/sedra.md)** — Syriac word-form and lexeme lookup against SEDRA IV.
 - **[CAL](wiki/guides/plugins/cal.md)** — lexicon, texts and bibliography through the locally installed CAL-MCP and remote Comprehensive Aramaic Lexicon.
+- **[ontoTF](wiki/guides/plugins/ontotf.md)** — reviewed ontology and cross-corpus mapping discovery alongside Context-Fabric (experimental).
+- **[SIMTHO](wiki/guides/plugins/simtho.md)** — concordance, frequency, collocations, keyword comparison and bibliographic metadata over Beth Mardutho's SIMTHO Syriac corpus through the locally installed SIMTHO-MCP.
 
 Agora plugins can also include **scholarly skills**: source-specific guidance that tells the agent how to interpret corpus features, avoid common mistakes, and produce more reproducible research queries.
 
@@ -53,6 +57,8 @@ Inside Claude Code:
 /plugin install sefaria@agora
 /plugin install sedra@agora
 /plugin install cal@agora
+/plugin install ontotf@agora
+/plugin install simtho@agora
 /reload-plugins
 ```
 
@@ -79,9 +85,9 @@ codex plugin marketplace add /absolute/path/to/Agora
 codex plugin add context-fabric@agora
 ```
 
-Replace `context-fabric` with `perseus`, `sefaria`, `sedra`, or `cal` as needed.
+Replace `context-fabric` with `perseus`, `sefaria`, `sedra`, `cal`, `ontotf`, or `simtho` as needed.
 
-Most local launch paths use [`uv`](https://docs.astral.sh/uv/). Context-Fabric currently requires Python 3.13; the SEDRA adapter and CAL-MCP require Python 3.11 or later.
+Most local launch paths use [`uv`](https://docs.astral.sh/uv/). Context-Fabric currently requires Python 3.13; the SEDRA adapter and CAL-MCP require Python 3.11 or later; the ontoTF launch uses Python 3.12.
 
 See the [full installation guide](wiki/guides/installation.md) for prerequisites, updating/removal, Context-Fabric cache management, troubleshooting, and platform details. See the [compatibility and verification guide](wiki/guides/compatibility.md) for the exact Claude Code, Codex, transport, and platform evidence Agora currently claims.
 
@@ -113,6 +119,8 @@ For the complete CAL first lookup procedure, see the [CAL first-success guide](w
 
 For corpus research, Agora's bundled skills encourage the agent to inspect the selected resource's schema, annotation conventions, and limitations before interpreting results.
 
+For cross-corpus mapping discovery, install ontoTF alongside Context-Fabric and try the [ontoTF first-success guide](wiki/guides/first-success/ontotf.md).
+
 ## Choosing a plugin
 
 | Research task | Plugin |
@@ -124,6 +132,8 @@ For corpus research, Agora's bundled skills encourage the agent to inspect the s
 | Jewish texts, translations, commentaries, dictionaries | **[Sefaria](wiki/guides/plugins/sefaria.md)** |
 | Syriac word and lexeme lookup | **[SEDRA](wiki/guides/plugins/sedra.md)** |
 | CAL Aramaic lexical forms, passages and bibliography | **[CAL](wiki/guides/plugins/cal.md)** |
+| Ontology mapping and cross-corpus category discovery | **[ontoTF](wiki/guides/plugins/ontotf.md)** with Context-Fabric for corpus queries |
+| SIMTHO Syriac corpus concordance, frequency and source metadata | **[SIMTHO](wiki/guides/plugins/simtho.md)** |
 
 Agora is designed to add more scholarly tools and services without forcing them into Text-Fabric or any other single data model.
 
@@ -144,6 +154,12 @@ For research use, start with the [Researcher user guide](wiki/guides/README.md).
 - [Context-Fabric cache and cold-load safety](wiki/guides/context-fabric-cache.md)
 
 Project architecture, release history, backlog, and review records remain available through the [project wiki index](wiki/README.md). Contributors should use [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Citing Agora
+
+To cite Agora, use **Cite this repository** on GitHub, which reads [CITATION.cff](CITATION.cff). Its DOI, [10.5281/zenodo.25642415](https://doi.org/10.5281/zenodo.25642415), always leads to the latest release. To cite the exact version you used, take its DOI from the Zenodo page; for Agora 1.1.0 it is [10.5281/zenodo.25642416](https://doi.org/10.5281/zenodo.25642416).
+
+Cite your sources separately: the upstream plugin, the corpus or edition, and the service that supplied the data. Each [plugin page](wiki/guides/README.md#browse-plugins) links to its upstream project and records its licensing. For a reproducible result, also record the plugin version and the source revision or retrieval time that the tools report.
 
 ## Contributing
 

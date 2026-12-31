@@ -9,7 +9,7 @@ from scripts import generate_plugin_docs
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "wiki/guides/README.md"
 TUTORIALS = ROOT / "wiki/guides/first-success"
-PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal")
+PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho")
 REQUIRED = {
     "context-fabric": (
         "describe_available_corpus", "prepare_corpus", "load_corpus",
@@ -28,11 +28,16 @@ REQUIRED = {
         "word-form", "lexeme", "ambig",
     ),
     "cal": ("cal_lexicon_lookup", "br N", "found", "provenance", "429"),
+    "ontotf": (
+        "ontotf_list_corpora", "ontotf_find_by_target", "olia.owl#Noun",
+        "extrabiblical", "revision", "experimental",
+    ),
+    "simtho": ("simtho_search", "simtho_hit_metadata", "ܕܪܕ", "token_position", "--live", "429"),
 }
 
 
 class FirstSuccessTutorialContracts(unittest.TestCase):
-    def test_five_bounded_guides_have_findable_entrypoints_and_generators_agree(self):
+    def test_bounded_guides_have_findable_entrypoints_and_generators_agree(self):
         landing = GUIDE.read_text(encoding="utf-8")
         self.assertEqual({f"{p}.md" for p in PLUGINS},
                          {p.name for p in TUTORIALS.glob("*.md")})
@@ -61,6 +66,7 @@ class FirstSuccessTutorialContracts(unittest.TestCase):
         cal = next(row for row in plugins if row["id"] == "cal")
         body = (TUTORIALS / "cal.md").read_text(encoding="utf-8")
         self.assertEqual("verified", cal["verification"]["clients"]["codex"]["status"])
+        self.assertIn("../plugins/cal.md#important-limitations", body)
         self.assertEqual("community", cal["verification"]["clients"]["claude"]["status"])
         self.assertEqual("community", cal["verification"]["status"])
         self.assertIn("Codex", body)
@@ -89,7 +95,7 @@ class FirstSuccessTutorialContracts(unittest.TestCase):
 
     def test_sefaria_does_not_count_version_duplicate_search_rows(self):
         body = (TUTORIALS / "sefaria.md").read_text(encoding="utf-8")
-        self.assertIn("version_language", body)
+        self.assertIn("get_english_translations", body)
         self.assertIn("duplicate", body.lower())
         self.assertIn("not", body.lower())
         self.assertIn("version", body.lower())

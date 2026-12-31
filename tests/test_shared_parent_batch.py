@@ -72,9 +72,10 @@ class SharedParentBatchRed4a(unittest.TestCase):
                       "output": {"composition": {"kind": "feature-module", "parent": "cuc",
                                                 "compatibility": {"parent_versions": ["0.2.8"]}}}},
             )
-        def resolve(spec, fake, requested_version):
+        def resolve(spec, fake, requested_version, required_parent_revision):
             self.assertIs(fake, resolver)
             self.assertEqual(requested_version, "0.2.8")
+            self.assertEqual(required_parent_revision, REVISION)
             state["prepare"] += 1
             return bind
         def execute(**kwargs):
@@ -217,10 +218,10 @@ class SharedParentBatchRed4a(unittest.TestCase):
             plans["module-b"].parent_id = "bhsa"
             plans["module-b"].version = "2021"
             plans["module-b"].parent_revision = "b" * 40
-            def resolution(spec, fake, *, requested_version):
+            def resolution(spec, fake, *, requested_version, required_parent_revision):
                 if requested_version == "2021":
                     raise ValueError("second parent snapshot unavailable")
-                return resolve(spec, fake, requested_version)
+                return resolve(spec, fake, requested_version, required_parent_revision)
             with (
                 mock.patch.object(compose, "_bundled_context_fabric_resolver", return_value=resolver),
                 mock.patch.object(compose, "_candidate_versions_for_request",
@@ -270,11 +271,20 @@ class SharedParentBatchRed4a(unittest.TestCase):
             revision = subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], cwd=upstream, text=True
             ).strip()
+            newer = upstream / "tf" / "0.4.0"
+            newer.mkdir()
+            for name, content in tf_warp.items():
+                (newer / name).write_text(content, encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=upstream, check=True)
+            subprocess.run(["git", "commit", "-qm", "promoted default"], cwd=upstream, check=True)
+            latest = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=upstream, text=True
+            ).strip()
             resources = [ResourceSpec(
                 id="cuc", name="Synthetic CUC", plugin="context-fabric",
                 provider="context-fabric", kind="corpus", repository=str(upstream),
-                languages=("ugaritic",), disciplines=(), ref=revision,
-                tf_path="tf/0.2.8",
+                languages=("ugaritic",), disciplines=(), ref=latest,
+                tf_path="tf/0.4.0",
             )]
             for mod in ("module-a", "module-b"):
                 resources.append(ResourceSpec(
@@ -322,7 +332,8 @@ class SharedParentBatchRed4a(unittest.TestCase):
                                   return_value=("cuc", {"0.2.8"})),
                 mock.patch.object(compose, "_plan_requested_feature_module",
                                   side_effect=lambda **kw: plans[kw["module_id"]]),
-                mock.patch.object(resolver, "prepare", wraps=resolver.prepare) as prep,
+                mock.patch.object(resolver, "prepare_required_parent",
+                                  wraps=resolver.prepare_required_parent) as prep,
                 mock.patch.object(store, "acquire_cache_lease",
                                   wraps=store.acquire_cache_lease) as lease,
                 mock.patch.object(registered, "materialize_registered",
@@ -332,6 +343,8 @@ class SharedParentBatchRed4a(unittest.TestCase):
                 self.assertEqual(prep.call_count, 1)
                 self.assertEqual(lease.call_count, 1)
             self.assertEqual(set(outputs), {"module-a", "module-b"})
+            self.assertEqual(resolver.prepare("cuc").source_revision, latest)
+            self.assertEqual(resolver.prepare("cuc").version, "0.4.0")
             composed = resolver.prepare_with_modules(
                 "cuc", version="0.2.8", modules=["module-a", "module-b"]
             )

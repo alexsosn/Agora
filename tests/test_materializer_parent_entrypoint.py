@@ -25,8 +25,14 @@ class TrustedBundledResolverRed3dTests(unittest.TestCase):
             self.assertTrue(callable(factory), "RED3d: bundled resolver factory missing")
             resolver = factory(cache_dir=cache)
             self.assertEqual(resolver.catalog.get("cuc").kind, "corpus")
-            self.assertEqual(resolver.catalog.get("cuc").ref, "0408967b1808c1f22c69e299d302b1e7b5e26354")
-            self.assertEqual(resolver.catalog.get("cuc").tf_path, "tf/0.2.8")
+            # The bundled catalog carries the canonical default CUC pin;
+            # the Burns module binds its own v0.2.8 parent revision separately.
+            from agora_context_fabric.catalog import Catalog  # the resolver sets its path
+
+            canonical = Catalog.from_registry(ROOT).get("cuc")
+            self.assertRegex(canonical.ref, r"^[0-9a-f]{40}$")
+            self.assertEqual(resolver.catalog.get("cuc").ref, canonical.ref)
+            self.assertEqual(resolver.catalog.get("cuc").tf_path, canonical.tf_path)
             self.assertEqual(resolver.store.cache_dir, cache.resolve())
 
     def test_facade_signature_exposes_no_resolver_catalog_plugin_root_or_parent_path(self):

@@ -28,7 +28,7 @@ class TruthfulReleaseCapabilityTests(unittest.TestCase):
             "sefaria/search-version-duplicates",
             _known_issue_ids(plugins["sefaria"]),
         )
-        self.assertIn(
+        self.assertNotIn(
             "context-fabric/search-count-cache-cap",
             _known_issue_ids(plugins["context-fabric"]),
         )
@@ -69,7 +69,6 @@ class TruthfulReleaseCapabilityTests(unittest.TestCase):
         guide = (ROOT / "wiki/guides/compatibility.md").read_text(encoding="utf-8")
         for issue_id in (
             "sefaria/search-version-duplicates",
-            "context-fabric/search-count-cache-cap",
             "context-fabric/cuc-text-format-discovery",
             "perseus/legacy-cts-malformed-navigation",
         ):

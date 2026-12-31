@@ -1,6 +1,5 @@
 {
   "name": "sefaria",
-  "version": "1.1.0",
   "description": "Search and retrieve Jewish texts and linked resources through the official Sefaria Texts MCP.",
   "author": {
     "name": "Agora contributors",

@@ -94,20 +94,29 @@ def main() -> None:
         service = ContextFabricService(catalog, resolver, corpus_manager)
         module_repo, revision = resolver._repo(resource)
         inspect_source(module_repo, revision, store)
-        parent_prepare = service.prepare(PARENT, source_mode="require-fresh")
+        assert catalog.get(PARENT).ref is None
+        default = service.prepare(PARENT, source_mode="require-fresh")
+        assert not default["modules"]
+        scoped = service.prepare(PARENT, version="2.8", modules=[MODULE],
+                                 source_mode="require-fresh")
+        assert scoped["source_revision"] == PIN
+        parent_prepare = service.prepare(PARENT, version="2.8", source_revision=PIN,
+                                         source_mode="offline")
         assert parent_prepare["source_revision"] == PIN
         assert parent_prepare["version"] == "2.8"
+        assert service.prepare(PARENT, source_mode="offline")["source_revision"] == default["source_revision"]
         parent_path = Path(parent_prepare["path"])
         parent_warp = {name: (parent_path / name).read_bytes()
                        for name in ("otype.tf", "oslots.tf")}
-        first = service.load(PARENT, features=["morph", "qere"], source_mode="offline")
+        first = service.load(PARENT, version="2.8", source_revision=PIN,
+                             features=["morph", "qere"], source_mode="offline")
         try:
             assert first["source_revision"] == PIN
             alone = inspect_api(corpus_manager.get_api(first["logical_name"]), module=False)
         finally:
             service.unload(first["logical_name"])
         second = service.load(
-            PARENT, modules=[MODULE], source_mode="offline",
+            PARENT, version="2.8", modules=[MODULE], source_mode="offline",
             features=["morph", "qere", *sorted(name[:-3] for name in FEATURES)],
         )
         try:

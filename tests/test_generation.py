@@ -7,6 +7,7 @@ from pathlib import Path
 
 import yaml
 
+from scripts.check_plugin_releases import tracked_pins
 from scripts.generate_marketplaces import (
     ROOT,
     check_outputs,
@@ -14,7 +15,12 @@ from scripts.generate_marketplaces import (
     render_outputs,
 )
 
-PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal")
+PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho")
+PINS = {
+    plugin_id: f"{pin.requirement}=={pin.version}"
+    for plugin_id, pin in tracked_pins(ROOT).items()
+}
+CAL_PIN = (ROOT / "plugins/cal/runtime-constraints.txt").read_text(encoding="utf-8").strip()
 
 
 class MarketplaceGenerationTests(unittest.TestCase):
@@ -39,6 +45,18 @@ class MarketplaceGenerationTests(unittest.TestCase):
 
     def test_committed_artifacts_are_fresh(self):
         self.assertEqual(check_outputs(), [])
+
+    def test_codex_manifests_reference_packaged_icons(self):
+        outputs = render_outputs()
+        for plugin_id in PLUGIN_IDS:
+            with self.subTest(plugin=plugin_id):
+                plugin_root = ROOT / "plugins" / plugin_id
+                interface = json.loads(
+                    outputs[plugin_root / ".codex-plugin/plugin.json"]
+                )["interface"]
+                self.assertEqual(interface["logo"], "./assets/icon.png")
+                self.assertEqual(interface["composerIcon"], interface["logo"])
+                self.assertTrue((plugin_root / interface["logo"]).is_file())
 
     def test_marketplaces_follow_release_plugin_order(self):
         with (ROOT / "registry/v1.1.yaml").open("r", encoding="utf-8") as fh:
@@ -133,7 +151,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.0.2",
+                PINS["perseus"],
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -147,7 +165,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
             server = json.load(fh)["sefaria"]
         self.assertEqual(
             server,
-            {"type": "sse", "url": "https://mcp.sefaria.org/sse"},
+            {"type": "http", "url": "https://chat.sefaria.org/mcp"},
         )
 
     def test_sedra_claude_mcp_runs_bundled_adapter(self):
@@ -213,14 +231,14 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.0.2",
+                PINS["perseus"],
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
             ],
         )
 
-    def test_sefaria_codex_mcp_bridges_legacy_sse_over_stdio(self):
+    def test_sefaria_codex_mcp_bridges_streamable_http_over_stdio(self):
         with (ROOT / "plugins/sefaria/.codex-plugin/mcp.json").open(
             "r", encoding="utf-8"
         ) as fh:
@@ -232,11 +250,13 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "mcp-proxy==0.12.0",
+                PINS["sefaria"],
                 "--with",
                 "mcp>=1.17,<2",
                 "mcp-proxy",
-                "https://mcp.sefaria.org/sse",
+                "--transport",
+                "streamablehttp",
+                "https://chat.sefaria.org/mcp",
             ],
         )
 
@@ -264,7 +284,7 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
                 "--from",
-                "cal-mcp==0.1.0",
+                CAL_PIN,
                 "cal-mcp",
             ],
         )
@@ -282,8 +302,45 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "cal-mcp==0.1.0",
+                CAL_PIN,
                 "cal-mcp",
+            ],
+        )
+
+    def test_simtho_claude_mcp_runs_pinned_upstream_release(self):
+        with (ROOT / "plugins/simtho/.claude-plugin/mcp.json").open(
+            "r", encoding="utf-8"
+        ) as fh:
+            server = json.load(fh)["simtho"]
+        self.assertEqual(server["command"], "uvx")
+        self.assertEqual(
+            server["args"],
+            [
+                "--constraint",
+                "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
+                "--from",
+                PINS["simtho"],
+                "simtho-mcp",
+                "--live",
+            ],
+        )
+
+    def test_simtho_codex_mcp_runs_pinned_upstream_release(self):
+        with (ROOT / "plugins/simtho/.codex-plugin/mcp.json").open(
+            "r", encoding="utf-8"
+        ) as fh:
+            server = json.load(fh)["mcpServers"]["simtho"]
+        self.assertEqual(server["command"], "uvx")
+        self.assertEqual(server["cwd"], ".")
+        self.assertEqual(
+            server["args"],
+            [
+                "--constraint",
+                "runtime-constraints.txt",
+                "--from",
+                PINS["simtho"],
+                "simtho-mcp",
+                "--live",
             ],
         )
 
@@ -291,7 +348,8 @@ class MarketplaceGenerationTests(unittest.TestCase):
         with (ROOT / "plugins/context-fabric/pyproject.toml").open("rb") as fh:
             project = tomllib.load(fh)["project"]
         self.assertEqual(project["requires-python"], ">=3.13")
-        self.assertIn("cfabric-mcp==0.1.7", project["dependencies"])
+        self.assertIn("cfabric-mcp==0.1.9", project["dependencies"])
+        self.assertIn("context-fabric==0.5.8", project["dependencies"])
         self.assertIn("PyYAML>=6.0,<7", project["dependencies"])
         self.assertEqual(
             project["scripts"]["agora-context-fabric-mcp"],

@@ -8,7 +8,7 @@ Open the installed **Sefaria** plugin. It queries the hosted Sefaria service; no
 
 Ask the agent: “Retrieve Genesis 1:1 in Hebrew and English, then show one classical commentary linked to this verse if the service supplies it. Cite the versions and reference.”
 
-1. Call `get_text` for **Genesis 1:1** in the Hebrew source layer and again for English, choosing `version_language` intentionally rather than treating a default translation as uniquely authoritative.
+1. Call `get_text` with `reference="Genesis 1:1"`. Distinguish the Hebrew source from the English translation. Use `get_english_translations` to check available versions.
 2. Use `get_links_between_texts` (or the service's linked-text workflow) for this reference. Inspect any returned relation and select at most one actual commentary link. If no link is returned, say so without inventing one.
 3. Retrieve or inspect the selected commentary only if the service actually exposes it. Clearly label source text, translation and commentary as distinct textual layers.
 

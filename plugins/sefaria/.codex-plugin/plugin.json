@@ -26,6 +26,8 @@
     "longDescription": "Search and retrieve Jewish texts and linked resources through the official Sefaria Texts MCP.",
     "developerName": "Agora contributors",
     "category": "Education & Research",
-    "websiteURL": "https://github.com/alexsosn/Agora"
+    "websiteURL": "https://github.com/alexsosn/Agora",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
   }
 }

@@ -86,15 +86,26 @@ SMOKE_CASES: dict[str, SmokeCase] = {
         known_issue_canaries=(PERSEUS_ROUTING_KNOWN_ISSUE_ID,),
     ),
     "sefaria": SmokeCase(
-        expected_tools={"get_text", "text_search", "get_links_between_texts"},
+        expected_tools={"get_text", "specific_keyword_search", "semantic_search", "get_links_between_texts"},
         tool_call=(
             "get_text",
-            {"reference": "Genesis 1:1", "version_language": "english"},
+            {"reference": "Genesis 1:1"},
         ),
     ),
     "sedra": SmokeCase(
         expected_tools={"lookup_word", "get_lexeme"},
         tool_call=("lookup_word", {"query": "ܐܒܪܐ"}),
+    ),
+    "ontotf": SmokeCase(
+        expected_tools={
+            "ontotf_list_corpora", "ontotf_browse_mappings", "ontotf_map_native",
+            "ontotf_find_by_target", "ontotf_correspondences",
+        },
+        tool_call=("ontotf_find_by_target", {
+            "target": "http://purl.org/olia/olia.owl#Noun",
+            "corpus": "extrabiblical", "corpus_version": "0.2",
+            "kind": "value", "limit": 1,
+        }),
     ),
     "cal": SmokeCase(
         expected_tools={
@@ -102,8 +113,22 @@ SMOKE_CASES: dict[str, SmokeCase] = {
             "cal_text_page",
             "cal_token_analysis",
             "cal_bibliography_lemma",
+            "cal_bibliography_recent",
+            "cal_convert_script",
         },
         tool_call=("cal_lexicon_lookup", {"query": "br", "lemma_key": "br N"}),
+    ),
+    "simtho": SmokeCase(
+        expected_tools={
+            "simtho_status",
+            "simtho_search",
+            "simtho_search_cql",
+            "simtho_hit_metadata",
+            "simtho_get_context",
+            "sedra_lookup_word",
+            "sedra_match_cal_entry",
+        },
+        tool_call=("simtho_search", {"text": "ܕܪܕ", "kind": "word", "page_size": 1}),
     ),
 }
 
@@ -235,14 +260,14 @@ def load_plugin_connection(
             root=root,
             expand_claude_root=True,
         )
-    if transport_type == "sse":
+    if transport_type in {"http", "sse"}:
         url = server.get("url")
         if not isinstance(url, str) or not url.startswith(("http://", "https://")):
-            raise ValueError(f"plugin {plugin_id!r} has invalid generated Claude SSE URL")
+            raise ValueError(f"plugin {plugin_id!r} has invalid generated Claude remote URL")
         return ConnectionSpec(
             plugin_id=plugin_id,
             client=client,
-            transport="sse",
+            transport=transport_type,
             cwd=plugin_root.resolve(),
             url=url,
         )
@@ -509,7 +534,7 @@ def build_trace_metadata(
         }
 
     generated_transport = connection.transport if connection is not None else "stdio"
-    endpoint = connection.url if connection is not None and connection.transport == "sse" else None
+    endpoint = connection.url if connection is not None and connection.transport in {"sse", "http"} else None
     return {
         "check_id": check["id"],
         "checked_at": _iso_utc(when),
@@ -824,6 +849,18 @@ async def _exercise_session(
             raise RuntimeError(f"{plugin_id} live tool {tool_name!r} returned an MCP error: {result}")
         if not _tool_has_payload(result):
             raise RuntimeError(f"{plugin_id} live tool {tool_name!r} returned no payload")
+        if plugin_id == "ontotf":
+            value = _json_object_from_tool_result(
+                result, plugin_id=plugin_id, tool_name=tool_name
+            )
+            rows = value.get("mappings")
+            if not isinstance(rows, list) or not rows or not isinstance(rows[0], Mapping):
+                raise RuntimeError("ontoTF representative lookup returned no mapping")
+            row = rows[0]
+            if (row.get("corpus") != "extrabiblical" or row.get("corpus_version") != "0.2"
+                    or row.get("target") != arguments["target"]
+                    or not row.get("evidence") or row.get("scope") != "category"):
+                raise RuntimeError("ontoTF representative mapping lacks requested source or evidence")
         if plugin_id == "cal":
             value = _json_object_from_tool_result(
                 result, plugin_id=plugin_id, tool_name=tool_name
@@ -922,10 +959,15 @@ async def smoke_plugin(
         if connection.transport == "stdio":
             if connection.command is None or connection.cwd is None:
                 raise ValueError(f"plugin {plugin_id!r} has incomplete stdio connection metadata")
+            child_env = connection.env
+            smoke_budget = os.environ.get("CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS")
+            if plugin_id == "cal" and smoke_budget is not None:
+                # The SDK only inherits a small set of environment variables.
+                child_env = {**(child_env or {}), "CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS": smoke_budget}
             server_params = StdioServerParameters(
                 command=connection.command,
                 args=list(connection.args),
-                env=connection.env,
+                env=child_env,
             )
             with _working_directory(connection.cwd):
                 async with stdio_client(server_params) as (read, write):
@@ -937,14 +979,18 @@ async def smoke_plugin(
                             startup_only=startup_only,
                             root=Path(root),
                         )
-        elif connection.transport == "sse":
+        elif connection.transport in {"sse", "http"}:
             if not connection.url:
-                raise ValueError(f"plugin {plugin_id!r} has incomplete SSE connection metadata")
-            try:
+                raise ValueError(f"plugin {plugin_id!r} has incomplete remote connection metadata")
+            if connection.transport == "http":
+                from mcp.client.streamable_http import streamable_http_client
+
+                remote = streamable_http_client(connection.url)
+            else:
                 from mcp.client.sse import sse_client
-            except ImportError as exc:
-                raise RuntimeError("the live smoke harness requires MCP SDK legacy SSE client support") from exc
-            async with sse_client(connection.url) as (read, write):
+
+                remote = sse_client(connection.url)
+            async with remote as (read, write):
                 async with ClientSession(read, write) as session:
                     initialize_result, tool_names, tool_name, known_issue_evidence = await _exercise_session(
                         session,

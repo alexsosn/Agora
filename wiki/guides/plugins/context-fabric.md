@@ -16,7 +16,7 @@ Browse the [generated scholarly resource catalog](../resources.md) for registere
 
 ## What connects or runs
 
-Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.7; corpora remain external and are materialized only when selected.
+Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.9 with the Context-Fabric 0.5.8 Python engine; corpora remain external and are materialized only when selected.
 
 ## Local and remote behavior
 
@@ -85,7 +85,7 @@ prepare_corpus(resource_id="bhsa", version="2021", modules=["bhsa-cantillation-t
 load_corpus(resource_id="bhsa", version="2021", modules=["bhsa-cantillation-trees"], features=["g_cons", "cantillation_system", "cantillation_depth", "cantillation_alignment"])
 ```
 
-Inspect the loaded schema and actual feature values before interpreting them. The live 10 October 2026 acceptance verified BHSA Genesis 1:1 words and cantillation `system=prose`, `depth=2`, and `alignment=exact` on BHSA verse node `1414389`; these are representative checks, **not** an audit of all verse alignments. The module's `sources.json` records the BHSA source commit `4db00e2157915495e1a4d3d57e41223df24775da`; the tested module source revision is `445413fa5267b5c1c637d523f07f8a4cf0b3dded`. Registry acquisition currently follows upstream refs, so review the resolved `source_revision` fields on each load; the version label alone does not establish node identity when upstream changes.
+Inspect the loaded schema and actual feature values before interpreting them. The live 10 October 2026 acceptance verified BHSA Genesis 1:1 words and cantillation `system=prose`, `depth=2`, and `alignment=exact` on BHSA verse node `1414389`; these are representative checks, **not** an audit of all verse alignments. The module's `sources.json` records the BHSA source commit `4db00e2157915495e1a4d3d57e41223df24775da`; the tested module source revision is `445413fa5267b5c1c637d523f07f8a4cf0b3dded`. Agora now pins the module to [v0.1.0](https://github.com/alexsosn/BHSA-cantillation-trees/releases/tag/v0.1.0). Selecting this module requires its exact parent revision independently of the default BHSA revision. Check the resolved parent and module `source_revision` values before comparing node IDs or feature values.
 
 The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cantillation feature files declare **CC BY 4.0** and cite MorphHB provenance. Preserve attribution, source revisions, and the rights of *each* layer; loading the module does not relax the BHSA noncommercial restriction. The acceptance workflow downloads source data into runner-local caches and does not distribute converted corpora.
 
@@ -97,8 +97,7 @@ For the PTHU Greek collection, members marked `context-fabric/duplicate-structur
 
 Registered plugin-level advisories:
 
-- `context-fabric/search-count-cache-cap` — cfabric-mcp 0.1.7 truncates cached search results at 10,000 before deriving return_type=count, so a reported count of 10,000 is only a lower bound for larger result sets.
-- `context-fabric/cuc-text-format-discovery` — cfabric-mcp 0.1.7 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
+- `context-fabric/cuc-text-format-discovery` — cfabric-mcp 0.1.9 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
 
 ## Disk, memory, and network
 
@@ -117,7 +116,7 @@ These fields describe the plugin/software/service boundary. Corpus, edition, ann
 
 Start from [symptom-based troubleshooting](../troubleshooting.md), with [compatibility and known limitations](../compatibility.md#current-upstream-limitations) for client and upstream boundaries.
 
-If a corpus load stalls, see [cold-load recovery](../troubleshooting.md#corpus-acquisition-or-compilation-appears-stuck); for result interpretation, see the [10,000-count cap](../troubleshooting.md#search-count-stops-at-10000) and [CUC text-format discovery](../troubleshooting.md#cuc-text-formats-appear-missing).
+If a corpus load stalls, see [cold-load recovery](../troubleshooting.md#corpus-acquisition-or-compilation-appears-stuck); for result interpretation, see the [search count and result cache](../troubleshooting.md#search-count-stops-at-10000) and [CUC text-format discovery](../troubleshooting.md#cuc-text-formats-appear-missing).
 
 ## Upstream
 

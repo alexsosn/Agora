@@ -40,9 +40,15 @@ class SemanticExpectation:
     expected: str
 
 
+CUC_REVISION = next(
+    item for item in yaml.safe_load(
+        (ROOT / "registry/resources.yaml").read_text(encoding="utf-8")
+    )["resources"] if item["id"] == "cuc"
+)["upstream"]["ref"]
 LOAD_CASES = {
     "bhsa": LoadCase("bhsa", ("g_cons", "sp")),
-    "cuc": LoadCase("cuc", ("sign", "usign")),
+    "cuc": LoadCase("cuc", ("sign", "usign"),
+                    expected_parent_revision=CUC_REVISION),
     "greek-iliad": LoadCase(
         "greek_literature",
         ("orig", "main"),
@@ -66,7 +72,7 @@ LOAD_CASES = {
         modules=("bhsa-cantillation-trees",), version="2021",
         # Exactly the recorded source commits from upstream sources.json.
         expected_parent_revision="4db00e2157915495e1a4d3d57e41223df24775da",
-        expected_module_revision="445413fa5267b5c1c637d523f07f8a4cf0b3dded",
+        expected_module_revision="8ce0eba93ec71dd95f34136d536ec6c4da325b0d",
     ),
 }
 
@@ -88,10 +94,12 @@ SEMANTIC_EXPECTATIONS = {
         SemanticExpectation("sp", 1, "prep"),
         SemanticExpectation("sp", 2, "subs"),
     ),
-    # CUC 0.2.8: the first encoded Ugaritic sign is ḥ / U+10388.
+    # CUC: opening editorial ellipsis, then n / U+10390.
     "cuc": (
-        SemanticExpectation("sign", 1, "ḥ"),
-        SemanticExpectation("usign", 1, "𐎈"),
+        SemanticExpectation("sign", 1, "…"),
+        SemanticExpectation("usign", 1, "…"),
+        SemanticExpectation("sign", 2, "n"),
+        SemanticExpectation("usign", 2, "𐎐"),
     ),
     # PThU Iliad member: orig preserves source formatting while main is the
     # normalized text feature; both identify the first word of Iliad 1.1.

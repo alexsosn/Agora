@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/coptic-registered-full-source.yml"
 ACCEPTANCE = ROOT / "tests/live_issue214_full_coptic.py"
-UPSTREAM_COMMIT = "3ac067f1709a0012daf39ea8da2fac79980176a5"
+UPSTREAM_COMMIT = "6fb51458e7156dd5387c2b2dca207aac1692e4d0"
 
 
 class RegisteredCopticFullSourceAcceptanceContract(unittest.TestCase):
@@ -77,6 +77,35 @@ class RegisteredCopticFullSourceAcceptanceContract(unittest.TestCase):
         self.assertIn("timedelta(minutes=20)", source)
         self.assertIn("max_compile_minutes=18", source)
         self.assertIn('"stage": "context-fabric-preflight"', source)
+
+    def test_count_oracle_rejects_truncation_and_invalid_response(self):
+        # Exercise the actual verifier helper without importing the live
+        # materializer's optional dependencies.
+        import ast
+
+        module = ast.parse(ACCEPTANCE.read_text(encoding="utf-8"))
+        helper = next(node for node in module.body
+                      if isinstance(node, ast.FunctionDef)
+                      and node.name == "assert_query_count")
+        namespace = {}
+        exec(compile(ast.Module(body=[helper], type_ignores=[]),
+                     str(ACCEPTANCE), "exec"), namespace)
+        check = namespace["assert_query_count"]
+        expected = 2_394_354
+        valid = {"template": "word", "total_count": expected}
+        check(valid, "word", expected)
+        for response in (
+            None, [],
+            {**valid, "error": "failed"},
+            {**valid, "template": "phrase"},
+            {**valid, "total_count": 10_000},
+            {**valid, "total_count": str(expected)},
+            {**valid, "total_count": float(expected)},
+            {**valid, "total_count": True},
+            {"template": "word"},
+        ):
+            with self.subTest(response=response), self.assertRaises(AssertionError):
+                check(response, "word", expected)
 
     def test_verifier_asserts_real_provenance_complete_native_tf_and_cfabric(self):
         source = ACCEPTANCE.read_text(encoding="utf-8")

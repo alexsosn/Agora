@@ -26,6 +26,30 @@ python scripts/generate_marketplaces.py --check
 
 Phase 2 intentionally does not generate Antigravity artifacts.
 
+Claude Code manifests carry no `version`. Claude Code then identifies a plugin by the marketplace commit, so merged changes reach users without a marketplace release.
+
+## Upstream plugin releases
+
+```bash
+python scripts/check_plugin_releases.py
+```
+
+Compares every plugin that has `release_tracking` in `registry/plugins.yaml` with the latest release on PyPI. Pre-releases count only for a plugin that already runs one. With `--apply` it moves the pins, and compiles `runtime-constraints.txt` again for a plugin that has `runtime-requirements.in`. `--plugin ID` limits it to one plugin.
+
+Every plugin that launches a published package is tracked, and a test keeps it so. SEDRA and Context-Fabric run Agora's own code from this repository, so there is no package to follow. Context-Fabric's engine versions stay a manual choice, because Agora's corpus loaders depend on the engine's cache format.
+
+The daily [plugin release workflow](../.github/workflows/plugin-release-updates.yml) checks each plugin separately: it applies the new release, runs one live smoke through Codex (and through Claude where the plugin has that check), records the Codex run in the plugin's verification notes and opens a pull request for that plugin. It never merges. To track another plugin, add `release_tracking` (with `repository` if the package is not from the upstream repository) and a `Live Codex smoke: PACKAGE VERSION, N tools, run ID.` note, and keep its version out of hand-written text.
+
+## Upstream corpus releases
+
+```bash
+python scripts/check_corpus_releases.py
+```
+
+Most corpora follow their upstream default branch and need no update. This command checks the pinned ones, which have `release_tracking` in `registry/resources.yaml`: against GitHub releases (`github-releases`) or against new Text-Fabric data on the default branch (`default-branch`). With `--apply` it moves the pin, and generates the member index of a collection again.
+
+The daily [corpus release workflow](../.github/workflows/corpus-release-updates.yml) opens one pull request for each corpus. It does not load the corpus. The corpus checks run on the pull request after you close and reopen it. Check the licence and the notes before merging.
+
 ## v0.1 release verification status
 
 ```bash
@@ -118,20 +142,19 @@ By default data lives under `$AGORA_DATA_HOME/agora/materializers` when `AGORA_D
 
 After an explicit installation, use the registered runner instead of discovering and passing the managed runtime manifest path yourself. The runner re-verifies the current immutable registry pin, Python/runtime identity, source tree, dependency closure, runtime tree, manifest hashes, pip report, and execution identity before delegating to the existing sandboxed host. It never fetches, installs, repairs, or executes packaging hooks implicitly.
 
-For Burns Workbooks CSV input:
+For example, to convert Coptic Scriptorium texts:
 
 ```bash
-python scripts/agora_install_materializer.py install ugarit-context-parsing \
+python scripts/agora_install_materializer.py install copticscriptorium-tf \
   --approve-code-execution
 
 python scripts/agora_materialize_registered.py \
-  --plugin ugarit-context-parsing \
-  --materializer burns-workbooks-csv-text-fabric \
-  --source /path/to/burns-output \
-  --output /path/to/burns-tf
+  --plugin copticscriptorium-tf \
+  --materializer copticscriptorium-text-fabric \
+  --output /path/to/coptic-tf
 ```
 
-For local Burns Workbook PDFs, use the same command with `--materializer burns-workbooks-pdf-text-fabric` and point `--source` at the Workbook PDF directory.
+This converter downloads its own pinned source. For one that needs files you supply, such as `catss-tf`, add `--source /path/to/files`. The Burns annotations for CUC use a [separate workflow](../wiki/guides/cuc-burns-managed.md).
 
 Use `--install-root /path/to/root` only when the materializer was installed with that same managed root. `--registry /path/to/materializers.yaml` is available for an explicitly selected alternate registry; the installed environment must verify against that registry's immutable pin.
 

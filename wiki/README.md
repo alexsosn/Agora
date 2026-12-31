@@ -55,6 +55,7 @@ When older planning/research language is broader than the plugin boundary, `ref-
 
 - [`releases/v0.1-scope-frozen.md`](releases/v0.1-scope-frozen.md) — fixed v0.1 plugin/resource scope.
 - [`releases/v0.1-plan-active.md`](releases/v0.1-plan-active.md) — current implementation plan and phase status.
+- [`releases/v1.1-notes-complete.md`](releases/v1.1-notes-complete.md) — v1.1.0 release notes.
 
 ### Guides
 

@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import os
+import sys
 import unittest
 from types import SimpleNamespace
 from datetime import datetime, timezone
+from unittest.mock import patch
 
+from scripts.check_plugin_releases import tracked_pins
 from scripts.smoke_mcp_plugin import (
     ROOT,
     SMOKE_CASES,
@@ -13,14 +17,21 @@ from scripts.smoke_mcp_plugin import (
     build_error_report,
     build_trace_metadata,
     load_plugin_launch,
+    smoke_plugin,
 )
+
+
+PINS = {
+    plugin_id: f"{pin.requirement}=={pin.version}"
+    for plugin_id, pin in tracked_pins(ROOT).items()
+}
 
 
 class MCPSmokeHarnessTests(unittest.TestCase):
     def test_smoke_cases_cover_all_v01_plugins(self):
         self.assertEqual(
             set(SMOKE_CASES),
-            {"context-fabric", "perseus", "sefaria", "sedra", "cal"},
+            {"context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho"},
         )
         self.assertEqual(
             SMOKE_CASES["context-fabric"].expected_tools,
@@ -44,7 +55,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         )
         self.assertEqual(
             SMOKE_CASES["sefaria"].expected_tools,
-            {"get_text", "text_search", "get_links_between_texts"},
+            {"get_text", "specific_keyword_search", "semantic_search", "get_links_between_texts"},
         )
         self.assertEqual(
             SMOKE_CASES["sedra"].expected_tools,
@@ -57,6 +68,8 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "cal_text_page",
                 "cal_token_analysis",
                 "cal_bibliography_lemma",
+                "cal_bibliography_recent",
+                "cal_convert_script",
             },
         )
 
@@ -85,7 +98,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "perseus-mcp==1.0.2",
+                PINS["perseus"],
                 "--with",
                 'cryptography<43; platform_system == "Darwin" and platform_machine == "x86_64"',
                 "perseus-mcp",
@@ -101,11 +114,13 @@ class MCPSmokeHarnessTests(unittest.TestCase):
                 "--constraint",
                 "runtime-constraints.txt",
                 "--from",
-                "mcp-proxy==0.12.0",
+                PINS["sefaria"],
                 "--with",
                 "mcp>=1.17,<2",
                 "mcp-proxy",
-                "https://mcp.sefaria.org/sse",
+                "--transport",
+                "streamablehttp",
+                "https://chat.sefaria.org/mcp",
             ),
         )
         self.assertEqual(sefaria.cwd, ROOT / "plugins/sefaria")
@@ -131,7 +146,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
             SMOKE_CASES["sefaria"].tool_call,
             (
                 "get_text",
-                {"reference": "Genesis 1:1", "version_language": "english"},
+                {"reference": "Genesis 1:1"},
             ),
         )
         self.assertEqual(
@@ -145,12 +160,29 @@ class MCPSmokeHarnessTests(unittest.TestCase):
 
     def test_cal_loader_runs_exact_generated_pinned_upstream_stdio(self):
         launch = load_plugin_launch("cal")
+        pin = (ROOT / "plugins/cal/runtime-constraints.txt").read_text(encoding="utf-8").strip()
         self.assertEqual(launch.command, "uvx")
         self.assertEqual(
             launch.args,
-            ("--constraint", "runtime-constraints.txt", "--from", "cal-mcp==0.1.0", "cal-mcp"),
+            ("--constraint", "runtime-constraints.txt", "--from", pin, "cal-mcp"),
         )
         self.assertEqual(launch.cwd, ROOT / "plugins/cal")
+
+    def test_cal_forwards_workflow_smoke_budget_to_stdio_child(self):
+        def capture_child(parameters):
+            self.assertEqual(parameters.env, {"CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS": "25"})
+            raise RuntimeError("captured CAL launch")
+
+        modules = {
+            "mcp": SimpleNamespace(ClientSession=object, StdioServerParameters=SimpleNamespace),
+            "mcp.client.stdio": SimpleNamespace(stdio_client=capture_child),
+        }
+        with (
+            patch.dict(sys.modules, modules),
+            patch.dict(os.environ, {"CAL_MCP_LIVE_SMOKE_MAX_ATTEMPTS": "25"}),
+            self.assertRaisesRegex(RuntimeError, "captured CAL launch"),
+        ):
+            asyncio.run(smoke_plugin("cal", check_id="mcp-live/cal-codex"))
 
     def test_cal_live_check_requires_found_status_and_provenance(self):
         class FakeSession:
@@ -263,7 +295,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(trace["launch"]["args"], list(launch.args))
         self.assertEqual(trace["launch"]["cwd"], "plugins/perseus")
         self.assertEqual(trace["verification_inputs"]["source"]["revision"], "self")
-        self.assertIn("perseus-mcp==1.0.2", trace["verification_inputs"]["resolution"])
+        self.assertIn(PINS["perseus"], trace["verification_inputs"]["resolution"])
 
     def test_trace_metadata_remains_useful_outside_github_actions(self):
         trace = build_trace_metadata(
@@ -299,6 +331,17 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         self.assertEqual(report["github"]["run_id"], "987654321")
         self.assertEqual(report["checked_at"], "2026-09-05T13:00:00Z")
         self.assertEqual(report["error"], "RuntimeError: synthetic failure")
+
+    def test_simtho_live_smoke_is_manual_only(self):
+        workflow = (ROOT / ".github/workflows/simtho-mcp-smoke.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("\n  push:", workflow)
+        self.assertNotIn("\n  pull_request", workflow)
+        self.assertNotIn("\n  schedule:", workflow)
+        self.assertIn("mcp-live/simtho-codex", workflow)
+        self.assertIn("mcp-smoke-simtho.json", workflow)
 
 
 if __name__ == "__main__":

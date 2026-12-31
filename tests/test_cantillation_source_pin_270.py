@@ -1,9 +1,4 @@
-"""#270 RED: the published BHSA cantillation module must use its reviewed Git commit.
-
-Real upstream tree check (2026-10-12): 23 tf/2021/*.tf blobs identical in
-reviewed 445413f and moving upstream 19a2fab. Pin revision identity rather
-than weakening the semantic smoke's exact-source assertion.
-"""
+"""The registered BHSA cantillation module uses its immutable release commit."""
 from __future__ import annotations
 
 import sys
@@ -18,7 +13,7 @@ sys.path.insert(0, str(ROOT / "plugins/context-fabric/src"))
 from agora_context_fabric.catalog import Catalog
 
 MODULE_ID = "bhsa-cantillation-trees"
-PIN = "445413fa5267b5c1c637d523f07f8a4cf0b3dded"
+PIN = "8ce0eba93ec71dd95f34136d536ec6c4da325b0d"
 
 
 class CantillationPinnedSource270Tests(unittest.TestCase):

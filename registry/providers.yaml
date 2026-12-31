@@ -42,13 +42,13 @@ providers:
       data_mode: remote
     upstream:
       repository: Sefaria/sefaria-mcp
-      endpoint: https://mcp.sefaria.org/sse
+      endpoint: https://chat.sefaria.org/mcp
     health:
       status: observed-operational
       evidence:
         - check_id: mcp-live/sefaria-codex
       notes:
-        - A live Agora smoke has observed the hosted provider through the Codex stdio/SSE bridge; Claude and Codex integration evidence remains separate.
+        - A live Agora smoke has observed the hosted provider through the Codex stdio/HTTP bridge; Claude and Codex integration evidence remains separate.
 
   - id: sedra
     name: Beth Mardutho SEDRA IV
@@ -81,6 +81,24 @@ providers:
       evidence:
         - check_id: mcp-live/cal-codex
       notes:
-        - Agora Actions run 38234918961 initialized the exact generated CAL Codex stdio path, discovered 36 tools, and returned a found lexicon entry with CAL provenance.
-        - This supports one client-path observation only, not default CAL batch throughput, permanent upstream availability, or independently measured exact transport-start count.
+        - The generated Codex stdio path reached CAL through the pinned cal-mcp release and returned a found lexicon entry with CAL provenance. The plugin's verification notes record the version and run.
+        - This is evidence for one client path and one lookup.
+        - Claude client verification is separate and remains community.
+  - id: simtho
+    name: SIMTHO, the Syriac Thesaurus
+    plugin: simtho
+    description: Beth Mardutho's remote SIMTHO NoSketch Engine corpus accessed through a local read-only MCP adapter.
+    access:
+      runtime_mode: local
+      data_mode: remote
+    upstream:
+      repository: alexsosn/SIMTHO-MCP
+      homepage: https://simtho.bethmardutho.org/
+    health:
+      status: observed-operational
+      evidence:
+        - check_id: mcp-live/simtho-codex
+      notes:
+        - The generated Codex stdio launch of the pinned simtho-mcp release completed one simtho_search request. The plugin's verification notes record the version and run.
+        - This is evidence for one client path and one request; resource and data quality remain separate dimensions.
         - Claude client verification is separate and remains community.

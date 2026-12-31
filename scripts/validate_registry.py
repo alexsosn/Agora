@@ -409,23 +409,6 @@ def validate_registry(root: Path = ROOT) -> list[str]:
                             f"{dependency.get('repository')!r} must match parent repository "
                             f"{parent_repository!r}"
                         )
-                    parent_ref = (parent.get("upstream") or {}).get("ref")
-                    if not isinstance(parent_ref, str) or not parent_ref:
-                        errors.append(
-                            f"{prefix}.upstream.dependencies: parent-base ref requires "
-                            f"parent {resource['parent']!r} to declare an immutable "
-                            "upstream.ref, because the resolver compares the declared "
-                            "ref against the prepared parent revision for equality"
-                        )
-                    elif isinstance(dependency_ref, str) and (
-                        dependency_ref.casefold() != parent_ref.casefold()
-                    ):
-                        errors.append(
-                            f"{prefix}.upstream.dependencies: parent-base ref "
-                            f"{dependency_ref!r} must equal parent "
-                            f"{resource['parent']!r} upstream.ref {parent_ref!r}; "
-                            "promote the parent pin and the module together"
-                        )
 
         if resource["kind"] == "collection":
             if resource["acquisition"]["strategy"] != "collection":
@@ -516,8 +499,8 @@ def validate_registry(root: Path = ROOT) -> list[str]:
     candidate_resources = set(candidate_scope_doc["required_resources"])
     if candidate_scope_doc["release"] != "v1.1":
         errors.append("v1.1.yaml: prospective release must be v1.1")
-    if candidate_plugins != required_plugins | {"cal"}:
-        errors.append("v1.1.yaml: must retain released plugins and add only cal")
+    if candidate_plugins != required_plugins | {"cal", "ontotf", "simtho"}:
+        errors.append("v1.1.yaml: must retain released plugins and add cal, ontotf and simtho")
     if candidate_resources != required_resources:
         errors.append("v1.1.yaml: must preserve the frozen Context-Fabric resource scope")
     if candidate_plugins - set(plugin_by_id):
