@@ -18,9 +18,9 @@ def _yaml(name: str) -> dict:
 class CalPluginRegistrationTests(unittest.TestCase):
     def test_post_one_scope_adds_cal_without_mutating_frozen_scope(self) -> None:
         old = _yaml("v0.1.yaml")
-        new = _yaml("v1.1.yaml")
+        new = _yaml("v1.2.yaml")
         self.assertEqual(old["required_plugins"], ["context-fabric", "perseus", "sefaria", "sedra"])
-        self.assertEqual(new["release"], "v1.1")
+        self.assertEqual(new["release"], "v1.2")
         self.assertEqual(
             new["required_plugins"],
             ["context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho", "sefaria-developers"],

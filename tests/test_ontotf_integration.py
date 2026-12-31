@@ -16,7 +16,7 @@ REQUIREMENT = f"ontotf[mcp]=={PIN.version}"
 class OntoTFIntegrationTests(unittest.TestCase):
     def test_candidate_scope_preserves_published_scope(self):
         old = yaml.safe_load((ROOT / "registry/v0.1.yaml").read_text())
-        candidate = yaml.safe_load((ROOT / "registry/v1.1.yaml").read_text())
+        candidate = yaml.safe_load((ROOT / "registry/v1.2.yaml").read_text())
         self.assertNotIn("ontotf", old["required_plugins"])
         self.assertIn("ontotf", candidate["required_plugins"])
         self.assertIn("context-fabric", candidate["required_plugins"])
