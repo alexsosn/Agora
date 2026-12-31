@@ -8,6 +8,7 @@ The canonical Agora registry records **client-specific generated MCP integration
 |---|---|---|---|
 | Context-Fabric | Verified path (stdio) | Verified path (stdio) | Corpora are acquired separately. Search result pagination can be truncated and CUC text-format discovery can omit sign features. |
 | Perseus | Verified path (stdio) | Verified path (stdio) | Passage retrieval and Scaife discovery work through a different path than unreliable legacy CTS metadata/navigation. |
+| Sefaria Developers | Local stdio | Local stdio | Public API discovery over HTTP. Personal keys require a local OS credential store. |
 | Sefaria | Verified path (direct HTTP) | Verified path (stdio via HTTP proxy) | Duplicate version-indexed search references must not be counted as independent occurrences. |
 | SEDRA | Verified path (stdio) | Verified path (stdio) | A successful integration check is not a guarantee of remote service availability or a unique Syriac analysis. |
 | CAL-MCP | **Community** (generated stdio startup and discovery) | **Verified** (generated stdio, one `found` lexicon lookup) | Agora observed one Codex lookup with CAL provenance using the [pinned release](plugins/cal.md#important-limitations). |

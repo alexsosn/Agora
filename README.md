@@ -10,10 +10,11 @@
 
 It lets Claude Code and ChatGPT/Codex use research tools for Biblical Studies, Classics, Syriac, Ugaritic, Hittite, and related fields without requiring every resource to use the same backend or corpus format.
 
-Agora 1.1 includes seven plugin families:
+The Agora catalog includes these plugins.
 
 - **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** — structured local querying of registered Text-Fabric corpora, including BHSA, Ugaritic and Hittite corpora, and large Greek collections.
 - **[Perseus](wiki/guides/plugins/perseus.md)** — live Perseus/Scaife text discovery, passage retrieval, and full-text search.
+- **[Sefaria Developers](wiki/guides/plugins/sefaria-developers.md)** — inspect API schemas without a key or set up a personal key for restricted reads.
 - **[Sefaria](wiki/guides/plugins/sefaria.md)** — Jewish texts, translations, links and commentaries, dictionaries, topics, and manuscript resources through the official Sefaria MCP.
 - **[SEDRA](wiki/guides/plugins/sedra.md)** — Syriac word-form and lexeme lookup against SEDRA IV.
 - **[CAL](wiki/guides/plugins/cal.md)** — lexicon, texts and bibliography through the locally installed CAL-MCP and remote Comprehensive Aramaic Lexicon.
@@ -55,6 +56,7 @@ Inside Claude Code:
 /plugin install context-fabric@agora
 /plugin install perseus@agora
 /plugin install sefaria@agora
+/plugin install sefaria-developers@agora
 /plugin install sedra@agora
 /plugin install cal@agora
 /plugin install ontotf@agora
@@ -85,7 +87,7 @@ codex plugin marketplace add /absolute/path/to/Agora
 codex plugin add context-fabric@agora
 ```
 
-Replace `context-fabric` with `perseus`, `sefaria`, `sedra`, `cal`, `ontotf`, or `simtho` as needed.
+Replace `context-fabric` with `perseus`, `sefaria`, `sefaria-developers`, `sedra`, `cal`, `ontotf`, or `simtho` as needed.
 
 Most local launch paths use [`uv`](https://docs.astral.sh/uv/). Context-Fabric currently requires Python 3.13; the SEDRA adapter and CAL-MCP require Python 3.11 or later; the ontoTF launch uses Python 3.12.
 
@@ -129,6 +131,7 @@ For cross-corpus mapping discovery, install ontoTF alongside Context-Fabric and 
 | Ugaritic or Hittite corpus analysis | **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** |
 | Structured Greek Text-Fabric corpora | **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** |
 | Perseus/Scaife discovery, passages, and search | **[Perseus](wiki/guides/plugins/perseus.md)** |
+| Inspect Sefaria API endpoint schemas | **[Sefaria Developers](wiki/guides/plugins/sefaria-developers.md)** |
 | Jewish texts, translations, commentaries, dictionaries | **[Sefaria](wiki/guides/plugins/sefaria.md)** |
 | Syriac word and lexeme lookup | **[SEDRA](wiki/guides/plugins/sedra.md)** |
 | CAL Aramaic lexical forms, passages and bibliography | **[CAL](wiki/guides/plugins/cal.md)** |

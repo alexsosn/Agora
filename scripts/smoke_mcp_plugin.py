@@ -63,6 +63,33 @@ class SmokePhaseError(RuntimeError):
         super().__init__(f"{phase}: {type(error).__name__}: {error}")
 
 
+SEFARIA_EXAMPLES = {
+    "get_text": {"reference": "Genesis 1:1"},
+    "specific_keyword_search": {"query": "בראשית", "size": 1},
+    "semantic_search": {"query": "Sabbath"},
+    "search_in_book": {"query": "בראשית", "book_name": "Genesis", "size": 1},
+    "get_english_translations": {"reference": "Genesis 1:1"},
+    "get_links_between_texts": {"reference": "Genesis 1:1", "with_text": "0"},
+}
+
+
+def check_sefaria_examples(tools):
+    schemas = {tool.name: tool.input_schema for tool in tools}
+    for name, args in SEFARIA_EXAMPLES.items():
+        if name not in schemas:
+            raise RuntimeError(f"Sefaria no longer exposes {name}")
+        schema = schemas[name]
+        properties = schema.get("properties", {})
+        missing = set(schema.get("required", [])) - args.keys()
+        removed = args.keys() - properties.keys()
+        if missing or removed:
+            raise RuntimeError(f"Sefaria {name}: missing required {sorted(missing)}, removed {sorted(removed)}")
+        for field, value in args.items():
+            spec = properties[field]
+            if value not in spec.get("enum", [value]):
+                raise RuntimeError(f"Sefaria {name}: check allowed values for {field}")
+
+
 SMOKE_CASES: dict[str, SmokeCase] = {
     "context-fabric": SmokeCase(
         expected_tools={
@@ -85,8 +112,13 @@ SMOKE_CASES: dict[str, SmokeCase] = {
         tool_call=("find_author_names", {"query": "Homer", "limit": 1}),
         known_issue_canaries=(PERSEUS_ROUTING_KNOWN_ISSUE_ID,),
     ),
+    "sefaria-developers": SmokeCase(
+        expected_tools={"list-endpoints", "get-endpoint", "search-endpoints", "search", "fetch",
+                        "agora_auth_setup", "agora_auth_status", "agora_auth_remove", "sefaria_read_text"},
+        tool_call=("search-endpoints", {"pattern": "texts"}),
+    ),
     "sefaria": SmokeCase(
-        expected_tools={"get_text", "specific_keyword_search", "semantic_search", "get_links_between_texts"},
+        expected_tools=set(SEFARIA_EXAMPLES),
         tool_call=(
             "get_text",
             {"reference": "Genesis 1:1"},
@@ -830,7 +862,11 @@ async def _exercise_session(
 
     try:
         listed = await session.list_tools()
+        if plugin_id == "sefaria":
+            check_sefaria_examples(listed.tools)
         tool_names = {tool.name for tool in listed.tools}
+        if plugin_id == "sefaria-developers" and tool_names - case.expected_tools:
+            raise RuntimeError("Unexpected Developers tool outside the allowlist")
         missing = case.expected_tools - tool_names
         if missing:
             raise RuntimeError(
@@ -849,6 +885,13 @@ async def _exercise_session(
             raise RuntimeError(f"{plugin_id} live tool {tool_name!r} returned an MCP error: {result}")
         if not _tool_has_payload(result):
             raise RuntimeError(f"{plugin_id} live tool {tool_name!r} returned no payload")
+        if plugin_id == "sefaria-developers":
+            path = "/api/v3/texts/{tref}"
+            if path not in str(result.content):
+                raise RuntimeError("Text endpoint missing from discovery")
+            schema = await session.call_tool("get-endpoint", arguments={"path": path, "method": "GET"})
+            if _tool_failed(schema) or not _tool_has_payload(schema):
+                raise RuntimeError("Cannot inspect the GET text schema")
         if plugin_id == "ontotf":
             value = _json_object_from_tool_result(
                 result, plugin_id=plugin_id, tool_name=tool_name

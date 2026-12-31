@@ -8,6 +8,7 @@ required_plugins:
   - cal
   - ontotf
   - simtho
+  - sefaria-developers
 required_resources:
   - bhsa
   - dss

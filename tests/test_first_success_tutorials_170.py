@@ -9,7 +9,7 @@ from scripts import generate_plugin_docs
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "wiki/guides/README.md"
 TUTORIALS = ROOT / "wiki/guides/first-success"
-PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho")
+PLUGINS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho", "sefaria-developers")
 REQUIRED = {
     "context-fabric": (
         "describe_available_corpus", "prepare_corpus", "load_corpus",
@@ -19,6 +19,7 @@ REQUIRED = {
         "find_author_names", "get_work_resources", "get_scaife_library_metadata",
         "Iliad 1.1", "URN", "CTS", "Scaife",
     ),
+    "sefaria-developers": ("search-endpoints","get-endpoint"),
     "sefaria": (
         "get_text", "get_links_between_texts", "Genesis 1:1",
         "Hebrew", "English", "duplicate",

@@ -71,6 +71,7 @@ PLATFORM_CHECKS = {
 CLAUDE_CHECKS = {
     "context-fabric": ("mcp-live/context-fabric-claude", "stdio"),
     "perseus": ("mcp-live/perseus-claude", "stdio"),
+    "sefaria-developers": ("mcp-live/sefaria-developers-claude", "stdio"),
     "sefaria": ("mcp-live/sefaria-claude", "http"),
     "sedra": ("mcp-live/sedra-claude", "stdio"),
     "ontotf": ("mcp-live/ontotf-claude", "stdio"),
@@ -398,8 +399,11 @@ class PlatformWorkflowContractTests(unittest.TestCase):
             "plugins/context-fabric/pyproject.toml",
             "plugins/context-fabric/uv.lock",
             "plugins/sedra/.codex-plugin/mcp.json",
+            "plugins/sefaria-developers/.codex-plugin/mcp.json",
             "plugins/sedra/pyproject.toml",
+            "plugins/sefaria-developers/pyproject.toml",
             "plugins/sedra/uv.lock",
+            "plugins/sefaria-developers/uv.lock",
             "verification/mcp-smoke/pyproject.toml",
             "verification/mcp-smoke/uv.lock",
             "scripts/smoke_mcp_plugin.py",
@@ -414,7 +418,7 @@ class ClaudeLiveWorkflowContractTests(unittest.TestCase):
         job = document["jobs"]["claude-live-mcp"]
         self.assertEqual(
             set(job["strategy"]["matrix"]["plugin"]),
-            {"context-fabric", "perseus", "sefaria", "sedra", "ontotf"},
+            {"context-fabric", "perseus", "sefaria", "sefaria-developers", "sedra", "ontotf"},
         )
         self.assertEqual(job["runs-on"], "ubuntu-24.04")
         self.assertLessEqual(job["timeout-minutes"], 10)
@@ -440,7 +444,7 @@ class ClaudeLiveWorkflowContractTests(unittest.TestCase):
         self.assertIn("claude", upload["with"]["name"])
 
         workflow = WORKFLOW.read_text(encoding="utf-8")
-        for plugin in ("context-fabric", "perseus", "sefaria", "sedra", "ontotf"):
+        for plugin in ("context-fabric", "perseus", "sefaria", "sefaria-developers", "sedra", "ontotf"):
             with self.subTest(plugin=plugin):
                 self.assertIn(f'"plugins/{plugin}/.claude-plugin/mcp.json"', workflow)
 

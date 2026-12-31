@@ -31,7 +31,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
     def test_smoke_cases_cover_all_v01_plugins(self):
         self.assertEqual(
             set(SMOKE_CASES),
-            {"context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho"},
+            {"context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho", "sefaria-developers"},
         )
         self.assertEqual(
             SMOKE_CASES["context-fabric"].expected_tools,
@@ -55,7 +55,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         )
         self.assertEqual(
             SMOKE_CASES["sefaria"].expected_tools,
-            {"get_text", "specific_keyword_search", "semantic_search", "get_links_between_texts"},
+            {"get_text", "specific_keyword_search", "semantic_search", "get_links_between_texts", "search_in_book", "get_english_translations"},
         )
         self.assertEqual(
             SMOKE_CASES["sedra"].expected_tools,
@@ -128,6 +128,7 @@ class MCPSmokeHarnessTests(unittest.TestCase):
         sedra = load_plugin_launch("sedra")
         self.assertEqual(sedra.command, "uv")
         self.assertEqual(sedra.cwd, ROOT / "plugins/sedra")
+        self.assertEqual(load_plugin_launch("sefaria-developers").cwd, ROOT / "plugins/sefaria-developers")
         self.assertEqual(
             sedra.args,
             ("run", "--locked", "--project", ".", "agora-sedra-mcp"),
@@ -346,3 +347,18 @@ class MCPSmokeHarnessTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SefariaContract(unittest.TestCase):
+    def test_examples(self):
+        from scripts.smoke_mcp_plugin import SEFARIA_EXAMPLES, check_sefaria_examples
+
+        tools = [SimpleNamespace(name=name, input_schema={"properties": {k: {} for k in args}})
+                 for name, args in SEFARIA_EXAMPLES.items()]
+        check_sefaria_examples(tools + [SimpleNamespace(name="future", input_schema={})])
+        tools[0].input_schema["required"] = ["edition"]
+        with self.assertRaisesRegex(RuntimeError, "get_text.*edition"):
+            check_sefaria_examples(tools)
+        tools[0].input_schema = {}
+        with self.assertRaisesRegex(RuntimeError, "get_text.*reference"):
+            check_sefaria_examples(tools)

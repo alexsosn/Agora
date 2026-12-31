@@ -78,7 +78,9 @@ class RuntimeDependencyEnvironmentContractTests(unittest.TestCase):
                 "plugins/sefaria/runtime-constraints.txt",
             ),
             ("sedra", "claude"): ("uv-lock", "plugins/sedra/uv.lock"),
+            ("sefaria-developers", "claude"): ("uv-lock", "plugins/sefaria-developers/uv.lock"),
             ("sedra", "codex"): ("uv-lock", "plugins/sedra/uv.lock"),
+            ("sefaria-developers", "codex"): ("uv-lock", "plugins/sefaria-developers/uv.lock"),
         }
         registry = self._plugin_registry()
         plugins = {item["id"]: item for item in registry["plugins"]}
@@ -172,6 +174,7 @@ class RuntimeDependencyEnvironmentContractTests(unittest.TestCase):
             (
                 "plugins/context-fabric",
                 "plugins/sedra",
+                "plugins/sefaria-developers",
                 "verification/mcp-smoke",
             ),
         )

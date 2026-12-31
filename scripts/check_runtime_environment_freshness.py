@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK_PROJECTS = (
     "plugins/context-fabric",
     "plugins/sedra",
+    "plugins/sefaria-developers",
     "verification/mcp-smoke",
 )
 

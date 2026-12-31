@@ -105,6 +105,7 @@ capabilities:
   - cts-navigation
   - reference-resolution
   - linked-text-navigation
+  - api-documentation
   - dictionary-lookup
   - lexeme-lookup
   - ontology-lookup
