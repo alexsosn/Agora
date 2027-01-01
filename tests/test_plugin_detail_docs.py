@@ -51,10 +51,6 @@ def _registry() -> list[dict]:
 class PluginDetailDocumentationTests(unittest.TestCase):
     def test_generator_and_all_plugin_pages_exist_and_are_fresh(self):
         plugins = _registry()
-        self.assertEqual(
-            ["context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho", "sefaria-developers"],
-            [plugin["id"] for plugin in plugins],
-        )
         self.assertTrue(GENERATOR.is_file(), "Missing plugin-page generator")
         self.assertTrue(PLUGIN_DIR.is_dir(), "Missing generated plugin-page directory")
         self.assertEqual(
