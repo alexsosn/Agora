@@ -8,7 +8,7 @@
 
 **Agora is a plugin marketplace for philology and textual research in Claude Code and ChatGPT/Codex.** Choose a plugin by the question you want to answer, then install only the tools you need.
 
-[What’s new in 1.3.0](wiki/releases/v1.3-notes-complete.md) · [Installation](#installation) · [Example prompts](#example-prompts) · [Researcher guide](wiki/guides/README.md)
+[What’s new in 1.3.0](wiki/releases/v1.3-notes-complete.md) · [Installation](#installation) · [Example prompts](#example-prompts) · [Researcher user guide](wiki/guides/README.md)
 
 ## Choosing a plugin
 
