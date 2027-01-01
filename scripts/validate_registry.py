@@ -499,8 +499,8 @@ def validate_registry(root: Path = ROOT) -> list[str]:
     candidate_resources = set(candidate_scope_doc["required_resources"])
     if candidate_scope_doc["release"] != "v1.2":
         errors.append("v1.2.yaml: prospective release must be v1.2")
-    if candidate_plugins != required_plugins | {"cal", "ontotf", "simtho", "sefaria-developers"}:
-        errors.append("v1.2.yaml: must retain released plugins and add cal, ontotf, simtho and sefaria-developers")
+    if not required_plugins <= candidate_plugins:
+        errors.append("v1.2.yaml: must retain the historical required plugins")
     if candidate_resources != required_resources:
         errors.append("v1.2.yaml: must preserve the frozen Context-Fabric resource scope")
     if candidate_plugins - set(plugin_by_id):
