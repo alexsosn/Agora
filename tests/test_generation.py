@@ -15,7 +15,8 @@ from scripts.generate_marketplaces import (
     render_outputs,
 )
 
-PLUGIN_IDS = ("context-fabric", "perseus", "sefaria", "sedra", "cal", "ontotf", "simtho", "sefaria-developers")
+PLUGIN_IDS = tuple(yaml.safe_load((ROOT / "registry/v1.2.yaml").read_text(encoding="utf-8"))["required_plugins"])
+PLUGIN_METADATA = {plugin["id"]: plugin for plugin in yaml.safe_load((ROOT / "registry/plugins.yaml").read_text(encoding="utf-8"))["plugins"]}
 PINS = {
     plugin_id: f"{pin.requirement}=={pin.version}"
     for plugin_id, pin in tracked_pins(ROOT).items()
@@ -54,9 +55,14 @@ class MarketplaceGenerationTests(unittest.TestCase):
                 interface = json.loads(
                     outputs[plugin_root / ".codex-plugin/plugin.json"]
                 )["interface"]
-                self.assertEqual(interface["logo"], "./assets/icon.png")
-                self.assertEqual(interface["composerIcon"], interface["logo"])
-                self.assertTrue((plugin_root / interface["logo"]).is_file())
+                icon = PLUGIN_METADATA[plugin_id].get("icon")
+                if icon is None:
+                    self.assertNotIn("logo", interface)
+                    self.assertNotIn("composerIcon", interface)
+                else:
+                    self.assertEqual(interface["logo"], icon)
+                    self.assertEqual(interface["composerIcon"], icon)
+                    self.assertTrue((plugin_root / icon).is_file())
 
     def test_marketplaces_follow_release_plugin_order(self):
         with (ROOT / "registry/v1.2.yaml").open("r", encoding="utf-8") as fh:
