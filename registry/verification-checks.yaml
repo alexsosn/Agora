@@ -576,3 +576,43 @@ checks:
     executor:
       type: unittest
       target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/cdli-claude
+    kind: deterministic
+    plugin: cdli
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/cdli-codex
+    kind: deterministic
+    plugin: cdli
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/logeionicon-claude
+    kind: deterministic
+    plugin: logeionicon
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/logeionicon-codex
+    kind: deterministic
+    plugin: logeionicon
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh

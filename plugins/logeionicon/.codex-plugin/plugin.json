@@ -1,0 +1,27 @@
+{
+  "name": "logeionicon",
+  "version": "1.2.0",
+  "description": "Look up Ancient Greek words, analyze forms and manage personal favorites through Logeionicon.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "classics",
+    "dictionary-lookup",
+    "digital-philology",
+    "lexeme-lookup"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Logeionicon",
+    "shortDescription": "Look up Ancient Greek words, analyze forms and manage personal favorites through Logeionicon.",
+    "longDescription": "Look up Ancient Greek words, analyze forms and manage personal favorites through Logeionicon.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora"
+  }
+}

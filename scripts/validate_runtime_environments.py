@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import sys
 from pathlib import Path
 from typing import Any, Mapping
@@ -129,6 +130,27 @@ def validate_runtime_environments(root: Path = ROOT) -> list[str]:
                 inputs = reference.get("inputs") or {}
                 label = f"plugin[{plugin_id}].verification.{client}.checks[{index}]"
                 environment = inputs.get("environment")
+                if isinstance(environment, Mapping) and environment.get("kind") == "external-command":
+                    # A PATH command has no Agora-managed lock or live evidence.
+                    runtime = plugin.get("runtime", {})
+                    launch = runtime.get("launch", {}).get(client, {})
+                    source = inputs.get("source", {})
+                    repo = (plugin.get("upstream") or {}).get("repository")
+                    if (
+                        runtime.get("mode") != "local"
+                        or evidence.get("status") != "experimental"
+                        or evidence.get("transport") != "stdio"
+                        or reference.get("check_id") != f"manifest/{plugin_id}-{client}"
+                        or not repo
+                        or source.get("repository") != repo
+                        or not environment.get("command")
+                        or not re.fullmatch(r"[a-f0-9]{40}", source.get("revision", ""))
+                        or launch.get("command") != environment.get("command")
+                        or set(launch) - {"command", "type"}
+                        or launch.get("type", "stdio") != "stdio"
+                    ):
+                        errors.append(f"{label}: expected a pinned experimental external command manifest")
+                    continue
                 _validate_environment(environment, label=f"{label}.environment", root=root, errors=errors)
                 _validate_launch_binding(
                     plugin,
