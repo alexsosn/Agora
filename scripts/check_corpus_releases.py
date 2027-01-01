@@ -182,8 +182,11 @@ def _release_update(
 ) -> Update | None:
     upstream = resource["upstream"]
     archive = resource["acquisition"].get("archive")
-    if archive:
-        current = tag_version(resource["release_tracking"]["tag"], archive["release_tag"])
+    tracking = resource["release_tracking"]
+    # One release can pin several dataset roots without selecting any of them.
+    tag = archive["release_tag"] if archive else tracking.get("current_tag")
+    if tag:
+        current = tag_version(tracking["tag"], tag)
         if current is None:
             raise ReleaseDiscoveryError("the pinned release does not match the tracked tag")
     else:
@@ -195,6 +198,8 @@ def _release_update(
     commit = resolve_tag_commit(api, upstream["repository"], release["tag_name"])
     if archive:
         changes = _archive_update(resource, version, release, commit, fetch)
+    elif tag:
+        changes = (("ref", upstream["ref"], commit), ("current_tag", tag, release["tag_name"]))
     else:
         folder = upstream["tf_path"].rpartition("/")[0]
         # Without a pinned commit, users read the default branch.
@@ -221,14 +226,6 @@ def _branch_update(resource: dict[str, Any], api: Any, root: Path) -> Update | N
     else:
         base, folder = upstream["ref"], upstream["tf_path"].rpartition("/")[0]
         prefix = f"{folder}/"
-    # A repository can publish several independent editions under tf/.
-    edition = ""
-    if not index:
-        leaf = upstream["tf_path"].rpartition("/")[2]
-        named = re.fullmatch(r"(.+-)\d+(?:\.\d+)*", leaf)
-        if named:
-            edition = named[1]
-            prefix += edition
     head, files = api.changed_files(upstream["repository"], base)
     data = sorted(
         item for item in files.items() if item[0].endswith(".tf") and item[0].startswith(prefix)
@@ -245,9 +242,8 @@ def _branch_update(resource: dict[str, Any], api: Any, root: Path) -> Update | N
         return Update(resource["id"], base[:12], head[:12], url, version, index_revision=head)
     versions = []
     for name in api.directories(upstream["repository"], folder, head):
-        number = name.removeprefix(edition)
-        if name.startswith(edition) and re.fullmatch(r"\d+(\.\d+)*", number):
-            versions.append((tuple(map(int, number.split("."))), name))
+        if re.fullmatch(r"\d+(\.\d+)*", name):
+            versions.append((tuple(map(int, name.split("."))), name))
     if not versions:
         raise ReleaseDiscoveryError(f"no dataset version under {folder}")
     path = f"{folder}/{max(versions)[1]}"

@@ -160,12 +160,14 @@ class CorpusUpdateTests(unittest.TestCase):
         upstream = self.corpus("aleppo")["upstream"]
         self.assertEqual((upstream["ref"], upstream["tf_path"]), (NEW, "tf/1.10"))
 
-    def test_branch_updates_stay_in_the_same_named_edition(self):
-        self.assertIsNone(self.find("gothic", FakeApi(files=["tf/wulfila-2.0/otype.tf"])))
-        api = FakeApi(files=["tf/ud-1.10/otype.tf"], folders=["ud-1.9", "ud-1.10", "9", "wulfila-2.0"])
+    def test_one_release_pins_all_corpus_editions(self):
+        api = FakeApi([_release("edition-v100.0.0"), _release("v99.0.0")])
         corpora.apply_update(self.root, self.find("gothic", api))
-        upstream = self.corpus("gothic")["upstream"]
-        self.assertEqual((upstream["ref"], upstream["tf_path"]), (NEW, "tf/ud-1.10"))
+        resource = self.corpus("gothic")
+        self.assertEqual(resource["release_tracking"]["current_tag"], "v99.0.0")
+        self.assertEqual(resource["upstream"]["ref"], NEW)
+        self.assertNotIn("tf_path", resource["upstream"])
+        self.assertIsNone(self.find("gothic", api))
 
     def test_collection_moves_its_index_revision_and_generates_it_again(self):
         self.assertIsNone(self.find("bible", FakeApi(files=["README.md"])))

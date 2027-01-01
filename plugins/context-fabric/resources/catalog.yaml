@@ -1367,7 +1367,7 @@ resources:
     source: alexsosn/ORACC-TF/releases/tag/v1.0.0
     checked_at: '2026-10-11'
 - id: gothic
-  name: UD Gothic-PROIEL (Gothic-TF)
+  name: Gothic-TF
   plugin: context-fabric
   provider: context-fabric
   kind: corpus
@@ -1377,33 +1377,35 @@ resources:
   - biblical-studies
   - digital-philology
   - historical-linguistics
-  description: Gothic New Testament texts with Universal Dependencies lemmas, morphology and syntax. This native TF edition contains the UD Gothic-PROIEL layer. It does not include Greek alignments or the separate Wulfila TEI edition.
+  description: One Gothic corpus with UD Gothic-PROIEL (default), native PROIEL XML and Project Wulfila TEI. Use load_corpus with resource_id gothic and optional version proiel or wulfila. The editions retain their own tokenization and licensing.
   upstream:
     repository: alexsosn/Gothic-TF
-    ref: 710984b4a043c25c69e2f3187daebcb0918db230
-    tf_path: tf/ud-1.0
+    ref: 0ddcb4525a2fa92d88f316712177ddc3aba909b7
   release_tracking:
-    mode: default-branch
+    mode: github-releases
+    tag: v{version}
+    current_tag: v1.1.0
   acquisition:
     strategy: repository
     lazy: true
-    notes: Fetch the pinned UD dataset on first load. The repository publishes multiple editions, so review changes to this path separately.
+    notes: All editions are pinned to one release commit. Use the logical name returned by load_corpus for queries.
   licenses:
-    data: CC-BY-NC-SA-3.0
+    data: Mixed upstream terms (UD CC-BY-NC-SA-3.0, PROIEL CC-BY-NC-SA-4.0, Project Wulfila noncommercial with attribution)
     redistribution: restricted
-    notes: Cite Gothic-TF and UD Gothic-PROIEL, derived from PROIEL with text and tokenization from Project Wulfila. Respect attribution, noncommercial and share-alike terms.
+    notes: Cite Gothic-TF and each source used. Observe the individual share-alike terms and retain Project Wulfila notices and source descriptions.
     evidence:
       status: resolved
       checked_at: '2027-01-01'
       sources:
-      - https://github.com/alexsosn/Gothic-TF/blob/710984b4a043c25c69e2f3187daebcb0918db230/README.md
-      - https://github.com/alexsosn/Gothic-TF/blob/710984b4a043c25c69e2f3187daebcb0918db230/tf/ud-1.0/otext.tf
+      - https://github.com/alexsosn/Gothic-TF/blob/0ddcb4525a2fa92d88f316712177ddc3aba909b7/tf/ud-1.0/LICENSE.md
+      - https://github.com/alexsosn/Gothic-TF/blob/0ddcb4525a2fa92d88f316712177ddc3aba909b7/editions/tf/proiel/LICENSE.md
+      - https://github.com/alexsosn/Gothic-TF/blob/0ddcb4525a2fa92d88f316712177ddc3aba909b7/editions/tf/wulfila/RIGHTS.md
   verification:
     status: community
     notes:
-    - Inspect lemma, upos and morph_Tense with list_features after loading gothic.
+    - Inspect lemma, upos and morph_Tense with list_features after loading the default edition.
   source_snapshot:
-    source: alexsosn/Gothic-TF@710984b4a043c25c69e2f3187daebcb0918db230
+    source: alexsosn/Gothic-TF@0ddcb4525a2fa92d88f316712177ddc3aba909b7
     checked_at: '2027-01-01'
 - id: pseudepigrapha
   name: Online Critical Pseudepigrapha (published Text-Fabric)
