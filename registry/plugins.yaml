@@ -906,3 +906,126 @@ plugins:
             runtime: Python
             resolution: ['Corykidios/logeionicon_mcp@26148efd6746c0834e3556514cec18be8471715c']
             environment: {kind: external-command, command: logeionicon-mcp}
+- id: apud
+  name: Apud
+  description: Inspect IIIF canvases and regions and anchor transcription annotations to their coordinates.
+  disciplines: [digital-philology, history]
+  upstream: {homepage: 'https://github.com/cadeos/apud/tree/main/packages/mcp'}
+  runtime:
+    mode: local
+    type: python
+    notes: Both clients use uvx with Python 3.13 and apud-mcp==0.0.2 over stdio. Start with describe_manifest and a public IIIF manifest URL. For example, https://www.e-codices.unifr.ch/metadata/iiif/csg-0390/manifest.json describes Cod. Sang. 390. Use only material you are allowed to access and annotate.
+    launch:
+      claude:
+        command: uvx
+        args: [--python, '3.13', --constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, 'apud-mcp==0.0.2', apud-mcp]
+      codex:
+        type: stdio
+        cwd: .
+        command: uvx
+        args: [--python, '3.13', --constraint, runtime-constraints.txt, --from, 'apud-mcp==0.0.2', apud-mcp]
+  data_mode: remote
+  capabilities: [feature-inspection, reference-resolution]
+  licenses: {software: Apache-2.0, data: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/apud-claude
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: ['apud-mcp==0.0.2']
+            environment: {kind: uv-constraints, path: plugins/apud/runtime-constraints.txt, sha256: 83cbf122dea312fb8a81876bb092a9973225633f6fa26687dc71793bfcb36469}
+      codex:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/apud-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: ['apud-mcp==0.0.2']
+            environment: {kind: uv-constraints, path: plugins/apud/runtime-constraints.txt, sha256: 83cbf122dea312fb8a81876bb092a9973225633f6fa26687dc71793bfcb36469}
+- id: iiif-mcp
+  name: IIIF MCP
+  description: Inspect IIIF manifests, canvases and image service metadata with the code4history server.
+  disciplines: [digital-philology, history]
+  upstream: {repository: code4history/IIIF_MCP, homepage: 'https://github.com/code4history/IIIF_MCP/tree/57e71e96f200e08dfc96b99058a6b47007f46ab9'}
+  runtime:
+    mode: local
+    type: Node.js
+    notes: Follow the [local setup guide](../source-mcp-setup.md#iiif-mcp) before installing. Both clients require `iiif-mcp` on PATH. Start with iiif-manifest on https://iiif.io/api/cookbook/recipe/0001-mvm-image/manifest.json. Use trusted public URLs. Access depends on the provider. The e-codices connection reset during testing.
+    launch:
+      claude: {command: iiif-mcp}
+      codex: {type: stdio, command: iiif-mcp}
+  data_mode: remote
+  capabilities: [feature-inspection, reference-resolution]
+  licenses: {software: MIT, data: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/iiif-mcp-claude
+          inputs:
+            source: {repository: code4history/IIIF_MCP, revision: '57e71e96f200e08dfc96b99058a6b47007f46ab9'}
+            runtime: Node.js
+            resolution: ['code4history/IIIF_MCP@57e71e96f200e08dfc96b99058a6b47007f46ab9']
+            environment: {kind: external-command, command: iiif-mcp}
+      codex:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/iiif-mcp-codex
+          inputs:
+            source: {repository: code4history/IIIF_MCP, revision: '57e71e96f200e08dfc96b99058a6b47007f46ab9'}
+            runtime: Node.js
+            resolution: ['code4history/IIIF_MCP@57e71e96f200e08dfc96b99058a6b47007f46ab9']
+            environment: {kind: external-command, command: iiif-mcp}
+- id: vesuvius-radar
+  name: Vesuvius Radar
+  description: Search research updates on the Herculaneum scrolls and the Vesuvius Challenge.
+  disciplines: [classics, digital-philology]
+  upstream: {homepage: 'https://github.com/ChaseHendrick/Scrolls/tree/main/spaces/vesuvius-radar', endpoint: 'https://sharpmeow-vesuvius-radar.hf.space/mcp'}
+  runtime:
+    mode: hosted
+    notes: Claude Code uses Streamable HTTP directly. Codex requires uvx to run the pinned local mcp-proxy bridge. Start with list_views. This service indexes research updates. The check_now tool asks the shared service to refresh sources.
+    launch:
+      claude: {type: http, url: 'https://sharpmeow-vesuvius-radar.hf.space/mcp'}
+      codex:
+        type: stdio
+        command: uvx
+        args: [--constraint, runtime-constraints.txt, --from, mcp-proxy==0.15.4, --with, 'mcp>=1.17,<2', mcp-proxy, --transport, streamablehttp, 'https://sharpmeow-vesuvius-radar.hf.space/mcp']
+        cwd: .
+  data_mode: remote
+  capabilities: [structured-search]
+  licenses: {software: upstream, data: upstream-dependent, service_terms: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: http
+        checks:
+        - check_id: manifest/vesuvius-radar-claude
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: hosted-http
+            resolution: ['https://sharpmeow-vesuvius-radar.hf.space/mcp']
+            environment: {kind: hosted}
+      codex:
+        status: experimental
+        transport: stdio-via-http-proxy
+        checks:
+        - check_id: manifest/vesuvius-radar-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://sharpmeow-vesuvius-radar.hf.space/mcp']
+            environment: {kind: uv-constraints, path: plugins/vesuvius-radar/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}

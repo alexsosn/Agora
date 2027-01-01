@@ -1,0 +1,18 @@
+{
+  "name": "iiif-mcp",
+  "description": "Inspect IIIF manifests, canvases and image service metadata with the code4history server.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "feature-inspection",
+    "history",
+    "reference-resolution"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}

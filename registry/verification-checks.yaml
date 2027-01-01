@@ -616,3 +616,63 @@ checks:
     executor:
       type: unittest
       target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/apud-claude
+    kind: deterministic
+    plugin: apud
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/apud-codex
+    kind: deterministic
+    plugin: apud
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/iiif-mcp-claude
+    kind: deterministic
+    plugin: iiif-mcp
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/iiif-mcp-codex
+    kind: deterministic
+    plugin: iiif-mcp
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/vesuvius-radar-claude
+    kind: deterministic
+    plugin: vesuvius-radar
+    client: claude
+    transport: http
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/vesuvius-radar-codex
+    kind: deterministic
+    plugin: vesuvius-radar
+    client: codex
+    transport: stdio-via-http-proxy
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients

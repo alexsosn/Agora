@@ -19,6 +19,9 @@ required_plugins:
   - bht
   - cdli
   - logeionicon
+  - apud
+  - iiif-mcp
+  - vesuvius-radar
 required_resources:
   - bhsa
   - dss
