@@ -211,7 +211,7 @@ class FeatureModuleReviewRegressionTests(unittest.TestCase):
             for resource in catalog.resources()
             if resource.kind in {"corpus", "collection"}
         }
-        self.assertEqual(core_ids - {"assyrian-royal-inscriptions", "pseudepigrapha", "aleppo"}, set(scope["required_resources"]))
+        self.assertEqual(core_ids - {"assyrian-royal-inscriptions", "pseudepigrapha", "aleppo", "gothic"}, set(scope["required_resources"]))
         self.assertIn("assyrian-royal-inscriptions", core_ids)
         self.assertIn("pseudepigrapha", core_ids)
         self.assertIn("aleppo", core_ids)

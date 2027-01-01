@@ -182,8 +182,11 @@ def _release_update(
 ) -> Update | None:
     upstream = resource["upstream"]
     archive = resource["acquisition"].get("archive")
-    if archive:
-        current = tag_version(resource["release_tracking"]["tag"], archive["release_tag"])
+    tracking = resource["release_tracking"]
+    # One release can pin several dataset roots without selecting any of them.
+    tag = archive["release_tag"] if archive else tracking.get("current_tag")
+    if tag:
+        current = tag_version(tracking["tag"], tag)
         if current is None:
             raise ReleaseDiscoveryError("the pinned release does not match the tracked tag")
     else:
@@ -195,6 +198,8 @@ def _release_update(
     commit = resolve_tag_commit(api, upstream["repository"], release["tag_name"])
     if archive:
         changes = _archive_update(resource, version, release, commit, fetch)
+    elif tag:
+        changes = (("ref", upstream["ref"], commit), ("current_tag", tag, release["tag_name"]))
     else:
         folder = upstream["tf_path"].rpartition("/")[0]
         # Without a pinned commit, users read the default branch.
