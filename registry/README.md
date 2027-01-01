@@ -22,6 +22,8 @@ For the direct Claude and proxied Codex configuration, use the Shamela entry as 
 3. Run `python scripts/generate_marketplaces.py` and `python scripts/generate_plugin_docs.py` from the repository root. Link the generated page from the root and researcher guide READMEs. Commit the generated files.
 4. Check `initialize` and `tools/list` directly and through the packaged launch where possible. Record what worked in the PR. Tool discovery alone does not establish access to every operation or justify a verified client claim.
 
+Manifest-only experimental integrations keep manual package pins. Update the launch, resolution, packaged constraints and digest together. Enable automated release tracking when a live Codex check can record evidence for each proposed version.
+
 ## Canonical files
 
 - `marketplace.yaml` — platform-neutral Agora marketplace/publisher metadata used by Phase 2 generators.
