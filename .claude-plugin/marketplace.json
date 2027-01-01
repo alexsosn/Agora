@@ -146,6 +146,26 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "pyaegean",
+      "source": "./plugins/pyaegean",
+      "description": "Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
+    },
+    {
+      "name": "bht",
+      "source": "./plugins/bht",
+      "description": "Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }

@@ -536,3 +536,43 @@ checks:
     executor:
       type: unittest
       target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/pyaegean-claude
+    kind: deterministic
+    plugin: pyaegean
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/pyaegean-codex
+    kind: deterministic
+    plugin: pyaegean
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/bht-claude
+    kind: deterministic
+    plugin: bht
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/bht-codex
+    kind: deterministic
+    plugin: bht
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh

@@ -1,0 +1,19 @@
+{
+  "name": "pyaegean",
+  "description": "Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "classics",
+    "corpus-discovery",
+    "digital-philology",
+    "full-text-search",
+    "passage-retrieval"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}
