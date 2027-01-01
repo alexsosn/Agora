@@ -1,0 +1,28 @@
+{
+  "name": "pyaegean",
+  "version": "1.2.0",
+  "description": "Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "classics",
+    "corpus-discovery",
+    "digital-philology",
+    "full-text-search",
+    "passage-retrieval"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "PyAegean",
+    "shortDescription": "Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.",
+    "longDescription": "Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora"
+  }
+}

@@ -23,6 +23,8 @@ It lets Claude Code and ChatGPT/Codex use research tools for Biblical Studies, C
 
 Additional experimental integrations on this branch
 
+- [PyAegean](wiki/guides/plugins/pyaegean.md) (experimental) — Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.
+- [BHt](wiki/guides/plugins/bht.md) (experimental) — Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.
 - [Shamela](wiki/guides/plugins/shamela.md) (experimental) — Search classical Islamic books and retrieve passages through Quran Gallery.
 - [Tafsir](wiki/guides/plugins/tafsir.md) (experimental) — Find Quranic verses and compare commentary sources through Tafsir.
 - [Royal Archives](wiki/guides/plugins/royal-archives.md) (experimental) — Search Orthodox scripture and patristic texts in Royal Archives.

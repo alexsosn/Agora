@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "bht": {
+      "type": "stdio",
+      "cwd": ".",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.13",
+        "--constraint",
+        "runtime-constraints.txt",
+        "--from",
+        "bht-mcp==0.3.2",
+        "bht-mcp"
+      ]
+    }
+  }
+}

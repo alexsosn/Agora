@@ -742,3 +742,91 @@ plugins:
             runtime: python==3.13 + uvx
             resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://epigraphy-mcp.packhum.org/mcp']
             environment: {kind: uv-constraints, path: plugins/phi-greek-inscriptions/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}
+- id: pyaegean
+  name: PyAegean
+  description: Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.
+  disciplines: [classics, digital-philology]
+  upstream: {homepage: 'https://github.com/ryanpavlicek/pyaegean/wiki/MCP'}
+  runtime:
+    mode: local
+    type: python
+    notes: Both clients use uvx with Python 3.13 and pyaegean[mcp]==0.87.0 over stdio. Start with list_corpora and data_status. Some collections require separate downloads. The launch installs the MCP extra only.
+    launch:
+      claude:
+        command: uvx
+        args: [--python, '3.13', --constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, 'pyaegean[mcp]==0.87.0', aegean-mcp]
+      codex:
+        type: stdio
+        cwd: .
+        command: uvx
+        args: [--python, '3.13', --constraint, runtime-constraints.txt, --from, 'pyaegean[mcp]==0.87.0', aegean-mcp]
+  data_mode: hybrid
+  capabilities: [corpus-discovery, passage-retrieval, full-text-search]
+  licenses: {software: Apache-2.0, data: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/pyaegean-claude
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: ['pyaegean[mcp]==0.87.0']
+            environment: {kind: uv-constraints, path: plugins/pyaegean/runtime-constraints.txt, sha256: 96e06955d7e4b37f8de2a036b826c5870e0f1d63f2bd8f1b2cf0197bfd0f14fd}
+      codex:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/pyaegean-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: ['pyaegean[mcp]==0.87.0']
+            environment: {kind: uv-constraints, path: plugins/pyaegean/runtime-constraints.txt, sha256: 96e06955d7e4b37f8de2a036b826c5870e0f1d63f2bd8f1b2cf0197bfd0f14fd}
+- id: bht
+  name: BHt
+  description: Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.
+  disciplines: [biblical-studies, semitic-linguistics]
+  upstream: {homepage: 'https://pypi.org/project/bht-mcp/0.3.2/'}
+  runtime:
+    mode: local
+    type: python
+    notes: Both clients use uvx with Python 3.13 and bht-mcp==0.3.2 over stdio. Start with bht_list_books. The upstream server queries the LMU Munich website and stores a local cache in ~/.bht. The book list alone does not establish website availability.
+    launch:
+      claude:
+        command: uvx
+        args: [--python, '3.13', --constraint, '${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt', --from, 'bht-mcp==0.3.2', bht-mcp]
+      codex:
+        type: stdio
+        cwd: .
+        command: uvx
+        args: [--python, '3.13', --constraint, runtime-constraints.txt, --from, 'bht-mcp==0.3.2', bht-mcp]
+  data_mode: remote
+  capabilities: [corpus-discovery, structured-search, feature-inspection]
+  licenses: {software: MIT, data: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/bht-claude
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: ['bht-mcp==0.3.2']
+            environment: {kind: uv-constraints, path: plugins/bht/runtime-constraints.txt, sha256: d4e309f2768798ba13847c1f9832fc89212e8d7e9bde54e9e555172c05e9635d}
+      codex:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/bht-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: ['bht-mcp==0.3.2']
+            environment: {kind: uv-constraints, path: plugins/bht/runtime-constraints.txt, sha256: d4e309f2768798ba13847c1f9832fc89212e8d7e9bde54e9e555172c05e9635d}

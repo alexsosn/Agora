@@ -1,0 +1,14 @@
+{
+  "pyaegean": {
+    "command": "uvx",
+    "args": [
+      "--python",
+      "3.13",
+      "--constraint",
+      "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
+      "--from",
+      "pyaegean[mcp]==0.87.0",
+      "aegean-mcp"
+    ]
+  }
+}

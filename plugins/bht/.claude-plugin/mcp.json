@@ -1,0 +1,14 @@
+{
+  "bht": {
+    "command": "uvx",
+    "args": [
+      "--python",
+      "3.13",
+      "--constraint",
+      "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
+      "--from",
+      "bht-mcp==0.3.2",
+      "bht-mcp"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "bht",
+  "version": "1.2.0",
+  "description": "Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "biblical-studies",
+    "corpus-discovery",
+    "feature-inspection",
+    "semitic-linguistics",
+    "structured-search"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "BHt",
+    "shortDescription": "Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.",
+    "longDescription": "Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora"
+  }
+}
