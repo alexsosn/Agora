@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "apud": {
+      "type": "stdio",
+      "cwd": ".",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.13",
+        "--constraint",
+        "runtime-constraints.txt",
+        "--from",
+        "apud-mcp==0.0.2",
+        "apud-mcp"
+      ]
+    }
+  }
+}

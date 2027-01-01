@@ -186,6 +186,36 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "apud",
+      "source": "./plugins/apud",
+      "description": "Inspect IIIF canvases and regions and anchor transcription annotations to their coordinates.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
+    },
+    {
+      "name": "iiif-mcp",
+      "source": "./plugins/iiif-mcp",
+      "description": "Inspect IIIF manifests, canvases and image service metadata with the code4history server.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
+    },
+    {
+      "name": "vesuvius-radar",
+      "source": "./plugins/vesuvius-radar",
+      "description": "Search research updates on the Herculaneum scrolls and the Vesuvius Challenge.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }

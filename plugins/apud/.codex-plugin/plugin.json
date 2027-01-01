@@ -1,0 +1,27 @@
+{
+  "name": "apud",
+  "version": "1.2.0",
+  "description": "Inspect IIIF canvases and regions and anchor transcription annotations to their coordinates.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "feature-inspection",
+    "history",
+    "reference-resolution"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Apud",
+    "shortDescription": "Inspect IIIF canvases and regions and anchor transcription annotations to their coordinates.",
+    "longDescription": "Inspect IIIF canvases and regions and anchor transcription annotations to their coordinates.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora"
+  }
+}

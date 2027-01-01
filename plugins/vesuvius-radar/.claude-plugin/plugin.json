@@ -1,0 +1,17 @@
+{
+  "name": "vesuvius-radar",
+  "description": "Search research updates on the Herculaneum scrolls and the Vesuvius Challenge.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "classics",
+    "digital-philology",
+    "structured-search"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}

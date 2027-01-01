@@ -1,0 +1,27 @@
+{
+  "name": "iiif-mcp",
+  "version": "1.2.0",
+  "description": "Inspect IIIF manifests, canvases and image service metadata with the code4history server.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "feature-inspection",
+    "history",
+    "reference-resolution"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "IIIF MCP",
+    "shortDescription": "Inspect IIIF manifests, canvases and image service metadata with the code4history server.",
+    "longDescription": "Inspect IIIF manifests, canvases and image service metadata with the code4history server.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "apud": {
+    "command": "uvx",
+    "args": [
+      "--python",
+      "3.13",
+      "--constraint",
+      "${CLAUDE_PLUGIN_ROOT}/runtime-constraints.txt",
+      "--from",
+      "apud-mcp==0.0.2",
+      "apud-mcp"
+    ]
+  }
+}

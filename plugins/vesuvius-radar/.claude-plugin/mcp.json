@@ -1,0 +1,6 @@
+{
+  "vesuvius-radar": {
+    "type": "http",
+    "url": "https://sharpmeow-vesuvius-radar.hf.space/mcp"
+  }
+}
