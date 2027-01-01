@@ -1,0 +1,17 @@
+{
+  "name": "ugarit-ocr",
+  "description": "Recognize printed Ugaritic transliteration with diacritics in scans and rebuild searchable PDFs.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "optical-character-recognition",
+    "semitic-linguistics"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}

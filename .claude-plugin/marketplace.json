@@ -216,6 +216,16 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "ugarit-ocr",
+      "source": "./plugins/ugarit-ocr",
+      "description": "Recognize printed Ugaritic transliteration with diacritics in scans and rebuild searchable PDFs.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }

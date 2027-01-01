@@ -9,19 +9,6 @@ required_plugins:
   - ontotf
   - simtho
   - sefaria-developers
-  - shamela
-  - tafsir
-  - mutqin
-  - royal-archives
-  - early-church-fathers
-  - phi-greek-inscriptions
-  - pyaegean
-  - bht
-  - cdli
-  - logeionicon
-  - apud
-  - iiif-mcp
-  - vesuvius-radar
 required_resources:
   - bhsa
   - dss

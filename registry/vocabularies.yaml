@@ -96,6 +96,7 @@ disciplines:
   - syriac-studies
 
 capabilities:
+  - optical-character-recognition
   - corpus-discovery
   - corpus-acquisition
   - corpus-loading

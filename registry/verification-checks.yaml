@@ -676,3 +676,23 @@ checks:
     executor:
       type: unittest
       target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/ugarit-ocr-claude
+    kind: deterministic
+    plugin: ugarit-ocr
+    client: claude
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh
+
+  - id: manifest/ugarit-ocr-codex
+    kind: deterministic
+    plugin: ugarit-ocr
+    client: codex
+    transport: stdio
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_committed_artifacts_are_fresh

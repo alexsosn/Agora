@@ -323,7 +323,11 @@ def _guidance(plugin: dict[str, Any]) -> dict[str, Any]:
             "access": "Check the upstream links below for access requirements and terms.",
             "first_success": f"List the tools exposed by {plugin['name']} and show their descriptions.",
             "tasks": plugin["description"],
-            "limitations": f"Integration status: `{plugin['verification']['status']}`. Check upstream coverage and cite the source edition.",
+            "limitations": (
+                "Check recognized text against the scan, especially diacritics and column order."
+                if "optical-character-recognition" in plugin["capabilities"]
+                else "Check upstream coverage and cite the source edition."
+            ),
         }
     guidance = GUIDANCE[plugin["id"]]
     if "release_tracking" not in plugin:

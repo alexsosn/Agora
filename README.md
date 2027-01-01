@@ -6,54 +6,77 @@
   <img src="assets/agora-logo.png" alt="Agora logo" width="360">
 </p>
 
-**Agora is a plugin marketplace that brings scholarly corpora, lexica, textual databases, and research services into AI-assisted philological workflows.**
+**Agora is a plugin marketplace for philology and textual research in Claude Code and ChatGPT/Codex.** Choose a plugin by the question you want to answer, then install only the tools you need.
 
-It lets Claude Code and ChatGPT/Codex use research tools for Biblical Studies, Classics, Syriac, Ugaritic, Hittite, and related fields without requiring every resource to use the same backend or corpus format.
+[What’s new in 1.3.0](wiki/releases/v1.3-notes-complete.md) · [Installation](#installation) · [Example prompts](#example-prompts) · [Researcher user guide](wiki/guides/README.md)
 
-[Agora 1.2.0](wiki/releases/v1.2-notes-complete.md) includes eight plugins.
+## Choosing a plugin
 
-- **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** — structured local querying of registered Text-Fabric corpora, including BHSA, Ugaritic and Hittite corpora, and large Greek collections.
-- **[Perseus](wiki/guides/plugins/perseus.md)** — live Perseus/Scaife text discovery, passage retrieval, and full-text search.
-- **[Sefaria Developers](wiki/guides/plugins/sefaria-developers.md)** — inspect API schemas without a key or set up a personal key for restricted reads.
-- **[Sefaria](wiki/guides/plugins/sefaria.md)** — Jewish texts, translations, links and commentaries, dictionaries, topics, and manuscript resources through the official Sefaria MCP.
-- **[SEDRA](wiki/guides/plugins/sedra.md)** — Syriac word-form and lexeme lookup against SEDRA IV.
-- **[CAL](wiki/guides/plugins/cal.md)** — lexicon, texts and bibliography through the locally installed CAL-MCP and remote Comprehensive Aramaic Lexicon.
-- **[ontoTF](wiki/guides/plugins/ontotf.md)** — reviewed ontology and cross-corpus mapping discovery alongside Context-Fabric (experimental).
-- **[SIMTHO](wiki/guides/plugins/simtho.md)** — concordance, frequency, collocations, keyword comparison and bibliographic metadata over Beth Mardutho's SIMTHO Syriac corpus through the locally installed SIMTHO-MCP.
+Browse 22 plugins by research area. Each plugin page explains access, prerequisites and a first query. CDLI, Logeionicon, IIIF MCP and UgaritOCR need [local setup](wiki/guides/source-mcp-setup.md).
 
-Additional experimental integrations on this branch
+### Ancient Near East and Ugaritic studies
 
-- [PyAegean](wiki/guides/plugins/pyaegean.md) (experimental) — Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.
-- [BHt](wiki/guides/plugins/bht.md) (experimental) — Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.
-- [CDLI](wiki/guides/plugins/cdli.md) (experimental) — Search the Cuneiform Digital Library Initiative and retrieve artifact metadata and inscriptions.
-- [Logeionicon](wiki/guides/plugins/logeionicon.md) (experimental) — Look up Ancient Greek words, analyze forms and manage personal favorites through Logeionicon.
-- [Apud](wiki/guides/plugins/apud.md) (experimental) — Inspect IIIF canvases and regions and anchor transcription annotations to their coordinates.
-- [IIIF MCP](wiki/guides/plugins/iiif-mcp.md) (experimental) — Inspect IIIF manifests, canvases and image service metadata with the code4history server.
-- [Vesuvius Radar](wiki/guides/plugins/vesuvius-radar.md) (experimental) — Search research updates on the Herculaneum scrolls and the Vesuvius Challenge.
-- [Shamela](wiki/guides/plugins/shamela.md) (experimental) — Search classical Islamic books and retrieve passages through Quran Gallery.
-- [Tafsir](wiki/guides/plugins/tafsir.md) (experimental) — Find Quranic verses and compare commentary sources through Tafsir.
-- [Royal Archives](wiki/guides/plugins/royal-archives.md) (experimental) — Search Orthodox scripture and patristic texts in Royal Archives.
-- [Early Church Fathers](wiki/guides/plugins/early-church-fathers.md) (experimental) — Find passages from the Church Fathers and inspect their sources.
-- [PHI Greek Inscriptions](wiki/guides/plugins/phi-greek-inscriptions.md) (experimental) — Search Greek inscriptions and retrieve epigraphic records by reference.
-- [Mutqin](wiki/guides/plugins/mutqin.md) (experimental) — Search Quranic text, tafsir and hadith through Mutqin.
+| Plugin | Use it to |
+|---|---|
+| [CDLI](wiki/guides/plugins/cdli.md) | Find cuneiform artifacts by period or provenance and retrieve inscriptions. |
+| [UgaritOCR](wiki/guides/plugins/ugarit-ocr.md) | Turn printed Ugaritic transliteration into searchable text. For encoded Ugaritic or Hittite corpora, use Context-Fabric. |
 
-Agora plugins can also include **scholarly skills**: source-specific guidance that tells the agent how to interpret corpus features, avoid common mistakes, and produce more reproducible research queries.
+### Hebrew Bible and Jewish studies
 
-New to Agora? Start with the [Researcher user guide](wiki/guides/README.md) to choose a plugin, install it, check compatibility, find current research examples, or troubleshoot a problem.
+| Plugin | Use it to |
+|---|---|
+| [BHt](wiki/guides/plugins/bht.md) | Explore Hebrew morphology and sentence structure in Biblia Hebraica transcripta. |
+| [Sefaria](wiki/guides/plugins/sefaria.md) | Read Jewish texts alongside translations, linked commentaries and dictionaries. |
+| [Sefaria Developers](wiki/guides/plugins/sefaria-developers.md) | Check API schemas and set up supported searches with a personal key. |
 
-## What you can do
+### Aramaic and Syriac studies
 
-With the current plugins you can, for example:
+| Plugin | Use it to |
+|---|---|
+| [CAL](wiki/guides/plugins/cal.md) | Look up Aramaic words in the Comprehensive Aramaic Lexicon and follow attestations and bibliography. |
+| [SEDRA](wiki/guides/plugins/sedra.md) | Identify a Syriac word form and its lexeme. |
+| [SIMTHO](wiki/guides/plugins/simtho.md) | Compare Syriac frequencies, collocations and concordance lines in context. |
 
-- query morphology and syntax in the **BHSA Hebrew Bible**;
-- work with **Ugaritic** and **Hittite** Text-Fabric corpora through the same Context-Fabric plugin;
-- discover and load individual works from large **Greek Text-Fabric collections** without installing one plugin per text;
-- retrieve passages and search Classical texts through **Perseus/Scaife**;
-- fetch source texts, translations, linked commentaries, and other resources from **Sefaria**;
-- look up **Syriac** word forms and lexemes in SEDRA;
-- inspect **CAL Aramaic lexicon entries** with the published CAL-MCP source provenance;
-- ask the agent to inspect corpus schema and annotation before constructing a query instead of guessing feature names;
-- keep corpus-specific research guidance alongside the tools that use it.
+### Classics, Aegean scripts and epigraphy
+
+| Plugin | Use it to |
+|---|---|
+| [Logeionicon](wiki/guides/plugins/logeionicon.md) | Parse Ancient Greek forms, compare dictionary entries and save words. |
+| [Perseus](wiki/guides/plugins/perseus.md) | Find a Greek or Latin work in Perseus or Scaife and retrieve a passage. |
+| [PHI Greek Inscriptions](wiki/guides/plugins/phi-greek-inscriptions.md) | Search Greek inscriptions by wording or published reference. |
+| [PyAegean](wiki/guides/plugins/pyaegean.md) | Search Aegean signs and inscriptions and explore Greek corpora. |
+| [Vesuvius Radar](wiki/guides/plugins/vesuvius-radar.md) | Track publications and project updates about the Herculaneum scrolls. |
+
+### Christian literature and patristics
+
+| Plugin | Use it to |
+|---|---|
+| [Early Church Fathers](wiki/guides/plugins/early-church-fathers.md) | Locate patristic passages and references to biblical verses. |
+| [Royal Archives](wiki/guides/plugins/royal-archives.md) | Read Orthodox scriptural texts and consult patristic commentary. |
+
+### Arabic and Islamic studies
+
+| Plugin | Use it to |
+|---|---|
+| [Mutqin](wiki/guides/plugins/mutqin.md) | Compare Quranic readings, look up hadith and inspect word roots. |
+| [Shamela](wiki/guides/plugins/shamela.md) | Find passages and citations in classical Islamic books. |
+| [Tafsir](wiki/guides/plugins/tafsir.md) | Compare commentaries on a Quranic verse across sources. |
+
+### Manuscripts and digital editions
+
+| Plugin | Use it to |
+|---|---|
+| [Apud](wiki/guides/plugins/apud.md) | Inspect a page region and anchor a transcription to its IIIF coordinates. |
+| [IIIF MCP](wiki/guides/plugins/iiif-mcp.md) | Inspect manifests, canvases and image services from digital collections. |
+
+### Corpus linguistics and comparative philology
+
+| Plugin | Use it to |
+|---|---|
+| [Context-Fabric](wiki/guides/plugins/context-fabric.md) | Query morphology, syntax and annotations in Text-Fabric corpora, including BHSA, CUC, TLHdig and Greek collections. |
+| [ontoTF](wiki/guides/plugins/ontotf.md) | Map grammatical categories across corpora before comparing their annotations. |
+
+Some plugins include **scholarly skills** with guidance on interpreting annotations, citing sources and reproducing queries.
 
 The [resource catalog](wiki/guides/resources.md) is generated from Agora's canonical registry and lists currently registered corpora and collections. Corpus data are acquired lazily, so installing Context-Fabric does not download the whole catalog.
 
@@ -65,22 +88,16 @@ Agora currently targets **Claude Code** and **ChatGPT/Codex**. You only need to 
 
 ### Claude Code
 
-Inside Claude Code:
+For example, to work with a local corpus and look up classical passages:
 
 ```text
 /plugin marketplace add alexsosn/Agora
 /plugin install context-fabric@agora
 /plugin install perseus@agora
-/plugin install sefaria@agora
-/plugin install sefaria-developers@agora
-/plugin install sedra@agora
-/plugin install cal@agora
-/plugin install ontotf@agora
-/plugin install simtho@agora
 /reload-plugins
 ```
 
-You can install only one or two of these if that is all you need.
+For another plugin, use the installation command on its linked page above.
 
 ### ChatGPT / Codex
 
@@ -103,7 +120,7 @@ codex plugin marketplace add /absolute/path/to/Agora
 codex plugin add context-fabric@agora
 ```
 
-Replace `context-fabric` with `perseus`, `sefaria`, `sefaria-developers`, `sedra`, `cal`, `ontotf`, or `simtho` as needed.
+Use the plugin ID from its guide in place of `context-fabric`. For example, install `ugarit-ocr@agora` after completing [local setup](wiki/guides/source-mcp-setup.md#ugarit-ocr).
 
 Most local launch paths use [`uv`](https://docs.astral.sh/uv/). Context-Fabric currently requires Python 3.13; the SEDRA adapter and CAL-MCP require Python 3.11 or later; the ontoTF launch uses Python 3.12.
 
@@ -138,23 +155,6 @@ For the complete CAL first lookup procedure, see the [CAL first-success guide](w
 For corpus research, Agora's bundled skills encourage the agent to inspect the selected resource's schema, annotation conventions, and limitations before interpreting results.
 
 For cross-corpus mapping discovery, install ontoTF alongside Context-Fabric and try the [ontoTF first-success guide](wiki/guides/first-success/ontotf.md).
-
-## Choosing a plugin
-
-| Research task | Plugin |
-|---|---|
-| Hebrew Bible morphology and syntax | **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** |
-| Ugaritic or Hittite corpus analysis | **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** |
-| Structured Greek Text-Fabric corpora | **[Context-Fabric](wiki/guides/plugins/context-fabric.md)** |
-| Perseus/Scaife discovery, passages, and search | **[Perseus](wiki/guides/plugins/perseus.md)** |
-| Inspect Sefaria API endpoint schemas | **[Sefaria Developers](wiki/guides/plugins/sefaria-developers.md)** |
-| Jewish texts, translations, commentaries, dictionaries | **[Sefaria](wiki/guides/plugins/sefaria.md)** |
-| Syriac word and lexeme lookup | **[SEDRA](wiki/guides/plugins/sedra.md)** |
-| CAL Aramaic lexical forms, passages and bibliography | **[CAL](wiki/guides/plugins/cal.md)** |
-| Ontology mapping and cross-corpus category discovery | **[ontoTF](wiki/guides/plugins/ontotf.md)** with Context-Fabric for corpus queries |
-| SIMTHO Syriac corpus concordance, frequency and source metadata | **[SIMTHO](wiki/guides/plugins/simtho.md)** |
-
-Agora is designed to add more scholarly tools and services without forcing them into Text-Fabric or any other single data model.
 
 ## Verification scope
 

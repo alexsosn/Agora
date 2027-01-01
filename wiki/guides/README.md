@@ -41,29 +41,67 @@ If you are not sure which plugin fits the question, use [Choose a plugin](../../
 
 ## Browse plugins
 
-The current [plugin chooser](../../README.md#choosing-a-plugin) maps common research tasks to the available plugins without requiring internal marketplace terminology. For a pre-install decision, open the matching detail page:
+### Ancient Near East and Ugaritic studies
 
-- [Context-Fabric](plugins/context-fabric.md)
-- [Perseus](plugins/perseus.md)
-- [Sefaria](plugins/sefaria.md)
-- [PyAegean](plugins/pyaegean.md) (experimental) — Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.
-- [BHt](plugins/bht.md) (experimental) — Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.
-- [CDLI](plugins/cdli.md) (experimental) — Search the Cuneiform Digital Library Initiative and retrieve artifact metadata and inscriptions.
-- [Logeionicon](plugins/logeionicon.md) (experimental) — Look up Ancient Greek words, analyze forms and manage personal favorites through Logeionicon.
-- [Apud](plugins/apud.md) (experimental) — Inspect IIIF canvases and regions and anchor transcription annotations to their coordinates.
-- [IIIF MCP](plugins/iiif-mcp.md) (experimental) — Inspect IIIF manifests, canvases and image service metadata with the code4history server.
-- [Vesuvius Radar](plugins/vesuvius-radar.md) (experimental) — Search research updates on the Herculaneum scrolls and the Vesuvius Challenge.
-- [Shamela](plugins/shamela.md) (experimental) — Search classical Islamic books and retrieve passages through Quran Gallery.
-- [Tafsir](plugins/tafsir.md) (experimental) — Find Quranic verses and compare commentary sources through Tafsir.
-- [Royal Archives](plugins/royal-archives.md) (experimental) — Search Orthodox scripture and patristic texts in Royal Archives.
-- [Early Church Fathers](plugins/early-church-fathers.md) (experimental) — Find passages from the Church Fathers and inspect their sources.
-- [PHI Greek Inscriptions](plugins/phi-greek-inscriptions.md) (experimental) — Search Greek inscriptions and retrieve epigraphic records by reference.
-- [Mutqin](plugins/mutqin.md) (experimental) — Search Quranic text, tafsir and hadith through Mutqin.
-- [Sefaria Developers](plugins/sefaria-developers.md)
-- [SEDRA](plugins/sedra.md)
-- [CAL](plugins/cal.md)
-- [ontoTF](plugins/ontotf.md)
-- [SIMTHO](plugins/simtho.md)
+| Plugin | Use it to |
+|---|---|
+| [CDLI](plugins/cdli.md) | Find cuneiform artifacts by period or provenance and retrieve inscriptions. |
+| [UgaritOCR](plugins/ugarit-ocr.md) | Turn printed Ugaritic transliteration into searchable text. For encoded Ugaritic or Hittite corpora, use Context-Fabric. |
+
+### Hebrew Bible and Jewish studies
+
+| Plugin | Use it to |
+|---|---|
+| [BHt](plugins/bht.md) | Explore Hebrew morphology and sentence structure in Biblia Hebraica transcripta. |
+| [Sefaria](plugins/sefaria.md) | Read Jewish texts alongside translations, linked commentaries and dictionaries. |
+| [Sefaria Developers](plugins/sefaria-developers.md) | Check API schemas and set up supported searches with a personal key. |
+
+### Aramaic and Syriac studies
+
+| Plugin | Use it to |
+|---|---|
+| [CAL](plugins/cal.md) | Look up Aramaic words in the Comprehensive Aramaic Lexicon and follow attestations and bibliography. |
+| [SEDRA](plugins/sedra.md) | Identify a Syriac word form and its lexeme. |
+| [SIMTHO](plugins/simtho.md) | Compare Syriac frequencies, collocations and concordance lines in context. |
+
+### Classics, Aegean scripts and epigraphy
+
+| Plugin | Use it to |
+|---|---|
+| [Logeionicon](plugins/logeionicon.md) | Parse Ancient Greek forms, compare dictionary entries and save words. |
+| [Perseus](plugins/perseus.md) | Find a Greek or Latin work in Perseus or Scaife and retrieve a passage. |
+| [PHI Greek Inscriptions](plugins/phi-greek-inscriptions.md) | Search Greek inscriptions by wording or published reference. |
+| [PyAegean](plugins/pyaegean.md) | Search Aegean signs and inscriptions and explore Greek corpora. |
+| [Vesuvius Radar](plugins/vesuvius-radar.md) | Track publications and project updates about the Herculaneum scrolls. |
+
+### Christian literature and patristics
+
+| Plugin | Use it to |
+|---|---|
+| [Early Church Fathers](plugins/early-church-fathers.md) | Locate patristic passages and references to biblical verses. |
+| [Royal Archives](plugins/royal-archives.md) | Read Orthodox scriptural texts and consult patristic commentary. |
+
+### Arabic and Islamic studies
+
+| Plugin | Use it to |
+|---|---|
+| [Mutqin](plugins/mutqin.md) | Compare Quranic readings, look up hadith and inspect word roots. |
+| [Shamela](plugins/shamela.md) | Find passages and citations in classical Islamic books. |
+| [Tafsir](plugins/tafsir.md) | Compare commentaries on a Quranic verse across sources. |
+
+### Manuscripts and digital editions
+
+| Plugin | Use it to |
+|---|---|
+| [Apud](plugins/apud.md) | Inspect a page region and anchor a transcription to its IIIF coordinates. |
+| [IIIF MCP](plugins/iiif-mcp.md) | Inspect manifests, canvases and image services from digital collections. |
+
+### Corpus linguistics and comparative philology
+
+| Plugin | Use it to |
+|---|---|
+| [Context-Fabric](plugins/context-fabric.md) | Query morphology, syntax and annotations in Text-Fabric corpora, including BHSA, CUC, TLHdig and Greek collections. |
+| [ontoTF](plugins/ontotf.md) | Map grammatical categories across corpora before comparing their annotations. |
 
 Each page uses the same structure for capabilities, local/remote behavior, installation, first success, limitations, costs, licensing, troubleshooting, and upstream links.
 

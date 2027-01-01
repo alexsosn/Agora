@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ugarit-ocr": {
+      "type": "stdio",
+      "command": "ugarit-ocr-mcp"
+    }
+  }
+}

@@ -125,7 +125,7 @@ class RegistryValidationTests(unittest.TestCase):
             # Evidence validation reads workflows, tests and runtime locks outside registry/.
             for directory in (".github", "tests", "plugins", "verification"):
                 (root / directory).symlink_to(ROOT / directory, target_is_directory=True)
-            scope_path = root / "registry/v1.2.yaml"
+            scope_path = root / "registry/v1.3.yaml"
             scope = yaml.safe_load(scope_path.read_text(encoding="utf-8"))
             # Removing an optional newer plugin must not require validator edits.
             historical = yaml.safe_load((root / "registry/v0.1.yaml").read_text(encoding="utf-8"))

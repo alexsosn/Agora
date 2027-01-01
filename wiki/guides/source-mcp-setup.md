@@ -1,6 +1,6 @@
-# Local setup for CDLI, Logeionicon and IIIF MCP
+# Local setup for source and bundled tools
 
-These experimental integrations launch commands you install yourself. Use the section for your plugin on macOS or Linux. CDLI and Logeionicon need Git. All three need a client that can launch local stdio processes. Review the linked upstream code before running it. The revisions below identify the tested sources. Agora does not verify the binary found on your PATH at startup.
+These integrations launch commands you install yourself. Use the section for your plugin on macOS or Linux. CDLI and Logeionicon need Git. All tools need a client that can launch local stdio processes. Review the linked upstream code before running it. The revisions below identify the tested sources. Agora does not verify the binary found on your PATH at startup.
 
 ## CDLI
 
@@ -72,6 +72,35 @@ LAUNCH
 
 [Connect the client](#connect-the-client), install `iiif-mcp@agora` and ask for the label of the [IIIF Cookbook example](https://iiif.io/api/cookbook/recipe/0001-mvm-image/manifest.json). Expect “Simplest Image Example” in the label. Use trusted public URLs and avoid passing credentials.
 
+## Ugarit OCR
+
+[UgaritOCR](https://github.com/alexsosn/UgaritOCR#readme) recognizes **printed Latin transliteration** with signs such as ḥ, ṣ, ṯ and ʿ. Use it for scanned editions and dictionaries. It cannot decipher tablet photographs. Install Git, uv and Poppler (`pdfinfo` and `pdftoppm`). Allow space for Python 3.11, Kraken, PyTorch and downloaded checkpoints.
+
+```sh
+(
+  set -eu
+  prefix="$HOME/.local/share/agora/mcp-tools"
+  mkdir -p "$prefix/bin" "$HOME/UgaritOCR"
+  git clone --no-checkout https://github.com/alexsosn/UgaritOCR.git "$prefix/ugarit-ocr"
+  cd "$prefix/ugarit-ocr"
+  git checkout --detach 523f72194dc51ca45ca6cb20ad440242d69cba76
+  uv sync --locked --python 3.11
+  set -C
+  cat > "$prefix/bin/ugarit-ocr-mcp" <<'LAUNCH'
+#!/bin/sh
+set -eu
+cd "$HOME/.local/share/agora/mcp-tools/ugarit-ocr"
+export UGARITIC_OCR_ALLOWED_ROOTS="${UGARITIC_OCR_ALLOWED_ROOTS:-$HOME/UgaritOCR}"
+exec .venv/bin/python -E -s -m mcp_server
+LAUNCH
+  chmod +x "$prefix/bin/ugarit-ocr-mcp"
+)
+```
+
+[Connect the client](#connect-the-client) and install `ugarit-ocr@agora`. Place a test scan under `~/UgaritOCR`. The launcher restricts input to this directory by default. Upstream also permits its checkout. To use other directories, set `UGARITIC_OCR_ALLOWED_ROOTS` to a colon-separated list of absolute paths before starting the client.
+
+Ask for `ugaritic_list_models`. If empty, list releases and use `ugaritic_download_model` to cache the published v2 checkpoint. Then call `ugaritic_ocr_image` on the absolute path to one page and compare diacritics with the scan. Use a copy for PDF text-layer replacement. PDF jobs run asynchronously, so keep the session open until you have retrieved the result.
+
 ## Connect the client
 
 Add the following directory to the PATH inherited by your client. For a terminal client, run this in the same shell before starting it.
@@ -80,4 +109,4 @@ Add the following directory to the PATH inherited by your client. For a terminal
 export PATH="$HOME/.local/share/agora/mcp-tools/bin:$PATH"
 ```
 
-Run `command -v cdli-mcp-server`, `command -v logeionicon-mcp` or `command -v iiif-mcp` and confirm the result points to the intended command under that directory. Restart the client after changing its environment. A desktop app may inherit a different PATH from your shell. These services send queries to external providers.
+Run `command -v cdli-mcp-server`, `command -v logeionicon-mcp`, `command -v iiif-mcp` or `command -v ugarit-ocr-mcp` and confirm the result points to the intended command under that directory. Restart the client after changing its environment. A desktop app may inherit a different PATH from your shell. CDLI, Logeionicon and IIIF MCP send requests to external services. UgaritOCR runs recognition locally.

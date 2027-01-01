@@ -212,7 +212,7 @@ def validate_registry(root: Path = ROOT) -> list[str]:
     )
     vocab = load_yaml(registry / "vocabularies.yaml")
     scope_doc = load_yaml(registry / "v0.1.yaml")
-    candidate_scope_doc = load_yaml(registry / "v1.2.yaml")
+    candidate_scope_doc = load_yaml(registry / "v1.3.yaml")
 
     errors += schema_errors(marketplace_doc, schema / "marketplace.schema.json", "marketplace.yaml")
     errors += schema_errors(plugins_doc, schema / "plugins.schema.json", "plugins.yaml")
@@ -230,7 +230,7 @@ def validate_registry(root: Path = ROOT) -> list[str]:
             "feature-modules.yaml",
         )
     errors += schema_errors(scope_doc, schema / "release-scope.schema.json", "v0.1.yaml")
-    errors += schema_errors(candidate_scope_doc, schema / "release-scope.schema.json", "v1.2.yaml")
+    errors += schema_errors(candidate_scope_doc, schema / "release-scope.schema.json", "v1.3.yaml")
 
     plugins = plugins_doc.get("plugins", [])
     providers = providers_doc.get("providers", [])
@@ -497,14 +497,14 @@ def validate_registry(root: Path = ROOT) -> list[str]:
 
     candidate_plugins = set(candidate_scope_doc["required_plugins"])
     candidate_resources = set(candidate_scope_doc["required_resources"])
-    if candidate_scope_doc["release"] != "v1.2":
-        errors.append("v1.2.yaml: prospective release must be v1.2")
+    if candidate_scope_doc["release"] != "v1.3":
+        errors.append("v1.3.yaml: prospective release must be v1.3")
     if not required_plugins <= candidate_plugins:
-        errors.append("v1.2.yaml: must retain the historical required plugins")
+        errors.append("v1.3.yaml: must retain the historical required plugins")
     if candidate_resources != required_resources:
-        errors.append("v1.2.yaml: must preserve the frozen Context-Fabric resource scope")
+        errors.append("v1.3.yaml: must preserve the frozen Context-Fabric resource scope")
     if candidate_plugins - set(plugin_by_id):
-        errors.append("v1.2.yaml: includes unregistered required plugins")
+        errors.append("v1.3.yaml: includes unregistered required plugins")
 
     errors += validate_candidate_research(root, vocab)
     errors += validate_runtime_environments(root)

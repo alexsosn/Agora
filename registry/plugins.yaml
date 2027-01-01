@@ -1029,3 +1029,41 @@ plugins:
             runtime: python==3.13 + uvx
             resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://sharpmeow-vesuvius-radar.hf.space/mcp']
             environment: {kind: uv-constraints, path: plugins/vesuvius-radar/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}
+- id: ugarit-ocr
+  name: UgaritOCR
+  description: Recognize printed Ugaritic transliteration with diacritics in scans and rebuild searchable PDFs.
+  disciplines: [semitic-linguistics, digital-philology]
+  upstream: {repository: alexsosn/UgaritOCR, homepage: 'https://github.com/alexsosn/UgaritOCR/tree/523f72194dc51ca45ca6cb20ad440242d69cba76'}
+  runtime:
+    mode: local
+    type: Python 3.11
+    notes: Follow the [local setup guide](../source-mcp-setup.md#ugarit-ocr) before installing. Both clients require `ugarit-ocr-mcp` on PATH. Recognition runs locally. Download a checkpoint first. Use printed Latin transliteration only. Photographs of cuneiform tablets are outside the model’s scope.
+    launch:
+      claude: {command: ugarit-ocr-mcp}
+      codex: {type: stdio, command: ugarit-ocr-mcp}
+  data_mode: local
+  capabilities: [optical-character-recognition]
+  licenses: {software: MIT, data: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/ugarit-ocr-claude
+          inputs:
+            source: {repository: alexsosn/UgaritOCR, revision: '523f72194dc51ca45ca6cb20ad440242d69cba76'}
+            runtime: Python 3.11
+            resolution: ['alexsosn/UgaritOCR@523f72194dc51ca45ca6cb20ad440242d69cba76']
+            environment: {kind: external-command, command: ugarit-ocr-mcp}
+      codex:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/ugarit-ocr-codex
+          inputs:
+            source: {repository: alexsosn/UgaritOCR, revision: '523f72194dc51ca45ca6cb20ad440242d69cba76'}
+            runtime: Python 3.11
+            resolution: ['alexsosn/UgaritOCR@523f72194dc51ca45ca6cb20ad440242d69cba76']
+            environment: {kind: external-command, command: ugarit-ocr-mcp}

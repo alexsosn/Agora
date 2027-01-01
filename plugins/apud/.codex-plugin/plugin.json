@@ -1,6 +1,6 @@
 {
   "name": "apud",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Inspect IIIF canvases and regions and anchor transcription annotations to their coordinates.",
   "author": {
     "name": "Agora contributors",
