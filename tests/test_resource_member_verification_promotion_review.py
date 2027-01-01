@@ -14,8 +14,7 @@ ISSUE_ID = "context-fabric/duplicate-structure-levels"
 ARGONAUTICA_ID = "canonical-greeklit-tlg0001-tlg001-perseus-grc2-1-62c8ed02"
 RUNTIME_SNAPSHOTS = (
     "plugins/context-fabric/uv.lock",
-    "plugins/perseus/runtime-constraints.txt",
-    "plugins/sefaria/runtime-constraints.txt",
+    *(path.relative_to(ROOT).as_posix() for path in ROOT.glob("plugins/*/runtime-constraints.txt")),
     "plugins/sedra/uv.lock",
     "plugins/sefaria-developers/uv.lock",
     "verification/mcp-smoke/uv.lock",

@@ -1,0 +1,17 @@
+{
+  "name": "early-church-fathers",
+  "description": "Find passages from the Church Fathers and inspect their sources.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "full-text-search",
+    "passage-retrieval"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}

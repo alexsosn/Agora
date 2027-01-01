@@ -1,0 +1,26 @@
+{
+  "name": "royal-archives",
+  "version": "1.2.0",
+  "description": "Search Orthodox scripture and patristic texts in Royal Archives.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "full-text-search",
+    "passage-retrieval"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Royal Archives",
+    "shortDescription": "Search Orthodox scripture and patristic texts in Royal Archives.",
+    "longDescription": "Search Orthodox scripture and patristic texts in Royal Archives.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora"
+  }
+}

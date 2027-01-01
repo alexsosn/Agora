@@ -46,6 +46,12 @@ The current [plugin chooser](../../README.md#choosing-a-plugin) maps common rese
 - [Context-Fabric](plugins/context-fabric.md)
 - [Perseus](plugins/perseus.md)
 - [Sefaria](plugins/sefaria.md)
+- [Shamela](plugins/shamela.md) (experimental) — Search classical Islamic books and retrieve passages through Quran Gallery.
+- [Tafsir](plugins/tafsir.md) (experimental) — Find Quranic verses and compare commentary sources through Tafsir.
+- [Royal Archives](plugins/royal-archives.md) (experimental) — Search Orthodox scripture and patristic texts in Royal Archives.
+- [Early Church Fathers](plugins/early-church-fathers.md) (experimental) — Find passages from the Church Fathers and inspect their sources.
+- [PHI Greek Inscriptions](plugins/phi-greek-inscriptions.md) (experimental) — Search Greek inscriptions and retrieve epigraphic records by reference.
+- [Mutqin](plugins/mutqin.md) (experimental) — Search Quranic text, tafsir and hadith through Mutqin.
 - [Sefaria Developers](plugins/sefaria-developers.md)
 - [SEDRA](plugins/sedra.md)
 - [CAL](plugins/cal.md)

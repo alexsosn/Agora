@@ -318,6 +318,13 @@ def _upstream(plugin: dict[str, Any]) -> str:
 
 def _guidance(plugin: dict[str, Any]) -> dict[str, Any]:
     """Fill in the pinned version and live run of plugins that track releases."""
+    if plugin["id"] not in GUIDANCE:
+        return {
+            "access": "Check the upstream links below for access requirements and terms.",
+            "first_success": f"List the tools exposed by {plugin['name']} and show their descriptions.",
+            "tasks": plugin["description"],
+            "limitations": f"Integration status: `{plugin['verification']['status']}`. Check upstream coverage and cite the source edition.",
+        }
     guidance = GUIDANCE[plugin["id"]]
     if "release_tracking" not in plugin:
         return guidance
@@ -332,6 +339,11 @@ def _guidance(plugin: dict[str, Any]) -> dict[str, Any]:
 def render(plugin: dict[str, Any]) -> str:
     plugin_id = plugin["id"]
     guidance = _guidance(plugin)
+    walkthrough = (
+        f"Follow the [first-success walkthrough](../first-success/{plugin_id}.md) for a short post-installation workflow, expected success signal, and interpretation limits."
+        if (OUTPUT_DIR.parent / "first-success" / f"{plugin_id}.md").is_file()
+        else "Compare the tool list with the upstream documentation before sending research data."
+    )
     runtime = plugin.get("runtime") or {}
     runtime_type = runtime.get("type")
     runtime_type_line = f"\nRuntime type: `{runtime_type}`." if runtime_type else ""
@@ -368,7 +380,7 @@ Install `{plugin_id}@agora` through a supported Agora host. Follow the [short in
 
 > {guidance['first_success']}
 
-Follow the [first-success walkthrough](../first-success/{plugin_id}.md) for a short post-installation workflow, expected success signal, and interpretation limits.
+{walkthrough}
 
 ## Typical research tasks
 
@@ -402,7 +414,7 @@ These fields describe the plugin/software/service boundary. Corpus, edition, ann
 
 ## Troubleshooting
 
-Start from [symptom-based troubleshooting](../troubleshooting.md), with [compatibility and known limitations](../compatibility.md#current-upstream-limitations) for client and upstream boundaries.\n\n{TROUBLESHOOTING_EXITS[plugin_id]}
+Start from [symptom-based troubleshooting](../troubleshooting.md), with [compatibility and known limitations](../compatibility.md#current-upstream-limitations) for client and upstream boundaries.\n\n{TROUBLESHOOTING_EXITS.get(plugin_id, "Check the upstream service and your client's connection settings.")}
 
 ## Upstream
 

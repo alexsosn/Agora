@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "mutqin": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--constraint",
+        "runtime-constraints.txt",
+        "--from",
+        "mcp-proxy==0.15.4",
+        "--with",
+        "mcp>=1.17,<2",
+        "mcp-proxy",
+        "--transport",
+        "streamablehttp",
+        "https://mutqin.dev/mcp"
+      ],
+      "cwd": "."
+    }
+  }
+}

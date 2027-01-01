@@ -1,0 +1,6 @@
+{
+  "phi-greek-inscriptions": {
+    "type": "http",
+    "url": "https://epigraphy-mcp.packhum.org/mcp"
+  }
+}

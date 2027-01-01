@@ -1,0 +1,26 @@
+{
+  "name": "early-church-fathers",
+  "version": "1.2.0",
+  "description": "Find passages from the Church Fathers and inspect their sources.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "full-text-search",
+    "passage-retrieval"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Early Church Fathers",
+    "shortDescription": "Find passages from the Church Fathers and inspect their sources.",
+    "longDescription": "Find passages from the Church Fathers and inspect their sources.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora"
+  }
+}

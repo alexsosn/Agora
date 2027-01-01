@@ -99,6 +99,78 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Education & Research"
+    },
+    {
+      "name": "shamela",
+      "source": {
+        "source": "local",
+        "path": "./plugins/shamela"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "tafsir",
+      "source": {
+        "source": "local",
+        "path": "./plugins/tafsir"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "mutqin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/mutqin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "royal-archives",
+      "source": {
+        "source": "local",
+        "path": "./plugins/royal-archives"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "early-church-fathers",
+      "source": {
+        "source": "local",
+        "path": "./plugins/early-church-fathers"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "phi-greek-inscriptions",
+      "source": {
+        "source": "local",
+        "path": "./plugins/phi-greek-inscriptions"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
     }
   ]
 }
