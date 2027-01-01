@@ -29,9 +29,20 @@ class ContextFabricPackagingTests(unittest.TestCase):
             if resource.kind in {"corpus", "collection"}
         ]
         self.assertEqual(core_ids[:37], scope["required_resources"])
-        self.assertEqual(len(core_ids), 40)
-        self.assertEqual(core_ids[-3:], ["aleppo", "assyrian-royal-inscriptions", "pseudepigrapha"])
+        self.assertEqual(len(core_ids), 41)
+        self.assertEqual(core_ids[-4:], ["aleppo", "assyrian-royal-inscriptions", "gothic", "pseudepigrapha"])
         self.assertEqual(len(catalog.search(kind="feature-module")), 23)
+
+    def test_gothic_uses_the_same_pinned_corpus_in_both_catalogs(self):
+        for catalog in (Catalog.from_registry(ROOT), Catalog.from_plugin_root(PLUGIN_ROOT)):
+            hits = catalog.search(query="Gothic-TF", language="gothic", kind="corpus")
+            self.assertEqual([hit.id for hit in hits], ["gothic"])
+            corpus = hits[0]
+            self.assertEqual(corpus.repository, "alexsosn/Gothic-TF")
+            self.assertRegex(corpus.ref, r"^[0-9a-f]{40}$")
+            self.assertIsNone(corpus.tf_path)
+            for notice in ("CC-BY-NC-SA-3.0", "CC-BY-NC-SA-4.0", "Project Wulfila"):
+                self.assertIn(notice, corpus.licenses["data"])
 
     def test_bundled_catalog_is_a_lossless_projection_of_registry(self):
         expected = build_catalog_document(ROOT)

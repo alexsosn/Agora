@@ -281,6 +281,7 @@
                 "properties": {
                   "mode": {"const": "github-releases"},
                   "tag": {"type": "string", "pattern": "^[^{}]*\\{version\\}[^{}]*$"},
+                  "current_tag": {"type": "string", "minLength": 1},
                   "asset": {"type": "string", "pattern": "^[^/]+\\.zip$"}
                 }
               },
