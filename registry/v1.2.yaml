@@ -12,6 +12,9 @@ required_plugins:
   - shamela
   - tafsir
   - mutqin
+  - royal-archives
+  - early-church-fathers
+  - phi-greek-inscriptions
 required_resources:
   - bhsa
   - dss

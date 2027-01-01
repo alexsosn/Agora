@@ -116,6 +116,36 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "royal-archives",
+      "source": "./plugins/royal-archives",
+      "description": "Search Orthodox scripture and patristic texts in Royal Archives.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
+    },
+    {
+      "name": "early-church-fathers",
+      "source": "./plugins/early-church-fathers",
+      "description": "Find passages from the Church Fathers and inspect their sources.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
+    },
+    {
+      "name": "phi-greek-inscriptions",
+      "source": "./plugins/phi-greek-inscriptions",
+      "description": "Search Greek inscriptions and retrieve epigraphic records by reference.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }

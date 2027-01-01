@@ -619,3 +619,126 @@ plugins:
             runtime: python==3.13 + uvx
             resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://mutqin.dev/mcp']
             environment: {kind: uv-constraints, path: plugins/mutqin/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}
+- id: royal-archives
+  name: Royal Archives
+  description: Search Orthodox scripture and patristic texts in Royal Archives.
+  disciplines: [digital-philology]
+  upstream: {homepage: 'https://royalarchives.org/developers/', endpoint: 'https://mcp.royalarchives.org/mcp'}
+  runtime:
+    mode: hosted
+    notes: Claude Code uses Streamable HTTP directly. Codex requires uvx to run the pinned local mcp-proxy bridge.
+    launch:
+      claude: {type: http, url: 'https://mcp.royalarchives.org/mcp'}
+      codex:
+        type: stdio
+        command: uvx
+        args: [--constraint, runtime-constraints.txt, --from, mcp-proxy==0.15.4, --with, 'mcp>=1.17,<2', mcp-proxy, --transport, streamablehttp, 'https://mcp.royalarchives.org/mcp']
+        cwd: .
+  data_mode: remote
+  capabilities: [full-text-search, passage-retrieval]
+  licenses: {software: upstream, data: upstream-dependent, service_terms: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: http
+        checks:
+        - check_id: manifest/royal-archives-claude
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: hosted-http
+            resolution: ['https://mcp.royalarchives.org/mcp']
+            environment: {kind: hosted}
+      codex:
+        status: experimental
+        transport: stdio-via-http-proxy
+        checks:
+        - check_id: manifest/royal-archives-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://mcp.royalarchives.org/mcp']
+            environment: {kind: uv-constraints, path: plugins/royal-archives/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}
+- id: early-church-fathers
+  name: Early Church Fathers
+  description: Find passages from the Church Fathers and inspect their sources.
+  disciplines: [digital-philology]
+  upstream: {homepage: 'https://earlychurchfathers.ai/connect', endpoint: 'https://mcp.earlychurchfathers.ai/mcp'}
+  runtime:
+    mode: hosted
+    notes: Claude Code uses Streamable HTTP directly. Codex requires uvx to run the pinned local mcp-proxy bridge.
+    launch:
+      claude: {type: http, url: 'https://mcp.earlychurchfathers.ai/mcp'}
+      codex:
+        type: stdio
+        command: uvx
+        args: [--constraint, runtime-constraints.txt, --from, mcp-proxy==0.15.4, --with, 'mcp>=1.17,<2', mcp-proxy, --transport, streamablehttp, 'https://mcp.earlychurchfathers.ai/mcp']
+        cwd: .
+  data_mode: remote
+  capabilities: [full-text-search, passage-retrieval]
+  licenses: {software: upstream, data: upstream-dependent, service_terms: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: http
+        checks:
+        - check_id: manifest/early-church-fathers-claude
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: hosted-http
+            resolution: ['https://mcp.earlychurchfathers.ai/mcp']
+            environment: {kind: hosted}
+      codex:
+        status: experimental
+        transport: stdio-via-http-proxy
+        checks:
+        - check_id: manifest/early-church-fathers-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://mcp.earlychurchfathers.ai/mcp']
+            environment: {kind: uv-constraints, path: plugins/early-church-fathers/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}
+- id: phi-greek-inscriptions
+  name: PHI Greek Inscriptions
+  description: Search Greek inscriptions and retrieve epigraphic records by reference.
+  disciplines: [digital-philology]
+  upstream: {homepage: 'https://epigraphy-mcp.packhum.org/', endpoint: 'https://epigraphy-mcp.packhum.org/mcp'}
+  runtime:
+    mode: hosted
+    notes: Claude Code uses Streamable HTTP directly. Codex requires uvx to run the pinned local mcp-proxy bridge. Anonymous requests share a daily quota. See PHI for optional key access.
+    launch:
+      claude: {type: http, url: 'https://epigraphy-mcp.packhum.org/mcp'}
+      codex:
+        type: stdio
+        command: uvx
+        args: [--constraint, runtime-constraints.txt, --from, mcp-proxy==0.15.4, --with, 'mcp>=1.17,<2', mcp-proxy, --transport, streamablehttp, 'https://epigraphy-mcp.packhum.org/mcp']
+        cwd: .
+  data_mode: remote
+  capabilities: [full-text-search, passage-retrieval]
+  licenses: {software: upstream, data: upstream-dependent, service_terms: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: http
+        checks:
+        - check_id: manifest/phi-greek-inscriptions-claude
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: hosted-http
+            resolution: ['https://epigraphy-mcp.packhum.org/mcp']
+            environment: {kind: hosted}
+      codex:
+        status: experimental
+        transport: stdio-via-http-proxy
+        checks:
+        - check_id: manifest/phi-greek-inscriptions-codex
+          inputs:
+            source: {repository: alexsosn/Agora, revision: self}
+            runtime: python==3.13 + uvx
+            resolution: [mcp-proxy==0.15.4, 'mcp>=1.17,<2', 'https://epigraphy-mcp.packhum.org/mcp']
+            environment: {kind: uv-constraints, path: plugins/phi-greek-inscriptions/runtime-constraints.txt, sha256: 7b392d8e7e26d4c5e279c40c20088247cf751eae96688ae1a33825b9c291c46a}

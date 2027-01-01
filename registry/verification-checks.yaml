@@ -476,3 +476,63 @@ checks:
     executor:
       type: unittest
       target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/royal-archives-claude
+    kind: deterministic
+    plugin: royal-archives
+    client: claude
+    transport: http
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/royal-archives-codex
+    kind: deterministic
+    plugin: royal-archives
+    client: codex
+    transport: stdio-via-http-proxy
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/early-church-fathers-claude
+    kind: deterministic
+    plugin: early-church-fathers
+    client: claude
+    transport: http
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/early-church-fathers-codex
+    kind: deterministic
+    plugin: early-church-fathers
+    client: codex
+    transport: stdio-via-http-proxy
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/phi-greek-inscriptions-claude
+    kind: deterministic
+    plugin: phi-greek-inscriptions
+    client: claude
+    transport: http
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/phi-greek-inscriptions-codex
+    kind: deterministic
+    plugin: phi-greek-inscriptions
+    client: codex
+    transport: stdio-via-http-proxy
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients

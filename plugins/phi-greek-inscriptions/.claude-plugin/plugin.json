@@ -1,0 +1,17 @@
+{
+  "name": "phi-greek-inscriptions",
+  "description": "Search Greek inscriptions and retrieve epigraphic records by reference.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "full-text-search",
+    "passage-retrieval"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}
