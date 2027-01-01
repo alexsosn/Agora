@@ -75,5 +75,5 @@ Check the upstream service and your client's connection settings.
 
 ## Upstream
 
-- Homepage/docs: https://mcp.tafsir.net/
+- Homepage/docs: https://tafsir.net/
 - Service endpoint: https://mcp.tafsir.net/mcp

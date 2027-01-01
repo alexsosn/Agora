@@ -541,7 +541,7 @@ plugins:
   name: Tafsir
   description: Find Quranic verses and compare commentary sources through Tafsir.
   disciplines: [digital-philology]
-  upstream: {homepage: 'https://mcp.tafsir.net/', endpoint: 'https://mcp.tafsir.net/mcp'}
+  upstream: {homepage: 'https://tafsir.net/', endpoint: 'https://mcp.tafsir.net/mcp'}
   runtime:
     mode: hosted
     notes: Claude Code uses Streamable HTTP directly. Codex requires uvx to run the pinned local mcp-proxy bridge.

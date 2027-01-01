@@ -13,6 +13,15 @@ Phase 1 is implemented around the fixed v0.1 scope:
 
 Experimental materializer plugins are registered separately from the frozen v0.1 MCP marketplace scope. This keeps third-party converter installation metadata distinct from MCP plugin/provider metadata and does not imply that a materialized corpus is already wired into a consumer.
 
+## Add a hosted Streamable HTTP MCP
+
+For the direct Claude and proxied Codex configuration, use the Shamela entry as a template.
+
+1. Add the service to `plugins.yaml` and its ID to `v1.2.yaml`. Keep `v0.1.yaml` frozen. Link the provider homepage and use the same HTTPS endpoint in both launches and their verification inputs.
+2. Package the matching `runtime-constraints.txt` in the plugin directory and record its path and SHA-256 in the Codex inputs. Register both manifest checks in `verification-checks.yaml` using the shared `test_hosted_endpoint_matches_both_clients` executor. Start at `experimental`.
+3. Run `python scripts/generate_marketplaces.py` and `python scripts/generate_plugin_docs.py` from the repository root. Link the generated page from the root and researcher guide READMEs. Commit the generated files.
+4. Check `initialize` and `tools/list` directly and through the packaged launch where possible. Record what worked in the PR. Tool discovery alone does not establish access to every operation or justify a verified client claim.
+
 ## Canonical files
 
 - `marketplace.yaml` — platform-neutral Agora marketplace/publisher metadata used by Phase 2 generators.
