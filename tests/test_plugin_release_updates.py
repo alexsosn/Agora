@@ -83,15 +83,35 @@ class ReleaseSelectionTests(unittest.TestCase):
         self.assertEqual(newest("0.2.0", "0.3.0a1"), "0.2.0")
         self.assertEqual(newest("0.1.0", "0.2.0rc2"), "0.2.0rc2")
 
-    def test_every_plugin_that_runs_a_package_is_tracked(self):
+    def test_packaged_plugins_are_tracked_or_experimental_with_manifest_pins(self):
         registry = yaml.safe_load((ROOT / "registry/plugins.yaml").read_text("utf-8"))
-        packaged = {
-            plugin["id"]
-            for plugin in registry["plugins"]
-            for launch in plugin["runtime"]["launch"].values()
-            if launch.get("command") == "uvx"
-        }
-        self.assertEqual(set(updates.tracked_pins(ROOT)), packaged)
+        tracked = updates.tracked_pins(ROOT)
+        for plugin in registry["plugins"]:
+            launches = plugin["runtime"]["launch"]
+            packaged = {k: v for k, v in launches.items() if v.get("command") == "uvx"}
+            plugin_id = plugin["id"]
+            if plugin_id in tracked:
+                self.assertTrue(packaged, plugin_id)
+                continue
+            if not packaged:
+                continue
+            # Automated proposals require a live Codex smoke and recorded run ID.
+            # Manifest-only integrations must keep an explicit, reproducible pin.
+            for client, evidence in plugin["verification"]["clients"].items():
+                with self.subTest(plugin=plugin_id, client=client):
+                    self.assertEqual(evidence["status"], "experimental")
+                    checks = evidence["checks"]
+                    self.assertEqual([c["check_id"] for c in checks], [f"manifest/{plugin_id}-{client}"])
+                    if client not in packaged:
+                        continue
+                    args = packaged[client]["args"]
+                    pin = args[args.index("--from") + 1]
+                    self.assertRegex(pin, r"^[^= ]+==[0-9][^= ]*$")
+                    inputs = checks[0]["inputs"]
+                    self.assertIn(pin, inputs["resolution"])
+                    self.assertEqual(inputs["environment"]["kind"], "uv-constraints")
+                    snapshot = ROOT / inputs["environment"]["path"]
+                    self.assertIn(re.sub(r"\[[^]]+\]", "", pin), snapshot.read_text("utf-8").splitlines())
 
     def test_one_plugin_can_be_checked_alone(self):
         asked: list[str] = []
@@ -160,11 +180,17 @@ class ProposalTests(unittest.TestCase):
 
     def move(self, plugin_id: str, **options) -> str:
         pin = updates.tracked_pins(ROOT)[plugin_id]
+        before = yaml.safe_load(self.registry.read_text("utf-8"))["plugins"]
         updates.apply_update(
             self.root, updates.Update(plugin_id, pin.requirement, pin.version, "99.0.0"), **options
         )
         self.assertEqual(updates.tracked_pins(self.root)[plugin_id].version, "99.0.0")
-        self.assertNotIn(f"{pin.requirement}=={pin.version}", self.registry.read_text("utf-8"))
+        after = yaml.safe_load(self.registry.read_text("utf-8"))["plugins"]
+        for original, updated in zip(before, after, strict=True):
+            if original["id"] == plugin_id:
+                self.assertNotIn(f"{pin.requirement}=={pin.version}", str(updated))
+            else:
+                self.assertEqual(original, updated, original["id"])
         self.assertEqual(validate_registry(self.root), [])
         return (self.root / f"plugins/{plugin_id}/runtime-constraints.txt").read_text("utf-8")
 
