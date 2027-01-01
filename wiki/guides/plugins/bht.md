@@ -50,7 +50,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-Integration status: `experimental`. Check upstream coverage and cite the source edition.
+Check upstream coverage and cite the source edition.
 
 Registered plugin-level advisories:
 

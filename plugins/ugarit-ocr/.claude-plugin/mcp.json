@@ -1,0 +1,5 @@
+{
+  "ugarit-ocr": {
+    "command": "ugarit-ocr-mcp"
+  }
+}

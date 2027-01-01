@@ -125,6 +125,20 @@ class PluginDetailDocumentationTests(unittest.TestCase):
         self.assertIn("lexeme", page)
         self.assertIn("network", page.lower())
 
+    def test_public_directory_groups_each_plugin_once_without_status_badges(self):
+        for path, heading, end, prefix in (
+            (README, "Choosing a plugin", "Installation", "wiki/guides/"),
+            (USER_GUIDE, "Browse plugins", "Browse resources", ""),
+        ):
+            directory = path.read_text(encoding="utf-8").split(f"## {heading}\n", 1)[1]
+            directory = directory.split(f"## {end}\n", 1)[0]
+            self.assertGreater(directory.count("### "), 1)
+            self.assertNotIn("(experimental)", directory)
+            for plugin in _registry():
+                self.assertEqual(directory.count(f"({prefix}plugins/{plugin['id']}.md)"), 1)
+                page = (PLUGIN_DIR / f"{plugin['id']}.md").read_text(encoding="utf-8")
+                self.assertNotIn("Integration status: `experimental`", page)
+
     def test_pages_are_reachable_from_front_door_and_researcher_landing(self):
         readme = README.read_text(encoding="utf-8")
         guide = USER_GUIDE.read_text(encoding="utf-8")

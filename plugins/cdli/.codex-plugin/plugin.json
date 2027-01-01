@@ -1,6 +1,6 @@
 {
   "name": "cdli",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Search the Cuneiform Digital Library Initiative and retrieve artifact metadata and inscriptions.",
   "author": {
     "name": "Agora contributors",

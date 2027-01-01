@@ -15,7 +15,7 @@ from scripts.generate_marketplaces import (
     render_outputs,
 )
 
-PLUGIN_IDS = tuple(yaml.safe_load((ROOT / "registry/v1.2.yaml").read_text(encoding="utf-8"))["required_plugins"])
+PLUGIN_IDS = tuple(yaml.safe_load((ROOT / "registry/v1.3.yaml").read_text(encoding="utf-8"))["required_plugins"])
 PLUGIN_METADATA = {plugin["id"]: plugin for plugin in yaml.safe_load((ROOT / "registry/plugins.yaml").read_text(encoding="utf-8"))["plugins"]}
 PINS = {
     plugin_id: f"{pin.requirement}=={pin.version}"
@@ -65,12 +65,12 @@ class MarketplaceGenerationTests(unittest.TestCase):
                     self.assertTrue((plugin_root / icon).is_file())
 
     def test_marketplaces_follow_release_plugin_order(self):
-        with (ROOT / "registry/v1.2.yaml").open("r", encoding="utf-8") as fh:
+        with (ROOT / "registry/v1.3.yaml").open("r", encoding="utf-8") as fh:
             scope = yaml.safe_load(fh)
         expected = scope["required_plugins"]
         for plugin in expected:
             root = ROOT / "plugins" / plugin
-            self.assertEqual(json.loads((root / ".codex-plugin/plugin.json").read_text())["version"], "1.2.0")
+            self.assertEqual(json.loads((root / ".codex-plugin/plugin.json").read_text())["version"], "1.3.0")
             self.assertNotIn("version", json.loads((root / ".claude-plugin/plugin.json").read_text()))
 
         with (ROOT / ".claude-plugin/marketplace.json").open("r", encoding="utf-8") as fh:
