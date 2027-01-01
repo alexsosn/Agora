@@ -94,6 +94,12 @@ For a bounded metadata or upstream-version change:
 
 Do not require a broad architecture study, unrelated platform matrix, or full materialization suite for a metadata-only change unless the changed metadata can affect those paths.
 
+### Ready-made third-party MCP integrations
+
+Treat a standard upstream MCP registration as a bounded metadata/configuration change. Confirm upstream identity, documented launch or endpoint, authentication requirements, and known license/terms links. Do not require a separate data-rights audit for a reference-only integration; investigate applicable rights when Agora redistributes code/data or operates a gateway subject to service terms. Unknown terms must not be presented as permission.
+
+Use the canonical registry and generated client manifests, a short description with upstream documentation links, and a bounded representative connectivity/tool-call smoke where access permits. Record only the integration evidence actually obtained; do not claim verified behavior without evidence. Do not gate catalog registration on scientific certification, independent validation of scholarly results, comprehensive upstream tests, or duplicated upstream documentation. Independent review challenges Agora-owned configuration and trust boundaries. Apply full behavior-change TDD only to Agora-owned behavioral changes. Batch similar integrations where practical.
+
 ### Documentation-only changes
 
 Verify commands, links, client names, version claims, and limitations against current behavior. Run lightweight documentation or generated-artifact checks where relevant. Runtime RED/GREEN history and unrelated live smokes are unnecessary.
