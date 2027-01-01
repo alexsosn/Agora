@@ -115,6 +115,22 @@ class MarketplaceGenerationTests(unittest.TestCase):
         self.assertEqual(marketplace["metadata"]["description"], expected)
         self.assertNotIn("description", marketplace)
 
+    def test_hosted_endpoint_matches_both_clients(self):
+        for plugin_id in PLUGIN_IDS:
+            plugin = PLUGIN_METADATA[plugin_id]
+            if plugin["runtime"]["mode"] != "hosted":
+                continue
+            with self.subTest(plugin=plugin_id):
+                endpoint = plugin["upstream"]["endpoint"]
+                self.assertTrue(endpoint.startswith("https://"))
+                root = ROOT / "plugins" / plugin_id
+                claude = json.loads((root / ".claude-plugin/mcp.json").read_text())
+                codex = json.loads((root / ".codex-plugin/mcp.json").read_text())
+                self.assertEqual(claude[plugin_id], {"type": "http", "url": endpoint})
+                server = codex["mcpServers"][plugin_id]
+                self.assertEqual(server, plugin["runtime"]["launch"]["codex"])
+                self.assertEqual(server["args"][-3:], ["--transport", "streamablehttp", endpoint])
+
     def test_all_manifests_reference_platform_specific_mcp_configs(self):
         for plugin_id in PLUGIN_IDS:
             with (ROOT / f"plugins/{plugin_id}/.claude-plugin/plugin.json").open(

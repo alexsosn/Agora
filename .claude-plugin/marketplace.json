@@ -86,6 +86,36 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "shamela",
+      "source": "./plugins/shamela",
+      "description": "Search classical Islamic books and retrieve passages through Quran Gallery.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
+    },
+    {
+      "name": "tafsir",
+      "source": "./plugins/tafsir",
+      "description": "Find Quranic verses and compare commentary sources through Tafsir.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
+    },
+    {
+      "name": "mutqin",
+      "source": "./plugins/mutqin",
+      "description": "Search Quranic text, tafsir and hadith through Mutqin.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }

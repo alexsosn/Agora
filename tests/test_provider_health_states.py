@@ -25,11 +25,7 @@ class ProviderHealthStateTests(unittest.TestCase):
             "plugins/context-fabric/uv.lock",
             "plugins/sedra/uv.lock",
             "plugins/sefaria-developers/uv.lock",
-            "plugins/cal/runtime-constraints.txt",
-            "plugins/ontotf/runtime-constraints.txt",
-            "plugins/simtho/runtime-constraints.txt",
-            "plugins/perseus/runtime-constraints.txt",
-            "plugins/sefaria/runtime-constraints.txt",
+            *(path.relative_to(ROOT).as_posix() for path in ROOT.glob("plugins/*/runtime-constraints.txt")),
             "verification/mcp-smoke/uv.lock",
         ):
             source = ROOT / relative_path

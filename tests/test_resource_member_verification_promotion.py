@@ -17,13 +17,9 @@ ARGONAUTICA_ID = "canonical-greeklit-tlg0001-tlg001-perseus-grc2-1-62c8ed02"
 POSITIVE_CLAIMS = ("materialization", "load", "representative-content")
 RUNTIME_SNAPSHOTS = (
     "plugins/context-fabric/uv.lock",
-    "plugins/perseus/runtime-constraints.txt",
-    "plugins/sefaria/runtime-constraints.txt",
+    *(path.relative_to(ROOT).as_posix() for path in ROOT.glob("plugins/*/runtime-constraints.txt")),
     "plugins/sedra/uv.lock",
     "plugins/sefaria-developers/uv.lock",
-    "plugins/cal/runtime-constraints.txt",
-    "plugins/ontotf/runtime-constraints.txt",
-    "plugins/simtho/runtime-constraints.txt",
     "verification/mcp-smoke/uv.lock",
 )
 

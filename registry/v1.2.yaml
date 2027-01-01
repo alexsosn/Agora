@@ -9,6 +9,9 @@ required_plugins:
   - ontotf
   - simtho
   - sefaria-developers
+  - shamela
+  - tafsir
+  - mutqin
 required_resources:
   - bhsa
   - dss

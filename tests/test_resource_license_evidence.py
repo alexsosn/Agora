@@ -26,13 +26,9 @@ class ResourceLicenseEvidenceTests(unittest.TestCase):
         ".github/workflows/cal-mcp-smoke.yml",
         ".github/workflows/simtho-mcp-smoke.yml",
         "plugins/context-fabric/uv.lock",
-        "plugins/perseus/runtime-constraints.txt",
-        "plugins/sefaria/runtime-constraints.txt",
+        *(path.relative_to(ROOT).as_posix() for path in ROOT.glob("plugins/*/runtime-constraints.txt")),
         "plugins/sedra/uv.lock",
         "plugins/sefaria-developers/uv.lock",
-        "plugins/cal/runtime-constraints.txt",
-        "plugins/ontotf/runtime-constraints.txt",
-        "plugins/simtho/runtime-constraints.txt",
         "verification/mcp-smoke/uv.lock",
     )
 

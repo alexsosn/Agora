@@ -1,0 +1,26 @@
+{
+  "name": "tafsir",
+  "version": "1.2.0",
+  "description": "Find Quranic verses and compare commentary sources through Tafsir.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "digital-philology",
+    "full-text-search",
+    "passage-retrieval"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Tafsir",
+    "shortDescription": "Find Quranic verses and compare commentary sources through Tafsir.",
+    "longDescription": "Find Quranic verses and compare commentary sources through Tafsir.",
+    "developerName": "Agora contributors",
+    "category": "Education & Research",
+    "websiteURL": "https://github.com/alexsosn/Agora"
+  }
+}

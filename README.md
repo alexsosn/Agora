@@ -21,6 +21,12 @@ It lets Claude Code and ChatGPT/Codex use research tools for Biblical Studies, C
 - **[ontoTF](wiki/guides/plugins/ontotf.md)** — reviewed ontology and cross-corpus mapping discovery alongside Context-Fabric (experimental).
 - **[SIMTHO](wiki/guides/plugins/simtho.md)** — concordance, frequency, collocations, keyword comparison and bibliographic metadata over Beth Mardutho's SIMTHO Syriac corpus through the locally installed SIMTHO-MCP.
 
+Additional experimental integrations on this branch
+
+- [Shamela](wiki/guides/plugins/shamela.md) (experimental) — Search classical Islamic books and retrieve passages through Quran Gallery.
+- [Tafsir](wiki/guides/plugins/tafsir.md) (experimental) — Find Quranic verses and compare commentary sources through Tafsir.
+- [Mutqin](wiki/guides/plugins/mutqin.md) (experimental) — Search Quranic text, tafsir and hadith through Mutqin.
+
 Agora plugins can also include **scholarly skills**: source-specific guidance that tells the agent how to interpret corpus features, avoid common mistakes, and produce more reproducible research queries.
 
 New to Agora? Start with the [Researcher user guide](wiki/guides/README.md) to choose a plugin, install it, check compatibility, find current research examples, or troubleshoot a problem.

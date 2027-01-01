@@ -416,3 +416,63 @@ checks:
       job: live-mcp
       matrix: {plugin: sefaria-developers}
       artifact: mcp-smoke-sefaria-developers
+
+  - id: manifest/shamela-claude
+    kind: deterministic
+    plugin: shamela
+    client: claude
+    transport: http
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/shamela-codex
+    kind: deterministic
+    plugin: shamela
+    client: codex
+    transport: stdio-via-http-proxy
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/tafsir-claude
+    kind: deterministic
+    plugin: tafsir
+    client: claude
+    transport: http
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/tafsir-codex
+    kind: deterministic
+    plugin: tafsir
+    client: codex
+    transport: stdio-via-http-proxy
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/mutqin-claude
+    kind: deterministic
+    plugin: mutqin
+    client: claude
+    transport: http
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients
+
+  - id: manifest/mutqin-codex
+    kind: deterministic
+    plugin: mutqin
+    client: codex
+    transport: stdio-via-http-proxy
+    evidence_level: community
+    executor:
+      type: unittest
+      target: tests.test_generation.MarketplaceGenerationTests.test_hosted_endpoint_matches_both_clients

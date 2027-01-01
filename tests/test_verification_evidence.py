@@ -25,13 +25,9 @@ class VerificationEvidenceTests(unittest.TestCase):
         shutil.copy2(ROOT / "tests/test_generation.py", root / "tests/test_generation.py")
         for relative_path in (
             "plugins/context-fabric/uv.lock",
-            "plugins/perseus/runtime-constraints.txt",
-            "plugins/sefaria/runtime-constraints.txt",
+            *(path.relative_to(ROOT).as_posix() for path in ROOT.glob("plugins/*/runtime-constraints.txt")),
             "plugins/sedra/uv.lock",
             "plugins/sefaria-developers/uv.lock",
-            "plugins/cal/runtime-constraints.txt",
-            "plugins/ontotf/runtime-constraints.txt",
-            "plugins/simtho/runtime-constraints.txt",
             "verification/mcp-smoke/uv.lock",
         ):
             source = ROOT / relative_path
@@ -175,7 +171,12 @@ class VerificationEvidenceTests(unittest.TestCase):
 
         plugins = self.load_yaml(ROOT, "registry/plugins.yaml")["plugins"]
         for plugin in plugins:
-            live = plugin["verification"]["clients"]["codex"]["checks"]
+            client = plugin["verification"]["clients"]["codex"]
+            live = client["checks"]
+            if client["status"] != "verified" and not any(
+                ref["check_id"].startswith("mcp-live/") for ref in live
+            ):
+                continue
             live_check = next(
                 check for check in live if check["check_id"] == f"mcp-live/{plugin['id']}-codex"
             )
