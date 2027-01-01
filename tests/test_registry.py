@@ -122,10 +122,14 @@ class RegistryValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(ROOT / "registry", root / "registry")
+            # Evidence validation reads workflows, tests and runtime locks outside registry/.
+            for directory in (".github", "tests", "plugins", "verification"):
+                (root / directory).symlink_to(ROOT / directory, target_is_directory=True)
             scope_path = root / "registry/v1.2.yaml"
             scope = yaml.safe_load(scope_path.read_text(encoding="utf-8"))
             # Removing an optional newer plugin must not require validator edits.
-            scope["required_plugins"].remove("simtho")
+            historical = yaml.safe_load((root / "registry/v0.1.yaml").read_text(encoding="utf-8"))
+            scope["required_plugins"] = historical["required_plugins"]
             scope_path.write_text(yaml.safe_dump(scope), encoding="utf-8")
             self.assertEqual(validate_registry(root), [])
 
