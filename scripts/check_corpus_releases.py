@@ -221,6 +221,14 @@ def _branch_update(resource: dict[str, Any], api: Any, root: Path) -> Update | N
     else:
         base, folder = upstream["ref"], upstream["tf_path"].rpartition("/")[0]
         prefix = f"{folder}/"
+    # A repository can publish several independent editions under tf/.
+    edition = ""
+    if not index:
+        leaf = upstream["tf_path"].rpartition("/")[2]
+        named = re.fullmatch(r"(.+-)\d+(?:\.\d+)*", leaf)
+        if named:
+            edition = named[1]
+            prefix += edition
     head, files = api.changed_files(upstream["repository"], base)
     data = sorted(
         item for item in files.items() if item[0].endswith(".tf") and item[0].startswith(prefix)
@@ -237,8 +245,9 @@ def _branch_update(resource: dict[str, Any], api: Any, root: Path) -> Update | N
         return Update(resource["id"], base[:12], head[:12], url, version, index_revision=head)
     versions = []
     for name in api.directories(upstream["repository"], folder, head):
-        if re.fullmatch(r"\d+(\.\d+)*", name):
-            versions.append((tuple(map(int, name.split("."))), name))
+        number = name.removeprefix(edition)
+        if name.startswith(edition) and re.fullmatch(r"\d+(\.\d+)*", number):
+            versions.append((tuple(map(int, number.split("."))), name))
     if not versions:
         raise ReleaseDiscoveryError(f"no dataset version under {folder}")
     path = f"{folder}/{max(versions)[1]}"
