@@ -830,3 +830,79 @@ plugins:
             runtime: python==3.13 + uvx
             resolution: ['bht-mcp==0.3.2']
             environment: {kind: uv-constraints, path: plugins/bht/runtime-constraints.txt, sha256: d4e309f2768798ba13847c1f9832fc89212e8d7e9bde54e9e555172c05e9635d}
+- id: cdli
+  name: CDLI
+  description: Search the Cuneiform Digital Library Initiative and retrieve artifact metadata and inscriptions.
+  disciplines: [assyriology, digital-philology]
+  upstream: {repository: macayu17/cdli-mcp-server, homepage: 'https://github.com/macayu17/cdli-mcp-server/tree/fb78bae5f734420bf5c5d4566d331e6d92267a74'}
+  runtime:
+    mode: local
+    type: Node.js
+    notes: Follow the [local setup guide](../source-mcp-setup.md#cdli) before installing. Both clients require `cdli-mcp-server` on PATH. Queries go to cdli.earth. Try get_periods to check catalogue access.
+    launch:
+      claude: {command: cdli-mcp-server}
+      codex: {type: stdio, command: cdli-mcp-server}
+  data_mode: remote
+  capabilities: [structured-search, passage-retrieval]
+  licenses: {software: MIT, data: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/cdli-claude
+          inputs:
+            source: {repository: macayu17/cdli-mcp-server, revision: 'fb78bae5f734420bf5c5d4566d331e6d92267a74'}
+            runtime: Node.js
+            resolution: ['macayu17/cdli-mcp-server@fb78bae5f734420bf5c5d4566d331e6d92267a74']
+            environment: {kind: external-command, command: cdli-mcp-server}
+      codex:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/cdli-codex
+          inputs:
+            source: {repository: macayu17/cdli-mcp-server, revision: 'fb78bae5f734420bf5c5d4566d331e6d92267a74'}
+            runtime: Node.js
+            resolution: ['macayu17/cdli-mcp-server@fb78bae5f734420bf5c5d4566d331e6d92267a74']
+            environment: {kind: external-command, command: cdli-mcp-server}
+- id: logeionicon
+  name: Logeionicon
+  description: Look up Ancient Greek words, analyze forms and manage personal favorites through Logeionicon.
+  disciplines: [classics, digital-philology]
+  upstream: {repository: Corykidios/logeionicon_mcp, homepage: 'https://github.com/Corykidios/logeionicon_mcp/tree/26148efd6746c0834e3556514cec18be8471715c'}
+  runtime:
+    mode: local
+    type: Python
+    notes: Follow the [local setup guide](../source-mcp-setup.md#logeionicon) before installing. Both clients require `logeionicon-mcp` on PATH. Queries go to Logeion. Favorites can be added and deleted in the local checkout. Try lookup with λόγος.
+    launch:
+      claude: {command: logeionicon-mcp}
+      codex: {type: stdio, command: logeionicon-mcp}
+  data_mode: hybrid
+  capabilities: [dictionary-lookup, lexeme-lookup]
+  licenses: {software: MIT, data: upstream-dependent}
+  verification:
+    status: experimental
+    clients:
+      claude:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/logeionicon-claude
+          inputs:
+            source: {repository: Corykidios/logeionicon_mcp, revision: '26148efd6746c0834e3556514cec18be8471715c'}
+            runtime: Python
+            resolution: ['Corykidios/logeionicon_mcp@26148efd6746c0834e3556514cec18be8471715c']
+            environment: {kind: external-command, command: logeionicon-mcp}
+      codex:
+        status: experimental
+        transport: stdio
+        checks:
+        - check_id: manifest/logeionicon-codex
+          inputs:
+            source: {repository: Corykidios/logeionicon_mcp, revision: '26148efd6746c0834e3556514cec18be8471715c'}
+            runtime: Python
+            resolution: ['Corykidios/logeionicon_mcp@26148efd6746c0834e3556514cec18be8471715c']
+            environment: {kind: external-command, command: logeionicon-mcp}

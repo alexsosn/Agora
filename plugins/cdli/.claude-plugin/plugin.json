@@ -1,0 +1,18 @@
+{
+  "name": "cdli",
+  "description": "Search the Cuneiform Digital Library Initiative and retrieve artifact metadata and inscriptions.",
+  "author": {
+    "name": "Agora contributors",
+    "url": "https://github.com/alexsosn/Agora"
+  },
+  "homepage": "https://github.com/alexsosn/Agora",
+  "repository": "https://github.com/alexsosn/Agora",
+  "license": "MIT",
+  "keywords": [
+    "assyriology",
+    "digital-philology",
+    "passage-retrieval",
+    "structured-search"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}

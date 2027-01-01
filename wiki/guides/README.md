@@ -48,6 +48,8 @@ The current [plugin chooser](../../README.md#choosing-a-plugin) maps common rese
 - [Sefaria](plugins/sefaria.md)
 - [PyAegean](plugins/pyaegean.md) (experimental) — Search Aegean inscriptions and explore Ancient Greek texts with PyAegean.
 - [BHt](plugins/bht.md) (experimental) — Explore the Biblia Hebraica transcripta database with morphological and syntactic queries.
+- [CDLI](plugins/cdli.md) (experimental) — Search the Cuneiform Digital Library Initiative and retrieve artifact metadata and inscriptions.
+- [Logeionicon](plugins/logeionicon.md) (experimental) — Look up Ancient Greek words, analyze forms and manage personal favorites through Logeionicon.
 - [Shamela](plugins/shamela.md) (experimental) — Search classical Islamic books and retrieve passages through Quran Gallery.
 - [Tafsir](plugins/tafsir.md) (experimental) — Find Quranic verses and compare commentary sources through Tafsir.
 - [Royal Archives](plugins/royal-archives.md) (experimental) — Search Orthodox scripture and patristic texts in Royal Archives.

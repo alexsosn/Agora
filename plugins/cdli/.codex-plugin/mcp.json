@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cdli": {
+      "type": "stdio",
+      "command": "cdli-mcp-server"
+    }
+  }
+}

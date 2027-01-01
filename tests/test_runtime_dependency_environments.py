@@ -14,6 +14,53 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RuntimeDependencyEnvironmentContractTests(unittest.TestCase):
+    def test_external_command_is_only_for_pinned_experimental_manifests(self):
+        from scripts.validate_runtime_environments import validate_runtime_environments
+
+        inputs = {"source": {"repository": "example/demo", "revision": "a" * 40},
+                  "environment": {"kind": "external-command", "command": "demo-mcp"}}
+        check = {"check_id": "manifest/demo-claude", "inputs": inputs}
+        client = {"status": "experimental", "transport": "stdio", "checks": [check]}
+        launch = {"command": "demo-mcp"}
+        plugin = {"id": "demo", "upstream": {"repository": "example/demo"},
+                  "runtime": {"mode": "local", "launch": {"claude": launch}},
+                  "verification": {"clients": {"claude": client}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "registry").mkdir()
+
+            def validate():
+                (root / "registry/plugins.yaml").write_text(
+                    yaml.safe_dump({"plugins": [plugin]}), encoding="utf-8"
+                )
+                return validate_runtime_environments(root)
+
+            self.assertEqual(validate(), [])
+            for target, change in (
+                (client, {"status": "verified"}),
+                (launch, {"command": "wrong"}),
+                (launch, {"url": "https://example.org"}),
+                (inputs["source"], {"revision": "main"}),
+                (check, {"check_id": "mcp-live/demo-claude"}),
+            ):
+                with self.subTest(change=change), mock.patch.dict(target, change):
+                    self.assertTrue(validate())
+
+    def test_source_setup_matches_registered_commands_and_revisions(self):
+        guide = (ROOT / "wiki/guides/source-mcp-setup.md").read_text(encoding="utf-8")
+        for plugin in self._plugin_registry()["plugins"]:
+            for client, evidence in plugin["verification"]["clients"].items():
+                for check in evidence["checks"]:
+                    inputs = check["inputs"]
+                    env = inputs["environment"]
+                    if env["kind"] != "external-command":
+                        continue
+                    with self.subTest(plugin=plugin["id"], client=client):
+                        self.assertIn(inputs["source"]["revision"], guide)
+                        self.assertIn(env["command"], guide)
+                        server = self._server(plugin["id"], client)
+                        self.assertEqual(server["command"], env["command"])
+
     @staticmethod
     def _plugin_registry() -> dict:
         return yaml.safe_load((ROOT / "registry/plugins.yaml").read_text(encoding="utf-8"))

@@ -166,6 +166,26 @@
       },
       "homepage": "https://github.com/alexsosn/Agora",
       "category": "Education & Research"
+    },
+    {
+      "name": "cdli",
+      "source": "./plugins/cdli",
+      "description": "Search the Cuneiform Digital Library Initiative and retrieve artifact metadata and inscriptions.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
+    },
+    {
+      "name": "logeionicon",
+      "source": "./plugins/logeionicon",
+      "description": "Look up Ancient Greek words, analyze forms and manage personal favorites through Logeionicon.",
+      "author": {
+        "name": "Agora contributors"
+      },
+      "homepage": "https://github.com/alexsosn/Agora",
+      "category": "Education & Research"
     }
   ]
 }
