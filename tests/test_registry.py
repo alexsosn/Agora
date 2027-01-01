@@ -118,6 +118,17 @@ class RegistryValidationTests(unittest.TestCase):
         errors = self.validate_mutation("registry/plugins.yaml", mutate)
         self.assertTrue(any("does not match" in error and "Bad Plugin ID" in error for error in errors), errors)
 
+    def test_current_scope_is_not_fixed_to_eight_plugins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(ROOT / "registry", root / "registry")
+            scope_path = root / "registry/v1.2.yaml"
+            scope = yaml.safe_load(scope_path.read_text(encoding="utf-8"))
+            # Removing an optional newer plugin must not require validator edits.
+            scope["required_plugins"].remove("simtho")
+            scope_path.write_text(yaml.safe_dump(scope), encoding="utf-8")
+            self.assertEqual(validate_registry(root), [])
+
     def test_v01_scope_is_fixed(self):
         with (ROOT / "registry/v0.1.yaml").open("r", encoding="utf-8") as fh:
             scope = yaml.safe_load(fh)
