@@ -892,3 +892,36 @@ resources:
   integration_issues:
   - https://github.com/alexsosn/Agora/issues/203
   source_snapshot: {source: MartijnNaaijer/aleppo@db38ddc918fd5d6e47a118f24545bd925975a597, checked_at: '2026-10-12'}
+
+- id: gothic
+  name: UD Gothic-PROIEL (Gothic-TF)
+  plugin: context-fabric
+  provider: context-fabric
+  kind: corpus
+  languages: [gothic]
+  disciplines: [biblical-studies, digital-philology, historical-linguistics]
+  description: Gothic New Testament texts with Universal Dependencies lemmas, morphology and syntax. This native TF edition contains the UD Gothic-PROIEL layer. It does not include Greek alignments or the separate Wulfila TEI edition.
+  upstream:
+    repository: alexsosn/Gothic-TF
+    ref: 710984b4a043c25c69e2f3187daebcb0918db230
+    tf_path: tf/ud-1.0
+  release_tracking: {mode: default-branch}
+  acquisition:
+    strategy: repository
+    lazy: true
+    notes: Fetch the pinned UD dataset on first load. The repository publishes multiple editions, so review changes to this path separately.
+  licenses:
+    data: CC-BY-NC-SA-3.0
+    redistribution: restricted
+    notes: Cite Gothic-TF and UD Gothic-PROIEL, derived from PROIEL with text and tokenization from Project Wulfila. Respect attribution, noncommercial and share-alike terms.
+    evidence:
+      status: resolved
+      checked_at: '2027-01-01'
+      sources:
+      - https://github.com/alexsosn/Gothic-TF/blob/710984b4a043c25c69e2f3187daebcb0918db230/README.md
+      - https://github.com/alexsosn/Gothic-TF/blob/710984b4a043c25c69e2f3187daebcb0918db230/tf/ud-1.0/otext.tf
+  verification:
+    status: community
+    notes:
+    - Inspect lemma, upos and morph_Tense with list_features after loading gothic.
+  source_snapshot: {source: alexsosn/Gothic-TF@710984b4a043c25c69e2f3187daebcb0918db230, checked_at: '2027-01-01'}
