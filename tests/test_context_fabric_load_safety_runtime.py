@@ -10,6 +10,7 @@ import types
 import unittest
 import unittest.mock
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -562,6 +563,45 @@ class ServiceColdCompileRuntimeTests(unittest.TestCase):
                 self.assertEqual(errors, [])
             finally:
                 service.unload("fixture@1.0")
+
+    def test_cold_compiles_run_one_at_a_time_and_a_waiting_one_can_be_cancelled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store, path, prepared = self._fixture(Path(tmp))
+            shutil.copytree(path, path.parent / "2.0")
+            other = PreparedCorpus(
+                "other", None, "other", "tf/2.0", path.parent / "2.0", "2.0", "a" * 40
+            )
+            release = threading.Event()
+            cold = _SuccessfulColdCompiler(block_until=release)
+            first = self._service(store, prepared, _Loader(), cold)
+            first.catalog = Catalog([self._resource(), replace(self._resource(), id="other")])
+            first.resolver.prepare_with_modules = (
+                lambda name, **_kwargs: other if name == "other" else prepared
+            )
+            errors = []
+            run = lambda name: threading.Thread(
+                target=lambda: self._capture(errors, first.load, name), daemon=True
+            )
+            one, two = run("fixture"), run("other")
+            one.start()
+            self.assertTrue(cold.entered.wait(1))
+            two.start()
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                waiting = [r for r in first.cache_status()["active_loads"] if r["phase"] == "waiting"]
+                if waiting:
+                    break
+                time.sleep(0.01)
+            self.assertEqual([r["logical_name"] for r in waiting], ["other"])
+            self.assertEqual(len(cold.calls), 1)
+            first.cancel_load(waiting[0]["load_id"])
+            two.join(3)
+            self.assertFalse(two.is_alive())
+            self.assertEqual(len(cold.calls), 1)
+            self.assertEqual([type(e).__name__ for e in errors], ["ColdCompileCancelled"])
+            release.set()
+            one.join(2)
+            first.unload("fixture@1.0")
 
     def test_cancel_api_stops_active_worker_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:

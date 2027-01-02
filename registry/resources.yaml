@@ -893,6 +893,164 @@ resources:
   - https://github.com/alexsosn/Agora/issues/203
   source_snapshot: {source: MartijnNaaijer/aleppo@db38ddc918fd5d6e47a118f24545bd925975a597, checked_at: '2026-10-12'}
 
+- id: etcsri
+  name: ETCSRI Sumerian royal inscriptions (ORACC-TF)
+  plugin: context-fabric
+  provider: context-fabric
+  kind: corpus
+  languages: [sumerian]
+  disciplines: [assyriology, history]
+  description: Text-Fabric conversion of the ORACC Electronic Text Corpus of Sumerian Royal Inscriptions.
+  upstream:
+    repository: alexsosn/ORACC-TF
+    ref: 0472e3b75b93a3abfb3c2a33b216e7240a5d07a7
+  release_tracking: {mode: github-releases, tag: "native-v{version}", asset: "etcsri-{version}.zip"}
+  acquisition:
+    strategy: github-release-archive
+    lazy: true
+    archive:
+      release_tag: native-v0.1.0
+      asset_name: etcsri-0.1.0.zip
+      sha256: 788a98e7d4748f4a5dfca9747dd6f3dfd0d4b9fecbe3f1d1e7554f878add49ce
+      compressed_bytes: 6570817
+      version: 0.1.0
+  licenses:
+    data: CC0-1.0
+    redistribution: permitted
+    notes: The ORACC JSON export declares CC0. Cite ETCSRI and its editors. Website prose and images have separate terms and are not included.
+    evidence:
+      status: resolved
+      checked_at: '2027-01-02'
+      sources:
+      - https://github.com/alexsosn/ORACC-TF/releases/tag/native-v0.1.0
+  verification:
+    status: community
+    notes:
+    - Upstream checked the public archive by downloading, loading and querying it.
+- id: asbp-ninmed
+  name: NinMed Nineveh medical texts (ORACC-TF)
+  plugin: context-fabric
+  provider: context-fabric
+  kind: corpus
+  languages: [akkadian, sumerian]
+  disciplines: [assyriology, history]
+  description: Text-Fabric conversion of the ORACC asbp/ninmed corpus. The separate ninmed resource is the Nino-cunei edition.
+  upstream:
+    repository: alexsosn/ORACC-TF
+    ref: 0472e3b75b93a3abfb3c2a33b216e7240a5d07a7
+  release_tracking: {mode: github-releases, tag: "native-v{version}", asset: "ninmed-{version}.zip"}
+  acquisition:
+    strategy: github-release-archive
+    lazy: true
+    archive:
+      release_tag: native-v0.1.0
+      asset_name: ninmed-0.1.0.zip
+      sha256: 286fcfab6d6faab459f56b99cfb76ab33337d0b805bb59d0e1ac40526b813749
+      compressed_bytes: 10433632
+      version: 0.1.0
+  licenses:
+    data: CC0-1.0
+    redistribution: permitted
+    notes: The ORACC JSON export declares CC0. Acknowledge the NinMed project and the Wellcome Trust. Website prose and images have separate terms and are not included.
+    evidence:
+      status: resolved
+      checked_at: '2027-01-02'
+      sources:
+      - https://github.com/alexsosn/ORACC-TF/releases/tag/native-v0.1.0
+  verification:
+    status: community
+    notes:
+    - Upstream checked the public archive by downloading, loading and querying it.
+- id: iip
+  name: Inscriptions of Israel/Palestine (IIP-TF)
+  plugin: context-fabric
+  provider: context-fabric
+  kind: corpus
+  languages: [aramaic, greek, hebrew, latin]
+  disciplines: [history, judaica, semitic-linguistics, digital-philology]
+  description: Text-Fabric conversion of 5535 inscriptions from the Brown University Inscriptions of Israel/Palestine project.
+  upstream:
+    repository: alexsosn/IIP-TF
+    ref: 2eec9de99c0feb37dac0ec5ab3eb73e8e2d6da97
+  release_tracking: {mode: github-releases, tag: "v{version}", asset: "iip-tf-corpus.zip"}
+  acquisition:
+    strategy: github-release-archive
+    lazy: true
+    archive:
+      release_tag: v0.1.0
+      asset_name: iip-tf-corpus.zip
+      sha256: b33c6130ad61107952e40008104373c2eff6e0b7dc6ad68660e627fefd3fc06b
+      compressed_bytes: 8465377
+      version: 0.1.0
+  licenses:
+    data: CC-BY-NC-4.0
+    redistribution: restricted
+    notes: Attribute Brown University and the editions. Noncommercial use only.
+    evidence:
+      status: resolved
+      checked_at: '2027-01-02'
+      sources:
+      - https://github.com/alexsosn/IIP-TF/releases/tag/v0.1.0
+  verification:
+    status: community
+    notes:
+    - The published archive is pinned by SHA-256. The separate iip-tf converter is not needed to use it.
+- id: sblgnt-tf
+  name: SBL Greek New Testament (MorphGNT and Faithlife)
+  plugin: context-fabric
+  provider: context-fabric
+  kind: corpus
+  languages: [greek]
+  disciplines: [biblical-studies, classics]
+  description: SBLGNT with MorphGNT v6.12 morphology (version morphgnt-v6.12) or the official SBLGNT v1.2 text (version faithlife-v1.2). The separate SBLGNT resource is the CenterBLC edition.
+  upstream:
+    repository: alexsosn/sblgnt
+    ref: da580305e15a865216e792761c44201b9651f321
+  release_tracking: {mode: default-branch}
+  acquisition:
+    strategy: repository
+    lazy: true
+  licenses:
+    data: Mixed upstream terms (SBLGNT text CC-BY-4.0, MorphGNT morphology CC-BY-SA-3.0)
+    redistribution: permitted
+    notes: Attribute the SBLGNT editors and MorphGNT. The legacy 2022 version has separate provenance.
+    evidence:
+      status: resolved
+      checked_at: '2027-01-02'
+      sources:
+      - https://github.com/alexsosn/sblgnt/blob/da580305e15a865216e792761c44201b9651f321/data-notices/README.md
+  verification:
+    status: community
+    notes:
+    - Use load_corpus with version morphgnt-v6.12 for lemmas and morphology.
+- id: inscriptions
+  name: Hebrew, Moabite and Deir Alla inscriptions (CACCHT)
+  plugin: context-fabric
+  provider: context-fabric
+  kind: corpus
+  languages: [hebrew, moabite, aramaic]
+  disciplines: [biblical-studies, digital-philology, semitic-linguistics]
+  description: Text-Fabric dataset of 24 Iron Age inscriptions with BHSA-style annotation, including the Siloam, Lachish, Arad, Mesha and Deir Alla texts.
+  upstream:
+    repository: MartijnNaaijer/inscriptions
+    ref: 8028e40c457e7111a7e2daf96bafa97e14251ac0
+  release_tracking: {mode: default-branch}
+  acquisition:
+    strategy: repository
+    lazy: true
+  licenses:
+    data: CC-BY-NC-4.0
+    redistribution: restricted
+    notes: Attribution is required. Noncommercial use only.
+    evidence:
+      status: resolved
+      checked_at: '2027-01-02'
+      sources:
+      - https://github.com/MartijnNaaijer/inscriptions/blob/8028e40c457e7111a7e2daf96bafa97e14251ac0/LICENSE.md
+  verification:
+    status: community
+    notes:
+    - Words have BHSA morphology. Seven of the 24 texts have no syntax yet.
 - id: gothic
   name: Gothic-TF
   plugin: context-fabric

@@ -5,11 +5,15 @@ import shutil
 import threading
 import time
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any, Mapping
 
+from . import cfm_compat
 from .catalog import Catalog, ResourceSpec
+from .cold_compile import ColdCompileCancelled
 from .load_safety import (
     cfm_marker,
     cfm_version_dir,
@@ -26,6 +30,7 @@ from .resolver import (
     dataset_version,
     member_id_from_path,
 )
+from .release_snapshots import RELEASE_RECEIPT
 
 
 class ContextFabricService:
@@ -33,6 +38,7 @@ class ContextFabricService:
 
     _LIFECYCLE_LOCK_STRIPES = 64
     _COMPILE_LOCK_TIMEOUT_SECONDS = 0.25
+    _CANCELLABLE_PHASES = frozenset({"preflight", "waiting", "compiling"})
 
     def __init__(
         self,
@@ -61,6 +67,8 @@ class ContextFabricService:
         self._active_loads: dict[str, dict[str, Any]] = {}
         self._active_by_path: dict[str, str] = {}
         self._active_loads_lock = threading.RLock()
+        # A large corpus can need several GB while compiling, so compile one at a time.
+        self._compile_slot = threading.Lock()
 
     @staticmethod
     def _module_dict(module: ResourceSpec, default_version: str | None = None) -> dict[str, Any]:
@@ -304,6 +312,25 @@ class ContextFabricService:
         if allowed:
             self._update_active(load_id, **allowed)
 
+    @contextmanager
+    def _compile_turn(self, load_id: str, cancel_event: threading.Event) -> Iterator[None]:
+        """Wait until no other cold compile is running."""
+        if not self._compile_slot.acquire(blocking=False):
+            self._update_active(load_id, phase="waiting")
+            while not self._compile_slot.acquire(timeout=0.2):
+                if cancel_event.is_set():
+                    raise ColdCompileCancelled(
+                        "cancelled while waiting for another Context-Fabric cold compilation",
+                        reason="cancelled",
+                        observed_compiled_bytes=0,
+                        observed_free_bytes=None,
+                        elapsed_seconds=0.0,
+                    )
+        try:
+            yield
+        finally:
+            self._compile_slot.release()
+
     def _clear_active(self, load_id: str) -> None:
         with self._active_loads_lock:
             record = self._active_loads.pop(load_id, None)
@@ -326,10 +353,7 @@ class ContextFabricService:
                 float(record.get("elapsed_seconds", 0.0)),
                 max(0.0, now - started),
             )
-            record["cancellation_capable"] = record.get("phase") in {
-                "preflight",
-                "compiling",
-            }
+            record["cancellation_capable"] = record.get("phase") in self._CANCELLABLE_PHASES
             record["cancellation_requested"] = bool(event.is_set())
             result.append(record)
         return sorted(result, key=lambda item: str(item["load_id"]))
@@ -622,7 +646,7 @@ class ContextFabricService:
                         prepared.path,
                         timeout=self._COMPILE_LOCK_TIMEOUT_SECONDS,
                     )
-                    with compile_context:
+                    with self._compile_turn(active_id, cancel_event), compile_context:
                         # Another process can finish between the initial warm
                         # check and our acquisition of the exact-object lock.
                         if not self._is_warm(prepared.path):
@@ -663,6 +687,13 @@ class ContextFabricService:
                                     "without the current-format completion marker; refusing to "
                                     "fall back to an in-process cold compile"
                                 )
+                            if (prepared.path / RELEASE_RECEIPT).is_file():
+                                # prepare() repairs only an existing compiled cache,
+                                # so the first load needs the same repair.
+                                cfm_compat.complete_empty_compiled_features(
+                                    prepared.path,
+                                    min_free_bytes=int(self.store.min_free_bytes),
+                                )
                         self._update_active(active_id, phase="warm-load")
                 except TimeoutError as exc:
                     raise RuntimeError(
@@ -697,7 +728,7 @@ class ContextFabricService:
                 }
             phase = str(record["phase"])
             event = record["cancel_event"]
-            cancellation_capable = phase in {"preflight", "compiling"}
+            cancellation_capable = phase in self._CANCELLABLE_PHASES
             if cancellation_capable:
                 event.set()
             return {

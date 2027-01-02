@@ -96,6 +96,25 @@ class EmptyCFMFeature263Tests(unittest.TestCase):
         self.snapshots.prepare(**self.identity)
         self.assertIsNone(StringPool.load(str(features / "heading@en")).get(1))
 
+    def test_first_load_repairs_empty_features_before_reading_the_compiled_cache(self):
+        from agora_context_fabric.service import ContextFabricService
+
+        events = []
+        compiler = SimpleNamespace(run=lambda **kwargs: (events.append("compile"), self._compiled()))
+        loader = SimpleNamespace(
+            load=lambda *args, **kwargs: events.append("load") or {"name": "x"}, get=lambda name: None
+        )
+        resolver = SimpleNamespace(store=self.store, prepare_with_modules=lambda *a, **k: self.prepared)
+        service = ContextFabricService(SimpleNamespace(get=lambda name: SimpleNamespace(kind="corpus")), resolver, loader, cold_compiler=compiler, cfm_version="1")
+        service._annotate_source_provenance = lambda result, *args, **kwargs: result
+        service._managed_collection_resolution = lambda resource: False
+        with patch(
+            "agora_context_fabric.cfm_compat.complete_empty_compiled_features",
+            side_effect=lambda path, **kwargs: events.append("repair"),
+        ), patch.object(service, "_prepared_dict", return_value={}):
+            service.load("empty-cfm-regression")
+        self.assertEqual(events, ["compile", "repair", "load"])
+
     @unittest.skipUnless(HAS_CFABRIC, "requires Context-Fabric runtime; exercised in native release consumer CI")
     def test_verified_cached_reinstall_also_repairs_valid_empty_compiled_features(self):
         # Resolver source_mode=require-fresh always calls install(), even for

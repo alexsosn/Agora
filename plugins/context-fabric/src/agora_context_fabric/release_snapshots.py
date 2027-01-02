@@ -19,7 +19,7 @@ from .local_import import LocalImports
 from .operation import OperationControl, current_operation
 from .release_archive import staged_verified_tf_zip
 
-_RECEIPT = ".agora-release.json"
+RELEASE_RECEIPT = ".agora-release.json"
 _RESOURCE = re.compile(r"[a-z][a-z0-9._-]{0,63}\Z")
 _VERSION = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,99}\Z")
 _REPOSITORY = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*/[A-Za-z0-9_-][A-Za-z0-9._-]*\Z")
@@ -97,7 +97,7 @@ class ReleaseSnapshots:
             raise FileNotFoundError(
                 "pinned release snapshot is not cached; acquire the reviewed asset first"
             )
-        receipt_path = destination / _RECEIPT
+        receipt_path = destination / RELEASE_RECEIPT
         if (receipt_path.is_symlink() or not receipt_path.is_file()
                 or receipt_path.stat().st_size > _MAX_RECEIPT_BYTES):
             raise ValueError("release receipt integrity mismatch")
@@ -119,7 +119,7 @@ class ReleaseSnapshots:
         if not isinstance(manifest, dict) or not manifest:
             raise ValueError("release receipt integrity mismatch")
         files = LocalImports._files(destination, "corpus")
-        expected = set(manifest) | {_RECEIPT}
+        expected = set(manifest) | {RELEASE_RECEIPT}
         actual = {p.name for p in destination.iterdir()}
         # Native Text-Fabric compiles under .tf/; Context-Fabric also
         # materializes its own derived indexes under .cfm/ during a real load.
@@ -292,7 +292,7 @@ class ReleaseSnapshots:
                         "schema_version": 1, **identity, "files": manifest,
                     }
                     receipt["receipt_sha256"] = _digest(receipt)
-                    (temporary / _RECEIPT).write_text(
+                    (temporary / RELEASE_RECEIPT).write_text(
                         json.dumps(receipt, sort_keys=True), encoding="utf-8"
                     )
                     # Check again while holding the cache transition lock:

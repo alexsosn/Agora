@@ -29,8 +29,11 @@ class ContextFabricPackagingTests(unittest.TestCase):
             if resource.kind in {"corpus", "collection"}
         ]
         self.assertEqual(core_ids[:37], scope["required_resources"])
-        self.assertEqual(len(core_ids), 41)
-        self.assertEqual(core_ids[-4:], ["aleppo", "assyrian-royal-inscriptions", "gothic", "pseudepigrapha"])
+        self.assertEqual(
+            sorted(core_ids[37:]),
+            ["aleppo", "asbp-ninmed", "assyrian-royal-inscriptions", "etcsri", "gothic",
+             "iip", "inscriptions", "pseudepigrapha", "sblgnt-tf"],
+        )
         self.assertEqual(len(catalog.search(kind="feature-module")), 23)
 
     def test_gothic_uses_the_same_pinned_corpus_in_both_catalogs(self):
