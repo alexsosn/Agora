@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import math
 import os
 from pathlib import Path
@@ -83,27 +84,46 @@ def compile_timeout_seconds(*, max_compile_minutes: float | None = None) -> floa
     return minutes * 60.0
 
 
-def _validated_cfm_version(version: str) -> str:
-    value = str(version)
-    if not value or value in {".", ".."} or Path(value).name != value:
-        raise ValueError(f"invalid Context-Fabric CFM version: {version!r}")
-    return value
+def engine_version() -> str:
+    """Return the version of the installed Context-Fabric engine."""
+
+    import cfabric
+
+    return str(cfabric.VERSION)
 
 
-def cfm_version_dir(path: Path, version: str) -> Path:
-    return Path(path) / ".cfm" / _validated_cfm_version(version)
+def compiled_dir(path: Path) -> Path:
+    """Return where Context-Fabric keeps the compiled cache of a writable corpus."""
+
+    return Path(path) / ".cfr"
 
 
-def cfm_marker(path: Path, version: str) -> Path:
-    return cfm_version_dir(path, version) / "meta.json"
+def _receipt(path: Path) -> Path:
+    return compiled_dir(path) / "agora-compiled.json"
 
 
-def current_cfm_version() -> str:
-    """Read the storage-format version from the installed Context-Fabric runtime."""
+def record_compiled(path: Path, version: str) -> None:
+    """Record which engine compiled ``path``, after its worker succeeded.
 
-    from cfabric.core.config import CFM_VERSION
+    An engine release can change the format. It would then compile again inside
+    the server process, without limits, so Agora must not call that cache warm.
+    """
 
-    return _validated_cfm_version(str(CFM_VERSION))
+    _receipt(path).write_text(json.dumps({"context_fabric": version}), encoding="utf-8")
+
+
+def has_compiled_file(path: Path) -> bool:
+    return any(item.is_file() for item in compiled_dir(path).glob("*/corpus.*.cfr"))
+
+
+def is_compiled(path: Path, version: str) -> bool:
+    """Return whether this engine version already compiled ``path``."""
+
+    try:
+        receipt = json.loads(_receipt(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return receipt == {"context_fabric": version} and has_compiled_file(path)
 
 
 def directory_bytes(path: Path) -> int:

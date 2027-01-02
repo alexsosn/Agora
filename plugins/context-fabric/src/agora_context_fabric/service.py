@@ -14,12 +14,14 @@ from typing import Any, Mapping
 from .catalog import Catalog, ResourceSpec
 from .cold_compile import ColdCompileCancelled
 from .load_safety import (
-    cfm_marker,
-    cfm_version_dir,
     compile_budget_bytes,
     compile_timeout_seconds,
-    current_cfm_version,
+    compiled_dir,
     directory_bytes,
+    engine_version as installed_engine_version,
+    has_compiled_file,
+    is_compiled,
+    record_compiled,
     source_tf_bytes,
 )
 from .resolver import (
@@ -29,7 +31,6 @@ from .resolver import (
     dataset_version,
     member_id_from_path,
 )
-from .release_snapshots import RELEASE_RECEIPT, ReleaseSnapshots
 
 
 class ContextFabricService:
@@ -46,17 +47,17 @@ class ContextFabricService:
         loader: Any,
         *,
         cold_compiler: Any | None = None,
-        cfm_version: str | None = None,
+        engine_version: str | None = None,
     ):
         self.catalog = catalog
         self.resolver = resolver
         self.loader = loader
         self.store = getattr(resolver, "store", None)
         self.cold_compiler = cold_compiler
-        self.cfm_version = (
-            cfm_version
-            if cfm_version is not None
-            else (current_cfm_version() if cold_compiler is not None else None)
+        self.engine_version = (
+            engine_version
+            if engine_version is not None
+            else (installed_engine_version() if cold_compiler is not None else None)
         )
         self._loaded_leases: dict[str, Any] = {}
         self._loaded_names_lock = threading.RLock()
@@ -235,16 +236,8 @@ class ContextFabricService:
     def _lifecycle_lock(self, logical_name: str) -> threading.RLock:
         return self._lifecycle_locks[hash(logical_name) % len(self._lifecycle_locks)]
 
-    def _warm_marker(self, path: Path) -> Path | None:
-        if self.cold_compiler is None:
-            return None
-        if self.cfm_version is None:
-            raise RuntimeError("Context-Fabric CFM version is unavailable for cold-load safety")
-        return cfm_marker(path, self.cfm_version)
-
     def _is_warm(self, path: Path) -> bool:
-        marker = self._warm_marker(path)
-        return marker is not None and marker.is_file()
+        return self.engine_version is not None and is_compiled(path, self.engine_version)
 
     def _reserve_active_load(
         self,
@@ -278,11 +271,7 @@ class ContextFabricService:
                 "phase": "preflight",
                 "started_monotonic": time.monotonic(),
                 "source_bytes": source_bytes,
-                "observed_compiled_bytes": (
-                    directory_bytes(cfm_version_dir(prepared.path, self.cfm_version))
-                    if self.cfm_version is not None
-                    else 0
-                ),
+                "observed_compiled_bytes": directory_bytes(compiled_dir(prepared.path)),
                 "compile_budget_bytes": budget_bytes,
                 "observed_free_bytes": free_bytes,
                 "min_free_bytes": int(getattr(self.store, "min_free_bytes", 0)),
@@ -357,31 +346,24 @@ class ContextFabricService:
             result.append(record)
         return sorted(result, key=lambda item: str(item["load_id"]))
 
-    def _cleanup_incomplete_current_cfm(self, path: Path) -> None:
-        if self.cfm_version is None:
-            return
-        marker = cfm_marker(path, self.cfm_version)
-        if marker.is_file():
-            return
-        current = cfm_version_dir(path, self.cfm_version)
-        if not current.exists():
-            return
-        if current.is_symlink() or current.parent.is_symlink():
-            raise RuntimeError(
-                f"refusing to clean unsafe incomplete Context-Fabric cache path: {current}"
-            )
-        try:
-            shutil.rmtree(current)
-        except Exception as exc:
-            raise RuntimeError(
-                "failed to clean incomplete Context-Fabric compiled output; residual path "
-                f"remains at {current}"
-            ) from exc
-        if current.exists():
-            raise RuntimeError(
-                "failed to clean incomplete Context-Fabric compiled output; residual path "
-                f"remains at {current}"
-            )
+    @staticmethod
+    def _remove_compiled(path: Path) -> None:
+        """Remove compiled output that this engine version cannot use.
+
+        ``.cfm`` is the format of Context-Fabric 0.5, which nothing reads any more.
+        """
+        for current in (compiled_dir(path), Path(path) / ".cfm"):
+            if current.is_symlink():
+                raise RuntimeError(f"refusing to clean unsafe Context-Fabric cache path: {current}")
+            if not current.exists():
+                continue
+            try:
+                shutil.rmtree(current)
+            except OSError as exc:
+                raise RuntimeError(
+                    "failed to clean incomplete Context-Fabric compiled output; residual path "
+                    f"remains at {current}"
+                ) from exc
 
     def list_resources(
         self,
@@ -552,23 +534,6 @@ class ContextFabricService:
                 new_lease.release()
                 raise
 
-            try:
-                # Context-Fabric 0.5.x's CFM fast path omits C.sections on
-                # selective loads. Restore its in-memory navigation index
-                # before exposing the replacement corpus and its lease.
-                from .cfm_compat import restore_compiled_section_index
-                restore_compiled_section_index(self.loader, logical_name)
-            except Exception:
-                try:
-                    self.loader.unload(logical_name)
-                finally:
-                    with self._loaded_names_lock:
-                        self._loaded_leases.pop(logical_name, None)
-                    if previous_lease is not None:
-                        previous_lease.release()
-                    new_lease.release()
-                raise
-
             with self._loaded_names_lock:
                 self._loaded_leases[logical_name] = new_lease
             if previous_lease is not None:
@@ -649,9 +614,7 @@ class ContextFabricService:
                         # Another process can finish between the initial warm
                         # check and our acquisition of the exact-object lock.
                         if not self._is_warm(prepared.path):
-                            # Remove only stale/incomplete current-format output
-                            # before assigning this attempt ownership.
-                            self._cleanup_incomplete_current_cfm(prepared.path)
+                            self._remove_compiled(prepared.path)
                             self._update_active(active_id, phase="compiling")
                             try:
                                 self.cold_compiler.run(
@@ -669,29 +632,23 @@ class ContextFabricService:
                                 )
                             except BaseException:
                                 try:
-                                    self._cleanup_incomplete_current_cfm(prepared.path)
+                                    self._remove_compiled(prepared.path)
                                 except BaseException as cleanup_exc:
                                     raise RuntimeError(
                                         "Context-Fabric cold load failed and cleanup also failed; "
                                         f"residual compiled output may remain under "
-                                        f"{cfm_version_dir(prepared.path, self.cfm_version)}"
+                                        f"{compiled_dir(prepared.path)}"
                                     ) from cleanup_exc
                                 raise
 
-                            marker = self._warm_marker(prepared.path)
-                            if marker is None or not marker.is_file():
-                                self._cleanup_incomplete_current_cfm(prepared.path)
+                            if not has_compiled_file(prepared.path):
+                                self._remove_compiled(prepared.path)
                                 raise RuntimeError(
                                     "contained Context-Fabric cold-load worker exited successfully "
-                                    "without the current-format completion marker; refusing to "
+                                    "without compiled output; refusing to "
                                     "fall back to an in-process cold compile"
                                 )
-                            if (prepared.path / RELEASE_RECEIPT).is_file():
-                                # prepare() repairs only an existing compiled cache,
-                                # so the first load needs the same repair.
-                                ReleaseSnapshots(self.store).complete_empty_features(
-                                    prepared.path, prepared.resource_id
-                                )
+                            record_compiled(prepared.path, self.engine_version)
                         self._update_active(active_id, phase="warm-load")
                 except TimeoutError as exc:
                     raise RuntimeError(

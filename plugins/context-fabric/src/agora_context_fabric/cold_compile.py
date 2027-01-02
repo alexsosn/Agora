@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .load_safety import cfm_version_dir, directory_bytes
+from .load_safety import compiled_dir, directory_bytes
 
 
 @dataclass(frozen=True)
@@ -66,7 +66,6 @@ class ColdCompileSupervisor:
     def __init__(
         self,
         *,
-        cfm_version: str,
         poll_interval: float = 0.5,
         terminate_grace_seconds: float = 2.0,
         popen: Callable[..., Any] | None = None,
@@ -78,9 +77,6 @@ class ColdCompileSupervisor:
             raise ValueError("poll_interval must be >= 0")
         if terminate_grace_seconds < 0:
             raise ValueError("terminate_grace_seconds must be >= 0")
-        if not cfm_version:
-            raise ValueError("cfm_version is required")
-        self.cfm_version = str(cfm_version)
         self.poll_interval = float(poll_interval)
         self.terminate_grace_seconds = float(terminate_grace_seconds)
         self._popen = popen or subprocess.Popen
@@ -94,9 +90,7 @@ class ColdCompileSupervisor:
     def _observations(self, path: Path, started: float) -> dict[str, Any]:
         return {
             "elapsed_seconds": max(0.0, self._monotonic() - started),
-            "observed_compiled_bytes": directory_bytes(
-                cfm_version_dir(path, self.cfm_version)
-            ),
+            "observed_compiled_bytes": directory_bytes(compiled_dir(path)),
             "observed_free_bytes": self._free_bytes(path),
         }
 
@@ -195,9 +189,7 @@ class ColdCompileSupervisor:
                 f"bytes while preserving {min_free_bytes} bytes of configured host reserve; "
                 "inspect corpus_cache_status and prune_corpus_cache before retrying",
                 reason="preflight-free-space",
-                observed_compiled_bytes=directory_bytes(
-                    cfm_version_dir(path, self.cfm_version)
-                ),
+                observed_compiled_bytes=directory_bytes(compiled_dir(path)),
                 observed_free_bytes=preflight_free,
                 elapsed_seconds=0.0,
             )

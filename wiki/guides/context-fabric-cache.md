@@ -1,6 +1,8 @@
 # Context-Fabric cache and cold-load safety
 
-Agora acquires registered Text-Fabric corpora lazily into its managed Context-Fabric cache. A first load can require Context-Fabric to compile `.tf` source files into its current `.cfm` format; later loads of a valid current-format cache use the normal warm upstream loader path.
+Agora acquires registered Text-Fabric corpora lazily into its managed Context-Fabric cache. A first load can require Context-Fabric to compile `.tf` source files into one `.cfr` file beside them; later loads open that file directly.
+
+The first load after an Agora update with a new Context-Fabric version compiles the corpus again and removes the old compiled files.
 
 ## Recommended first-load workflow
 
@@ -53,7 +55,7 @@ These are polling guardrails, not filesystem quotas. Writes can occur between ob
 
 ## Feature-module overlays
 
-Selecting feature modules creates a derived overlay for that exact parent revision and ordered module combination. The overlay is a complete Text-Fabric source directory, so a small module does not imply a proportionally small compile. A previously unseen combination can require a **parent-scale** cold compile and its own current-format `.cfm` cache.
+Selecting feature modules creates a derived overlay for that exact parent revision and ordered module combination. The overlay is a complete Text-Fabric source directory, so a small module does not imply a proportionally small compile. A previously unseen combination can require a **parent-scale** cold compile and its own `.cfr` cache.
 
 Call `prepare_corpus(..., modules=[...])` before an unfamiliar or potentially expensive combination. Its `load_preflight` object reports:
 
@@ -113,9 +115,9 @@ Acquisition/materialization happens before a cold `active_loads` record exists, 
 
 ## Failure cleanup
 
-After a failed, cancelled, or limited cold worker has died, Agora removes only incomplete `.cfm/<current-format-version>` derived output for that exact prepared cache object. It does not remove direct `.tf` source files or other `.cfm` format versions. A successful worker must leave the current-format `meta.json` completion marker before Agora invokes the normal in-process loader.
+After a failed, cancelled, or limited cold worker has died, Agora removes the compiled output (`.cfr`, and `.cfm` from older versions) of that exact prepared cache object. It does not remove `.tf` source files. Agora opens a corpus in the server process only after a worker left a `.cfr` file, and it records in `.cfr/agora-compiled.json` which Context-Fabric version made it.
 
-If the completion marker exists but the compiled cache is corrupt, the pinned Context-Fabric warm loader raises its own load error; Agora does not silently fall back to a main-process cold compile.
+If the compiled file is corrupt, Context-Fabric raises its own load error.
 
 Acquisition timeout/cancellation stops the request-owned Git subprocess, including helper processes it started such as the lazy blob fetch of a partial clone, before the operation returns and releases the repository lock. Helper cleanup is regression-tested on Linux; macOS uses the same POSIX process-group mechanism but is not covered by automated tests; on Windows Agora asks `taskkill /T` to stop the process tree, which is best-effort and not covered by automated tests. Temporary snapshot-export trees are cleaned by the existing materialization `finally` path; published immutable snapshots are replaced atomically only after validation. A retry therefore reuses complete published state or starts materialization again rather than treating a partial temporary tree as a valid corpus.
 

@@ -121,14 +121,10 @@ class ReleaseSnapshots:
         files = LocalImports._files(destination, "corpus")
         expected = set(manifest) | {RELEASE_RECEIPT}
         actual = {p.name for p in destination.iterdir()}
-        # Native Text-Fabric compiles under .tf/; Context-Fabric also
-        # materializes its own derived indexes under .cfm/ during a real load.
-        # ORACC's published large corpus confirmed .cfm/ is created on first
-        # load even though a minimal Pseudepigrapha fixture only made .tf/.
-        # Neither directory is a source feature or part of the signed receipt.
+        # Compiled caches: .tf/ is Text-Fabric's, .cfm/ and .cfr/ are Context-Fabric's.
         # Permit only these *directories*, never root symlinks, arbitrary
         # new files/directories, or modified/additional original .tf features.
-        for name in (".tf", ".cfm"):
+        for name in (".tf", ".cfm", ".cfr"):
             if name in actual:
                 compiled = destination / name
                 if compiled.is_symlink() or not compiled.is_dir():
@@ -179,27 +175,6 @@ class ReleaseSnapshots:
         self.store.touch_cache_object(destination)
         return destination
 
-    def _verify_and_complete_locked(
-        self, identity: dict[str, str], *, operation: OperationControl,
-    ) -> Path:
-        """Verify immutable release source before touching optional CFM products.
-
-        Caller holds the shared cache transition lock. Both offline prepare()
-        and require-fresh reinstall() must obey this same trust boundary.
-        """
-        path = self._verify_locked(identity, operation=operation)
-        self.complete_empty_features(path, identity["resource_id"])
-        return path
-
-    def complete_empty_features(self, path: Path, resource_id: str) -> None:
-        """Repair a verified snapshot's compiled cache, one process at a time."""
-        from .cfm_compat import complete_empty_compiled_features
-
-        with self.store._repository_lock("cfm-empty-" + resource_id):
-            complete_empty_compiled_features(
-                path, min_free_bytes=int(self.store.min_free_bytes),
-            )
-
     @staticmethod
     def _prepared(identity: dict[str, str], path: Path):
         from .resolver import PreparedCorpus
@@ -225,7 +200,7 @@ class ReleaseSnapshots:
         control = operation or current_operation() or OperationControl()
         control.remaining_acquisition_seconds()
         with self.store.cache_transition():
-            path = self._verify_and_complete_locked(identity, operation=control)
+            path = self._verify_locked(identity, operation=control)
         return self._prepared(identity, path)
 
     def install(
@@ -253,7 +228,7 @@ class ReleaseSnapshots:
             with self.store.cache_transition():
                 if destination.exists() or destination.is_symlink():
                     return self._prepared(
-                        identity, self._verify_and_complete_locked(identity, operation=control)
+                        identity, self._verify_locked(identity, operation=control)
                     )
                 temporary = Path(tempfile.mkdtemp(prefix="release-import-", dir=self.store.tmp_dir))
                 published = False

@@ -16,7 +16,7 @@ Browse the [generated scholarly resource catalog](../resources.md) for registere
 
 ## What connects or runs
 
-Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.9 with the Context-Fabric 0.5.8 Python engine; corpora remain external and are materialized only when selected.
+Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.2.0 with the Context-Fabric 0.6.0 engine; corpora remain external and are materialized only when selected.
 
 ## Local and remote behavior
 
@@ -97,7 +97,7 @@ For the PTHU Greek collection, members marked `context-fabric/duplicate-structur
 
 Registered plugin-level advisories:
 
-- `context-fabric/cuc-text-format-discovery` — cfabric-mcp 0.1.9 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
+- `context-fabric/cuc-text-format-discovery` — cfabric-mcp 0.2.0 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
 
 ## Disk, memory, and network
 
