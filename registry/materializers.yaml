@@ -60,7 +60,7 @@ plugins:
     name: CopticScriptorium-TF
     description: Convert Coptic Scriptorium TT source trees into local native Text-Fabric artifacts.
     repository: alexsosn/CopticScriptorium-TF
-    ref: fa8222549031cb7c42cb7317522d01d0f83d3ed8
+    ref: 48779edeb0d7dc893334067c564693d50f2c5f14
     version: 0.1.0
     manifest: agora.materializer.json
     package:
@@ -84,7 +84,7 @@ plugins:
     name: CATSS Hebrew-Greek alignment Text-Fabric
     description: Materialize a standalone canonical CATSS alignment-slot Text-Fabric corpus from a researcher-supplied licensed local parallel .par directory; parent-dependent BHSA/LXX feature modules are not yet registered.
     repository: alexsosn/CATSS-TF
-    ref: 3ee63c4c054960b816b14496815815153e5e543d
+    ref: 0a4ef7de93b77c51439cdf066e8021acb0c9549f
     version: 0.1.0
     release_tracking:
       mode: disabled
@@ -102,18 +102,18 @@ plugins:
     verification:
       status: community
       notes:
-        - Reviewed immutable upstream CATSS-TF PR 119 merge at 3ee63c4; source/runtime pin and registered Agora sandbox smoke are separate evidence gates.
+        - Reviewed immutable upstream CATSS-TF main commit after v0.1.0, with tf-build 0.1.0rc3; source/runtime pin and registered Agora sandbox smoke are separate evidence gates.
         - User must supply licensed local CATSS parallel .par source. Neither Agora nor the producer automatically downloads or redistributes restricted corpus data.
         - Network denied and strict source-validation defaults; third-party Python code installation requires explicit approval.
         - Only the standalone canonical alignment-slot corpus is supported here; BHSA 2021 and LXX 1935 parent-bound feature modules still require reviewed trusted read-only parent binding.
-        - This immutable commit includes the adapter but is not asserted to match any already-published CATSS-TF version tag or release archive.
+        - This commit is newer than the published CATSS-TF v0.1.0 release and does not match its archive.
 
   - id: iip-tf
     name: IIP-TF
     description: Produce an original-EpiDoc-linked native Text-Fabric corpus from the authenticated Brown IIP source, including taxonomy, person register and Zotero bibliography authorities.
     repository: alexsosn/IIP-TF
-    ref: 31c5052c0bb5d3cd2fb8418616ffdaf519582d24
-    version: 0.1.0.dev0
+    ref: d190743f859bce4930de5a09fef5f0659347f4f9
+    version: 0.1.0
     release_tracking:
       mode: disabled
     manifest: agora.materializer.json
@@ -130,16 +130,16 @@ plugins:
     verification:
       status: community
       notes:
-        - Immutable IIP-TF producer ref is exactly the verified corpus-data-0.1.0rc2 prerelease converter commit; 5,535 Brown EpiDoc inscriptions and original-source browser links passed upstream native and anonymous download acceptance.
+        - This commit is release v0.1.0 plus the tf-build 0.1.0rc3 update. It converts 5,535 Brown EpiDoc inscriptions with original-source browser links.
         - Explicit third-party Python code-execution approval is required for Agora installation. The host acquires full Brown source at 0b7dc8358ccdfd0c9391f049da4839fbd91c26e5, including taxonomy, person and Zotero bibliography files, before network-denied sandbox materialization.
-        - Source/generated IIP corpus data are CC BY-NC 4.0 and require Brown and edition attribution. The software version is 0.1.0.dev0, not final IIP-TF 0.1.0; corpus-data prerelease assets are separate from this Python producer.
+        - Source/generated IIP corpus data are CC BY-NC 4.0 and require Brown and edition attribution. Downloadable corpus-data release assets are separate from this Python producer.
         - A complete materialization produces TF/app and provenance locally. Context-Fabric catalog/resource registration and independent client-facing load are separate Agora issue 187 acceptance gates.
 
   - id: oraec-tf
     name: ORAEC-TF
-    description: Convert the pinned Open Richly Annotated Egyptian Corpus to native Text-Fabric locally with ORAEC-TF v0.1.0rc1.
+    description: Convert the pinned Open Richly Annotated Egyptian Corpus to native Text-Fabric locally with ORAEC-TF v0.1.0rc2.
     repository: alexsosn/ORAEC-TF
-    ref: 51bea2aaa97bb54f5ef75d501583d07b737a80c5
+    ref: 9bd77e17794fc6dd91adc837928f48df552ee3e4
     version: 0.1.0.dev0
     manifest: agora.materializer.json
     package:
@@ -155,6 +155,6 @@ plugins:
     verification:
       status: community
       notes:
-        - This commit is release v0.1.0rc1 (https://doi.org/10.5281/zenodo.25841811) with an installable tf-build dependency. Its manifest declares plugin version 0.1.0.dev0. Keep this pin manual.
+        - This commit is software release v0.1.0rc2. Its manifest declares plugin version 0.1.0.dev0. Keep this pin manual.
         - Requires explicit Python installation approval and oraec/corpus_raw_data at b83a0ee5fae27a40d4c0a2a9a8c9c2973d45e9cd. Run locally with network denied after acquisition.
         - Preserve upstream attribution and share-alike terms. Auxiliary mappings have separate terms. The adapter excludes Karnak. No hosted corpus or Context-Fabric catalog entry is provided.

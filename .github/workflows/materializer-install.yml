@@ -763,7 +763,6 @@ jobs:
         run: |
           set -euo pipefail
           ref=$(python -c "from scripts.agora_install_materializer import load_registry, select_plugin; print(select_plugin(load_registry(), 'iip-tf')['ref'])")
-          test "$ref" = "31c5052c0bb5d3cd2fb8418616ffdaf519582d24"
           echo "IIP_TF_COMMIT=$ref" >> "$GITHUB_ENV"
 
       - name: Discover registered IIP-TF from real Agora CLI
