@@ -11,7 +11,7 @@ Read-only CAL lexical, textual, concordance, Syriac, Targum, and bibliography to
 
 ## Access and resources
 
-CAL-MCP is a local Python stdio MCP server installed from the published `cal-mcp==0.8.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) pages on demand; Agora never downloads or mirrors the CAL text database. Only `cal_token_analysis_api`, `cal_kwic_api` and `cal_colloc_api` need the user's own `CAL_API_KEY` in the server environment; Agora's launchers set none, so without it those tools answer `api_key_required` and the other tools work without a key.
+CAL-MCP is a local Python stdio MCP server installed from the published `cal-mcp==0.10.0` package. It queries remote Comprehensive Aramaic Lexicon (CAL) pages on demand; Agora never downloads or mirrors the CAL text database. Only `cal_token_analysis_api`, `cal_line_analysis_api`, `cal_kwic_api`, `cal_colloc_api`, `cal_greek_text_api` and `cal_compare_api` need the user's own `CAL_API_KEY` in the server environment; Agora's launchers set none, so without it those tools answer `api_key_required` and the other tools work without a key.
 
 ## What connects or runs
 
@@ -39,7 +39,7 @@ Follow the [first-success walkthrough](../first-success/cal.md) for a short post
 
 ## Typical research tasks
 
-Use the published [CAL-MCP integration guide](https://github.com/alexsosn/CAL-MCP/blob/v0.8.0/docs/integrations/standalone-mcp.md) and the [Agora CAL research handoff](../../../plugins/cal/README.md). Keep lexical ambiguity, citation, editorial status and remote service provenance visible.
+Use the published [CAL-MCP integration guide](https://github.com/alexsosn/CAL-MCP/blob/v0.10.0/docs/integrations/standalone-mcp.md) and the [Agora CAL research handoff](../../../plugins/cal/README.md). For a morpheme comparison of Genesis 22:1–3, ask `cal_compare_api` to compare Neofiti and Onqelos with witness1 `540011`, witness2 `51001` and passages `2201-2203`. Keep lexical ambiguity, citation, editorial status and remote service provenance visible.
 
 See the [human scholarly guidance](../scholarly-guidance.md) for direct links to source-specific research-method sections maintained with the agent skills.
 
@@ -52,7 +52,7 @@ Canonical capabilities:
 
 ## Important limitations
 
-The generated Codex stdio path is verified by one observed CAL found/provenance lookup with 0.8.0 ([run](https://github.com/alexsosn/Agora/actions/runs/52973416163)), while Claude integration remains community and aggregate plugin status is community. Use of the tools that need a key is not verified. Neither guarantees remote CAL availability. CAL data/terms are upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage.
+The generated Codex stdio path is verified by one observed CAL found/provenance lookup with 0.10.0 ([run](https://github.com/alexsosn/Agora/actions/runs/53234491626)), while Claude integration remains community and aggregate plugin status is community. Use of the tools that need a key is not verified. Neither guarantees remote CAL availability. CAL data/terms are upstream-dependent and not relicensed by MIT. One found lexeme does not establish exhaustive corpus coverage.
 
 Registered plugin-level advisories:
 

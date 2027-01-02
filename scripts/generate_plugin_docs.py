@@ -155,7 +155,8 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
             "CAL-MCP is a local Python stdio MCP server installed from the published "
             "`cal-mcp=={version}` package. It queries remote Comprehensive Aramaic Lexicon (CAL) "
             "pages on demand; Agora never downloads or mirrors the CAL text database. "
-            "Only `cal_token_analysis_api`, `cal_kwic_api` and `cal_colloc_api` need the user's "
+            "Only `cal_token_analysis_api`, `cal_line_analysis_api`, `cal_kwic_api`, "
+            "`cal_colloc_api`, `cal_greek_text_api` and `cal_compare_api` need the user's "
             "own `CAL_API_KEY` in the server environment; Agora's launchers set none, so without "
             "it those tools answer `api_key_required` and the other tools work without a key."
         ),
@@ -168,6 +169,8 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
             "Use the published [CAL-MCP integration guide]"
             "(https://github.com/alexsosn/CAL-MCP/blob/v{version}/docs/integrations/standalone-mcp.md) "
             "and the [Agora CAL research handoff](../../../plugins/cal/README.md). "
+            "For a morpheme comparison of Genesis 22:1–3, ask `cal_compare_api` to compare Neofiti "
+            "and Onqelos with witness1 `540011`, witness2 `51001` and passages `2201-2203`. "
             "Keep lexical ambiguity, citation, editorial status and remote service provenance visible."
         ),
         "cost_note": (
