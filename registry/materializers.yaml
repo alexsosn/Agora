@@ -155,6 +155,6 @@ plugins:
     verification:
       status: community
       notes:
-        - This commit is release v0.1.0rc1 (https://doi.org/10.5281/zenodo.25841811) with an installable tf-build dependency. Its manifest declares plugin version 0.1.0.dev0. Keep this pin manual.
+        - This commit follows release v0.1.0rc1 (https://doi.org/10.5281/zenodo.25841811) and makes its tf-build dependency installable. Its manifest declares plugin version 0.1.0.dev0. Keep this pin manual.
         - Requires explicit Python installation approval and oraec/corpus_raw_data at b83a0ee5fae27a40d4c0a2a9a8c9c2973d45e9cd. Run locally with network denied after acquisition.
         - Preserve upstream attribution and share-alike terms. Auxiliary mappings have separate terms. The adapter excludes Karnak. No hosted corpus or Context-Fabric catalog entry is provided.

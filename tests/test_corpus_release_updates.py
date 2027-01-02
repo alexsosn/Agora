@@ -139,6 +139,26 @@ class CorpusUpdateTests(unittest.TestCase):
                 "sha256": hashlib.sha256(data).hexdigest(), "compressed_bytes": len(data),
             })
 
+    def test_a_corpus_named_after_its_release_keeps_following_the_release(self):
+        for corpus_id, tag, asset, stated in (
+            ("iip", "v99.2.0", "iip-tf-corpus.zip", None),
+            ("asbp-ninmed", "native-v99.2.0", "ninmed-99.2.0.zip", "0.4.0"),
+        ):
+            data = _zip(stated) if stated else b"a dataset that states no version"
+            update = self.find(corpus_id, FakeApi([_release(tag, asset, data)]), data)
+            corpora.apply_update(self.root, update)
+            self.assertEqual(
+                self.corpus(corpus_id)["acquisition"]["archive"]["version"], "99.2.0"
+            )
+
+    def test_branch_corpus_does_not_move_to_another_edition(self):
+        api = FakeApi(
+            files=["tf/morphgnt-v99.1/otype.tf"],
+            folders=["2022", "faithlife-v100.0", "morphgnt-v6.12", "morphgnt-v99.1"],
+        )
+        corpora.apply_update(self.root, self.find("sblgnt-tf", api))
+        self.assertEqual(self.corpus("sblgnt-tf")["upstream"]["tf_path"], "tf/morphgnt-v99.1")
+
     def test_wrong_archives_are_refused(self):
         data = _zip("99.2")
         good = _release("v99.2.0", "tf-99.2.zip", data)

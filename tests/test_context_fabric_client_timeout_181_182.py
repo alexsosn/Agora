@@ -199,7 +199,7 @@ class CancelledAcquisitionStopsGitProcessTreeTests(_HelperTreeCase):
         repo = self.root / "repo"
         repo.mkdir()
         control = OperationControl(acquisition_timeout_seconds=600.0)
-        responses = iter(["https://example.invalid/repo.git", "", "", "", "deadbeef"])
+        responses = iter(["https://example.invalid/repo.git", "", "", "", "deadbeef", ""])
         real_popen = core_module.subprocess.Popen
 
         def export() -> None:
@@ -288,7 +288,7 @@ def fake_popen(command, *args, **kwargs):
     if "archive" in command:
         command = [sys.executable, "-c", helper_script, pid_file]
     return real_popen(command, *args, **kwargs)
-responses = iter(["https://example.invalid/repo.git", "", "", "", "deadbeef"])
+responses = iter(["https://example.invalid/repo.git", "", "", "", "deadbeef", ""])
 control = operation.OperationControl(acquisition_timeout_seconds=600.0)
 def export():
     with operation.operation_scope(control):

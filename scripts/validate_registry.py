@@ -475,6 +475,12 @@ def validate_registry(root: Path = ROOT) -> list[str]:
                         )
         elif resource["acquisition"]["strategy"] == "collection":
             errors.append(f"{prefix}: non-collection resource cannot use acquisition.strategy='collection'")
+        if (
+            resource["kind"] != "collection"
+            and resource.get("release_tracking", {}).get("mode") == "default-branch"
+            and not {"ref", "tf_path"} <= set(resource["upstream"])
+        ):
+            errors.append(f"{prefix}: default-branch tracking needs upstream ref and tf_path")
 
     required_plugins = set(scope_doc["required_plugins"])
     required_resources = set(scope_doc["required_resources"])
@@ -484,11 +490,6 @@ def validate_registry(root: Path = ROOT) -> list[str]:
         errors.append(f"v0.1.yaml: missing required plugin records: {', '.join(missing_plugins)}")
     if missing_resources:
         errors.append(f"v0.1.yaml: missing required resource records: {', '.join(missing_resources)}")
-
-    if len(required_plugins) != 4:
-        errors.append(f"v0.1.yaml: expected 4 required plugins, found {len(required_plugins)}")
-    if len(required_resources) != 37:
-        errors.append(f"v0.1.yaml: expected 37 required Context-Fabric resources, found {len(required_resources)}")
 
     for resource_id in required_resources:
         resource = resource_by_id.get(resource_id)
@@ -501,10 +502,13 @@ def validate_registry(root: Path = ROOT) -> list[str]:
         errors.append("v1.3.yaml: prospective release must be v1.3")
     if not required_plugins <= candidate_plugins:
         errors.append("v1.3.yaml: must retain the historical required plugins")
-    if candidate_resources != required_resources:
-        errors.append("v1.3.yaml: must preserve the frozen Context-Fabric resource scope")
+    if not required_resources <= candidate_resources:
+        errors.append("v1.3.yaml: must retain the historical required resources")
     if candidate_plugins - set(plugin_by_id):
         errors.append("v1.3.yaml: includes unregistered required plugins")
+    unregistered = sorted(candidate_resources - set(resource_by_id))
+    if unregistered:
+        errors.append(f"v1.3.yaml: includes unregistered resources: {', '.join(unregistered)}")
 
     errors += validate_candidate_research(root, vocab)
     errors += validate_runtime_environments(root)

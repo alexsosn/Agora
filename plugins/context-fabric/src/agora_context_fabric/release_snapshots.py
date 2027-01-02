@@ -19,7 +19,7 @@ from .local_import import LocalImports
 from .operation import OperationControl, current_operation
 from .release_archive import staged_verified_tf_zip
 
-_RECEIPT = ".agora-release.json"
+RELEASE_RECEIPT = ".agora-release.json"
 _RESOURCE = re.compile(r"[a-z][a-z0-9._-]{0,63}\Z")
 _VERSION = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,99}\Z")
 _REPOSITORY = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*/[A-Za-z0-9_-][A-Za-z0-9._-]*\Z")
@@ -97,7 +97,7 @@ class ReleaseSnapshots:
             raise FileNotFoundError(
                 "pinned release snapshot is not cached; acquire the reviewed asset first"
             )
-        receipt_path = destination / _RECEIPT
+        receipt_path = destination / RELEASE_RECEIPT
         if (receipt_path.is_symlink() or not receipt_path.is_file()
                 or receipt_path.stat().st_size > _MAX_RECEIPT_BYTES):
             raise ValueError("release receipt integrity mismatch")
@@ -119,7 +119,7 @@ class ReleaseSnapshots:
         if not isinstance(manifest, dict) or not manifest:
             raise ValueError("release receipt integrity mismatch")
         files = LocalImports._files(destination, "corpus")
-        expected = set(manifest) | {_RECEIPT}
+        expected = set(manifest) | {RELEASE_RECEIPT}
         actual = {p.name for p in destination.iterdir()}
         # Native Text-Fabric compiles under .tf/; Context-Fabric also
         # materializes its own derived indexes under .cfm/ during a real load.
@@ -188,13 +188,17 @@ class ReleaseSnapshots:
         and require-fresh reinstall() must obey this same trust boundary.
         """
         path = self._verify_locked(identity, operation=operation)
+        self.complete_empty_features(path, identity["resource_id"])
+        return path
+
+    def complete_empty_features(self, path: Path, resource_id: str) -> None:
+        """Repair a verified snapshot's compiled cache, one process at a time."""
         from .cfm_compat import complete_empty_compiled_features
 
-        with self.store._repository_lock("cfm-empty-" + identity["resource_id"]):
+        with self.store._repository_lock("cfm-empty-" + resource_id):
             complete_empty_compiled_features(
-                path, min_free_bytes=self.store.min_free_bytes,
+                path, min_free_bytes=int(self.store.min_free_bytes),
             )
-        return path
 
     @staticmethod
     def _prepared(identity: dict[str, str], path: Path):
@@ -292,7 +296,7 @@ class ReleaseSnapshots:
                         "schema_version": 1, **identity, "files": manifest,
                     }
                     receipt["receipt_sha256"] = _digest(receipt)
-                    (temporary / _RECEIPT).write_text(
+                    (temporary / RELEASE_RECEIPT).write_text(
                         json.dumps(receipt, sort_keys=True), encoding="utf-8"
                     )
                     # Check again while holding the cache transition lock:

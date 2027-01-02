@@ -104,6 +104,7 @@ class StreamingGitPromptSafetyTests(unittest.TestCase):
                     "",
                     "",
                     "deadbeef",
+                    "",
                 ]
             )
             with (
