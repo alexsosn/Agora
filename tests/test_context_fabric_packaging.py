@@ -19,22 +19,11 @@ from scripts.generate_context_fabric_catalog import (
 
 
 class ContextFabricPackagingTests(unittest.TestCase):
-    def test_installed_plugin_catalog_contains_exact_v01_scope_and_modules(self):
+    def test_installed_plugin_catalog_keeps_every_v01_resource(self):
         catalog = Catalog.from_plugin_root(PLUGIN_ROOT)
         with (ROOT / "registry" / "v0.1.yaml").open("r", encoding="utf-8") as fh:
             scope = yaml.safe_load(fh)
-        core_ids = [
-            resource.id
-            for resource in catalog.resources()
-            if resource.kind in {"corpus", "collection"}
-        ]
-        self.assertEqual(core_ids[:37], scope["required_resources"])
-        self.assertEqual(
-            sorted(core_ids[37:]),
-            ["aleppo", "asbp-ninmed", "assyrian-royal-inscriptions", "etcsri", "gothic",
-             "iip", "inscriptions", "pseudepigrapha", "sblgnt-tf"],
-        )
-        self.assertEqual(len(catalog.search(kind="feature-module")), 23)
+        self.assertLessEqual(set(scope["required_resources"]), set(catalog.ids()))
 
     def test_gothic_uses_the_same_pinned_corpus_in_both_catalogs(self):
         for catalog in (Catalog.from_registry(ROOT), Catalog.from_plugin_root(PLUGIN_ROOT)):

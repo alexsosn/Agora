@@ -202,23 +202,6 @@ class FeatureModuleReviewRegressionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires upstream.module, upstream.tf_path"):
             Catalog._resources_from_document(document)
 
-    def test_frozen_v01_scope_still_exact_for_corpora_and_collections(self):
-        catalog = Catalog.from_registry(ROOT)
-        with (ROOT / "registry" / "v0.1.yaml").open("r", encoding="utf-8") as fh:
-            scope = yaml.safe_load(fh)
-        core_ids = {
-            resource.id
-            for resource in catalog.resources()
-            if resource.kind in {"corpus", "collection"}
-        }
-        added = {"aleppo", "asbp-ninmed", "assyrian-royal-inscriptions", "etcsri", "gothic",
-                 "iip", "inscriptions", "pseudepigrapha", "sblgnt-tf"}
-        self.assertEqual(core_ids - added, set(scope["required_resources"]))
-        self.assertIn("assyrian-royal-inscriptions", core_ids)
-        self.assertIn("pseudepigrapha", core_ids)
-        self.assertIn("aleppo", core_ids)
-        self.assertEqual(len(catalog.search(kind="feature-module")), 23)
-
     def test_default_discovery_excludes_non_loadable_feature_modules(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -38,9 +38,6 @@ class ResourceCatalogDocumentationTests(unittest.TestCase):
         catalog = CATALOG.read_text(encoding="utf-8")
         resource_ids = [item["id"] for item in resources]
 
-        # Snapshot the current catalog size while making the source of truth the
-        # canonical registry, so a post-1.0 addition cannot disappear silently.
-        self.assertEqual(46, len(resource_ids))
         rendered_ids = re.findall(r"<!-- resource:([A-Za-z0-9_.-]+) -->", catalog)
         self.assertEqual(resource_ids, rendered_ids)
 

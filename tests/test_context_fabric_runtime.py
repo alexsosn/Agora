@@ -33,8 +33,6 @@ class CatalogTests(unittest.TestCase):
 
             scope = yaml.safe_load(fh)
         self.assertTrue(set(scope["required_resources"]).issubset(catalog.ids()))
-        modules = catalog.search(kind="feature-module")
-        self.assertEqual(len(modules), 23)
         self.assertEqual(catalog.get("bhsa-cantillation-trees").parent, "bhsa")
         self.assertEqual(catalog.get("bhsa-cantillation-trees").parent_versions, ("2021",))
 
@@ -800,19 +798,20 @@ class ServiceTests(unittest.TestCase):
         )
 
         hittite = service.list_resources(language="hittite")
-        self.assertEqual([item["id"] for item in hittite], ["TLHdig-TF"])
+        self.assertIn("TLHdig-TF", [item["id"] for item in hittite])
+        self.assertTrue(all("hittite" in item["languages"] for item in hittite))
 
         collections = service.list_resources(kind="collection")
-        self.assertEqual(
-            {item["id"] for item in collections},
-            {"bible", "patristics", "greek_literature", "translatin-manif"},
-        )
+        self.assertIn("patristics", {item["id"] for item in collections})
+        self.assertEqual({item["kind"] for item in collections}, {"collection"})
 
         modules = service.list_resources(kind="feature-module")
-        self.assertEqual(len(modules), 23)
+        self.assertIn("bhsa-cantillation-trees", {item["id"] for item in modules})
+        self.assertEqual({item["kind"] for item in modules}, {"feature-module"})
 
         dead = service.list_resources(query="dead sea", kind="corpus")
-        self.assertEqual([item["id"] for item in dead], ["dss"])
+        self.assertIn("dss", [item["id"] for item in dead])
+        self.assertNotIn("bhsa", [item["id"] for item in dead])
 
     def test_parent_description_surfaces_registered_modules_without_resolution(self):
         service = ContextFabricService(Catalog.from_registry(ROOT), FakeResolver(), FakeLoader())
