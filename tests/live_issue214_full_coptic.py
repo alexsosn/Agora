@@ -163,7 +163,7 @@ async def verify_context_fabric(source: Path, expected_apst: int) -> None:
             await session.initialize()
 
             async def call(tool_name: str, **arguments):
-                # Full-corpus cold CFM compilation of 2.4m slots can exceed the
+                # Full-corpus cold compilation of 2.4m slots can exceed the
                 # ordinary five-minute MCP round-trip; bound the server worker
                 # more tightly than the client so timeout errors remain useful.
                 deadline = (
