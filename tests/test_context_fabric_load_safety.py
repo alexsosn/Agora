@@ -53,13 +53,19 @@ class ColdLoadPolicyContractTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 safety.compile_timeout_seconds(max_compile_minutes=value)
 
-    def test_current_cfm_marker_is_version_scoped(self):
+    def test_compiled_cache_needs_its_file_and_a_receipt_of_the_same_engine(self):
         safety = self._safety()
-        path = Path("/tmp/corpus")
-        self.assertEqual(
-            safety.cfm_marker(path, "1"),
-            path / ".cfm" / "1" / "meta.json",
-        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            compiled = path / ".cfr" / "4" / "corpus.1.cfr"
+            compiled.parent.mkdir(parents=True)
+            compiled.write_bytes(b"compiled")
+            self.assertFalse(safety.is_compiled(path, "0.6.0"))
+            safety.record_compiled(path, "0.6.0")
+            self.assertTrue(safety.is_compiled(path, "0.6.0"))
+            self.assertFalse(safety.is_compiled(path, "0.7.0"))
+            compiled.unlink()
+            self.assertFalse(safety.is_compiled(path, "0.6.0"))
 
 
 class StoreCompileLockContractTests(unittest.TestCase):

@@ -38,11 +38,10 @@ def check(api):
         raise AssertionError(f"published corpus lost version-qualified section {SECTION!r}")
     if not api.F.source_ref.v(verse):
         raise AssertionError("OCP original source_ref lost at representative verse")
-    # A CFM warm load must preserve Text-API navigation, not just loaded
-    # source feature values. The compiler's CFM reader currently misses
-    # C.sections even when the original cold load had it.
+    # A load from the compiled cache must keep Text-API navigation, not just the
+    # source feature values.
     if not hasattr(api.C, "sections"):
-        raise AssertionError("compiled CFM load lost C.sections index")
+        raise AssertionError("compiled load lost C.sections index")
     if tuple(api.T.sectionFromNode(verse)) != SECTION:
         raise AssertionError("cold/warm version-qualified section navigation differs")
     if not api.T.text(verse).strip():

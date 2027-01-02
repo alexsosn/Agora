@@ -12,7 +12,7 @@ plugins:
   runtime:
     mode: local
     type: python
-    notes: Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.9 with the Context-Fabric 0.5.8 Python engine; corpora remain external and are materialized only when selected.
+    notes: Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.2.0 with the Context-Fabric 0.6.0 engine; corpora remain external and are materialized only when selected.
     # One cold prepare/load call must be allowed to outlive the default
     # server-side guardrails (15 min acquisition + 60 min compile); a shorter
     # client tool-call timeout cancels the work and no retry can finish (#182).
@@ -42,14 +42,14 @@ plugins:
           inputs:
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python>=3.13
-            resolution: [cfabric-mcp==0.1.9, context-fabric==0.5.8, 'PyYAML>=6.0,<7']
-            environment: {kind: uv-lock, path: plugins/context-fabric/uv.lock, sha256: 31fc29da4ef33b1ed75eaac44609f45883d5c51d5fca81e4f0d5b67c3a466f16}
+            resolution: [cfabric-mcp==0.2.0, context-fabric==0.6.0, 'PyYAML>=6.0,<7']
+            environment: {kind: uv-lock, path: plugins/context-fabric/uv.lock, sha256: 5c947076fac79eff0fce87c636c7f91f600db43c1d4eb34edb1132bea583a0ad}
         - check_id: mcp-live/context-fabric-claude
           inputs: &context_live_inputs
             source: {repository: alexsosn/Agora, revision: self}
             runtime: python==3.13
-            resolution: [cfabric-mcp==0.1.9, context-fabric==0.5.8, 'PyYAML>=6.0,<7', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
-            environment: {kind: uv-lock, path: plugins/context-fabric/uv.lock, sha256: 31fc29da4ef33b1ed75eaac44609f45883d5c51d5fca81e4f0d5b67c3a466f16}
+            resolution: [cfabric-mcp==0.2.0, context-fabric==0.6.0, 'PyYAML>=6.0,<7', 'mcp>=2,<3 (smoke harness)', 'PyYAML>=6,<7 (smoke harness)']
+            environment: {kind: uv-lock, path: plugins/context-fabric/uv.lock, sha256: 5c947076fac79eff0fce87c636c7f91f600db43c1d4eb34edb1132bea583a0ad}
             harness_environment: {kind: uv-lock, path: verification/mcp-smoke/uv.lock, sha256: 02ee919d9bd8ff909f090463c563a425ab614ea77dc410eeddbd23bb7a330838}
       codex:
         status: verified
@@ -67,7 +67,7 @@ plugins:
     - id: context-fabric/cuc-text-format-discovery
       severity: advisory
       signature: generic text-format discovery omits CUC sign and usign feature representations
-      summary: cfabric-mcp 0.1.9 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
+      summary: cfabric-mcp 0.2.0 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
       upstream:
       - repository: Context-Fabric/context-fabric
     notes:

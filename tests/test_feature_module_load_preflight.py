@@ -16,6 +16,7 @@ from agora_context_fabric.catalog import Catalog, ResourceSpec
 from agora_context_fabric.load_safety import (
     compile_budget_bytes,
     compile_timeout_seconds,
+    record_compiled,
     source_tf_bytes,
 )
 from agora_context_fabric.resolver import PreparedCorpus, PreparedFeatureModule
@@ -56,9 +57,10 @@ class FeatureModuleLoadPreflightTests(unittest.TestCase):
         (overlay / "oslots.tf").write_text("@edge\n\n1\t1\n", encoding="utf-8")
         (overlay / "actor.tf").write_text("@node\n\n1\tactor\n", encoding="utf-8")
         if warm:
-            marker = overlay / ".cfm" / "test-v1" / "meta.json"
-            marker.parent.mkdir(parents=True)
-            marker.write_text("{}", encoding="utf-8")
+            compiled = overlay / ".cfr" / "4" / "corpus.1.cfr"
+            compiled.parent.mkdir(parents=True)
+            compiled.write_bytes(b"compiled")
+            record_compiled(overlay, "test-v1")
 
         module = PreparedFeatureModule(
             resource_id="bhsa-actor",
@@ -111,7 +113,7 @@ class FeatureModuleLoadPreflightTests(unittest.TestCase):
             _Resolver(prepared),
             object(),
             cold_compiler=object(),
-            cfm_version="test-v1",
+            engine_version="test-v1",
         )
         return service, overlay
 

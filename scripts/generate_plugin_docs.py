@@ -68,7 +68,7 @@ GUIDANCE: dict[str, dict[str, Any]] = {
             "Use the resource catalog and compatibility evidence for the specific resource/path."
             "\n\nFor the PTHU Greek collection, members marked "
             "`context-fabric/duplicate-structure-levels` are intentionally blocked. "
-            "A direct Context-Fabric 0.5.8 probe read the opening words of **Argonautica**, "
+            "A direct Context-Fabric probe read the opening words of **Argonautica**, "
             "but also confirmed that its duplicated `card` hierarchy is unresolved; "
             "this does not establish load or navigation behavior for the other flagged works. "
             "See [safe recovery for a blocked Greek member]"

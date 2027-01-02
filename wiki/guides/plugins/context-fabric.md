@@ -16,7 +16,7 @@ Browse the [generated scholarly resource catalog](../resources.md) for registere
 
 ## What connects or runs
 
-Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.1.9 with the Context-Fabric 0.5.8 Python engine; corpora remain external and are materialized only when selected.
+Agora bundles resource discovery and lazy acquisition around cfabric-mcp 0.2.0 with the Context-Fabric 0.6.0 engine; corpora remain external and are materialized only when selected.
 
 ## Local and remote behavior
 
@@ -93,11 +93,11 @@ The BHSA parent corpus is listed under **CC BY-NC 4.0** in Agora, while the cant
 
 A plugin-level verification result does not promote every corpus or annotation layer. Use the resource catalog and compatibility evidence for the specific resource/path.
 
-For the PTHU Greek collection, members marked `context-fabric/duplicate-structure-levels` are intentionally blocked. A direct Context-Fabric 0.5.8 probe read the opening words of **Argonautica**, but also confirmed that its duplicated `card` hierarchy is unresolved; this does not establish load or navigation behavior for the other flagged works. See [safe recovery for a blocked Greek member](../troubleshooting.md#greek-collection-member-is-blocked-by-duplicate-structure-levels), including when passage retrieval through Perseus may be suitable. Do not interpret the collection-level status as proof of each member's structural reliability.
+For the PTHU Greek collection, members marked `context-fabric/duplicate-structure-levels` are intentionally blocked. A direct Context-Fabric probe read the opening words of **Argonautica**, but also confirmed that its duplicated `card` hierarchy is unresolved; this does not establish load or navigation behavior for the other flagged works. See [safe recovery for a blocked Greek member](../troubleshooting.md#greek-collection-member-is-blocked-by-duplicate-structure-levels), including when passage retrieval through Perseus may be suitable. Do not interpret the collection-level status as proof of each member's structural reliability.
 
 Registered plugin-level advisories:
 
-- `context-fabric/cuc-text-format-discovery` — cfabric-mcp 0.1.9 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
+- `context-fabric/cuc-text-format-discovery` — cfabric-mcp 0.2.0 discovers text representations from paired fmt metadata and can report none for CUC even though its sign and usign features expose Latin and Ugaritic forms.
 
 ## Disk, memory, and network
 

@@ -151,7 +151,7 @@ class ContextFabricService(_BaseContextFabricService):
 
         path = Path(str(result["path"]))
         source_bytes = source_tf_bytes(path)
-        managed_compile = self.cold_compiler is not None and self.cfm_version is not None
+        managed_compile = self.cold_compiler is not None and self.engine_version is not None
         warm = self._is_warm(path) if managed_compile else None
         module_order = [
             str(module["id"])
@@ -168,7 +168,7 @@ class ContextFabricService(_BaseContextFabricService):
             # marker under the exact-object compile lock before compiling.
             "exact_combination_warm": warm,
             "full_compile_required": (not warm) if warm is not None else None,
-            "cfm_version": self.cfm_version,
+            "engine_version": self.engine_version,
             "source_bytes": source_bytes,
             # These are the server defaults. Explicit load_corpus overrides may
             # choose stricter per-load values without changing the host reserve.

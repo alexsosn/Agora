@@ -20,6 +20,7 @@ if str(PLUGIN_SRC) not in sys.path:
 
 from agora_context_fabric.catalog import Catalog, ResourceSpec
 from agora_context_fabric.gitstore import GitStore
+from agora_context_fabric.load_safety import is_compiled, record_compiled
 from agora_context_fabric.resolver import PreparedCorpus
 from agora_context_fabric.service import ContextFabricService
 
@@ -100,7 +101,6 @@ class ColdCompileSupervisorContractTests(unittest.TestCase):
         from agora_context_fabric.cold_compile import ColdCompileSupervisor
 
         return ColdCompileSupervisor(
-            cfm_version="1",
             poll_interval=0,
             terminate_grace_seconds=0,
             popen=popen,
@@ -139,8 +139,8 @@ class ColdCompileSupervisorContractTests(unittest.TestCase):
             root = Path(tmp)
             process = _NeverEndingProcess(
                 on_poll=lambda _count: (
-                    (root / ".cfm" / "1").mkdir(parents=True, exist_ok=True),
-                    (root / ".cfm" / "1" / "partial.bin").write_bytes(b"x" * 101),
+                    (root / ".cfr" / "4").mkdir(parents=True, exist_ok=True),
+                    (root / ".cfr" / "4" / "partial.bin").write_bytes(b"x" * 101),
                 )
             )
             supervisor = self._supervisor(
@@ -244,9 +244,9 @@ class ColdCompileSupervisorContractTests(unittest.TestCase):
     def test_success_reports_final_observations(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfm = root / ".cfm" / "1"
-            cfm.mkdir(parents=True)
-            (cfm / "payload.bin").write_bytes(b"x" * 25)
+            compiled = root / ".cfr" / "4"
+            compiled.mkdir(parents=True)
+            (compiled / "payload.bin").write_bytes(b"x" * 25)
             process = _ImmediateProcess(returncode=0)
             supervisor = self._supervisor(
                 popen=lambda *args, **kwargs: process,
@@ -310,11 +310,11 @@ class _SuccessfulColdCompiler:
         if self.block_until is not None:
             self.block_until.wait(3)
         path = Path(kwargs["path"])
-        cfm = path / ".cfm" / "1"
-        cfm.mkdir(parents=True, exist_ok=True)
-        (cfm / "payload.bin").write_bytes(b"compiled")
+        compiled = path / ".cfr" / "4"
+        compiled.mkdir(parents=True, exist_ok=True)
+        (compiled / "payload.bin").write_bytes(b"compiled")
         if self.create_marker:
-            (cfm / "meta.json").write_text("{}", encoding="utf-8")
+            (compiled / "corpus.1.cfr").write_bytes(b"compiled")
         progress = kwargs.get("progress")
         if progress is not None:
             progress(
@@ -396,15 +396,16 @@ class ServiceColdCompileRuntimeTests(unittest.TestCase):
             _Resolver(store, prepared),
             loader,
             cold_compiler=cold_compiler,
-            cfm_version="1",
+            engine_version="1",
         )
 
     def test_warm_marker_bypasses_cold_compiler_and_limits(self):
         with tempfile.TemporaryDirectory() as tmp:
             store, path, prepared = self._fixture(Path(tmp))
-            marker = path / ".cfm" / "1" / "meta.json"
+            marker = path / ".cfr" / "4" / "corpus.1.cfr"
             marker.parent.mkdir(parents=True)
-            marker.write_text("{}", encoding="utf-8")
+            marker.write_bytes(b"compiled")
+            record_compiled(path, "1")
             loader = _Loader()
             cold = _SuccessfulColdCompiler()
             service = self._service(store, prepared, loader, cold)
@@ -417,6 +418,23 @@ class ServiceColdCompileRuntimeTests(unittest.TestCase):
                 self.assertEqual(result["logical_name"], "fixture@1.0")
                 self.assertEqual(cold.calls, [])
                 self.assertEqual(len(loader.calls), 1)
+            finally:
+                service.unload("fixture@1.0")
+
+    def test_cache_of_another_engine_version_is_compiled_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store, path, prepared = self._fixture(Path(tmp))
+            old = path / ".cfr" / "3" / "corpus.1.cfr"
+            old.parent.mkdir(parents=True)
+            old.write_bytes(b"old")
+            record_compiled(path, "0")
+            cold = _SuccessfulColdCompiler()
+            service = self._service(store, prepared, _Loader(), cold)
+            service.load("fixture")
+            try:
+                self.assertEqual(len(cold.calls), 1)
+                self.assertFalse(old.exists())
+                self.assertTrue(is_compiled(path, "1"))
             finally:
                 service.unload("fixture@1.0")
 
@@ -440,32 +458,32 @@ class ServiceColdCompileRuntimeTests(unittest.TestCase):
                 self.assertEqual(call["logical_name"], "fixture@1.0")
                 self.assertEqual(call["features"], ["lemma"])
                 self.assertEqual(len(loader.calls), 1)
-                self.assertTrue((path / ".cfm" / "1" / "meta.json").is_file())
+                self.assertTrue(is_compiled(path, "1"))
                 self.assertEqual(service.cache_status()["active_loads"], [])
             finally:
                 service.unload("fixture@1.0")
             self.assertEqual(store.remove_cache_object(path)["removed_entries"], 1)
 
-    def test_zero_exit_without_marker_fails_closed_and_cleans_current_version(self):
+    def test_zero_exit_without_compiled_output_fails_closed_and_cleans_up(self):
         with tempfile.TemporaryDirectory() as tmp:
             store, path, prepared = self._fixture(Path(tmp))
             loader = _Loader()
             cold = _SuccessfulColdCompiler(create_marker=False)
             service = self._service(store, prepared, loader, cold)
-            with self.assertRaisesRegex(RuntimeError, "completion marker"):
+            with self.assertRaisesRegex(RuntimeError, "without compiled output"):
                 service.load("fixture")
             self.assertEqual(loader.calls, [])
-            self.assertFalse((path / ".cfm" / "1").exists())
+            self.assertFalse((path / ".cfr").exists())
             self.assertTrue((path / "otype.tf").is_file())
             self.assertEqual(store.remove_cache_object(path)["removed_entries"], 1)
 
-    def test_failure_cleanup_preserves_source_and_other_cfm_versions(self):
+    def test_failure_cleanup_preserves_source_and_drops_the_old_format(self):
         from agora_context_fabric.cold_compile import ColdCompileLimitError
 
         class FailingCompiler:
             def run(self, **kwargs):
                 path = Path(kwargs["path"])
-                current = path / ".cfm" / "1"
+                current = path / ".cfr" / "4"
                 current.mkdir(parents=True)
                 (current / "partial.bin").write_bytes(b"partial")
                 raise ColdCompileLimitError(
@@ -484,8 +502,8 @@ class ServiceColdCompileRuntimeTests(unittest.TestCase):
             service = self._service(store, prepared, _Loader(), FailingCompiler())
             with self.assertRaises(ColdCompileLimitError):
                 service.load("fixture")
-            self.assertFalse((path / ".cfm" / "1").exists())
-            self.assertEqual(old.read_text(encoding="utf-8"), "old")
+            self.assertFalse((path / ".cfr").exists())
+            self.assertFalse((path / ".cfm").exists())
             self.assertTrue((path / "word.tf").is_file())
             self.assertEqual(service.cache_status()["active_loads"], [])
 
@@ -627,7 +645,7 @@ class ServiceColdCompileRuntimeTests(unittest.TestCase):
             from agora_context_fabric.cold_compile import ColdCompileCancelled
 
             self.assertIsInstance(errors[0], ColdCompileCancelled)
-            self.assertFalse((path / ".cfm" / "1").exists())
+            self.assertFalse((path / ".cfr").exists())
             self.assertEqual(service.cache_status()["active_loads"], [])
             missing = service.cancel_load(load_id)
             self.assertFalse(missing["found"])
@@ -663,9 +681,10 @@ class ServiceColdCompileRuntimeTests(unittest.TestCase):
             @contextmanager
             def completes_before_lock_body(candidate, timeout=0.25):
                 with original(candidate, timeout=timeout):
-                    marker = path / ".cfm" / "1" / "meta.json"
+                    marker = path / ".cfr" / "4" / "corpus.1.cfr"
                     marker.parent.mkdir(parents=True, exist_ok=True)
-                    marker.write_text("{}", encoding="utf-8")
+                    marker.write_bytes(b"compiled")
+                    record_compiled(path, "1")
                     yield
 
             store.compile_lock = completes_before_lock_body

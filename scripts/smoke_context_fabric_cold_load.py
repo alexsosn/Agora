@@ -14,7 +14,7 @@ if str(PLUGIN_SRC) not in sys.path:
 from agora_context_fabric.catalog import Catalog, ResourceSpec
 from agora_context_fabric.cold_compile import ColdCompileSupervisor
 from agora_context_fabric.gitstore import GitStore
-from agora_context_fabric.load_safety import cfm_marker, current_cfm_version
+from agora_context_fabric.load_safety import engine_version, is_compiled
 from agora_context_fabric.resolver import PreparedCorpus
 from agora_context_fabric.service import ContextFabricService
 
@@ -101,9 +101,8 @@ def run_smoke() -> dict[str, object]:
             "1.0",
             revision,
         )
-        cfm_version = current_cfm_version()
+        version = engine_version()
         supervisor = ColdCompileSupervisor(
-            cfm_version=cfm_version,
             poll_interval=0.05,
             terminate_grace_seconds=1.0,
         )
@@ -112,7 +111,7 @@ def run_smoke() -> dict[str, object]:
             _Resolver(store, prepared),
             corpus_manager,
             cold_compiler=supervisor,
-            cfm_version=cfm_version,
+            engine_version=version,
         )
 
         result = service.load(
@@ -121,9 +120,8 @@ def run_smoke() -> dict[str, object]:
             max_compile_gb=0.25,
             max_compile_minutes=2,
         )
-        marker = cfm_marker(path, cfm_version)
-        if not marker.is_file():
-            raise RuntimeError(f"cold worker produced no completion marker: {marker}")
+        if not is_compiled(path, version):
+            raise RuntimeError(f"cold worker left no compiled cache in {path}")
         if result.get("logical_name") != "agora-cold-smoke@1.0":
             raise RuntimeError(f"unexpected logical name: {result.get('logical_name')!r}")
         if result.get("corpus") is None:
@@ -138,8 +136,7 @@ def run_smoke() -> dict[str, object]:
         return {
             "status": "ok",
             "logical_name": result["logical_name"],
-            "cfm_version": cfm_version,
-            "completion_marker": marker.name,
+            "engine_version": version,
             "unloaded": True,
         }
 

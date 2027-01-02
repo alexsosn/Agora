@@ -77,7 +77,6 @@ class TerminalObservationSafetyTests(unittest.TestCase):
     @staticmethod
     def _supervisor(*, popen, disk_usage, monotonic=None):
         return ColdCompileSupervisor(
-            cfm_version="1",
             poll_interval=0,
             terminate_grace_seconds=0,
             popen=popen,
@@ -92,9 +91,9 @@ class TerminalObservationSafetyTests(unittest.TestCase):
             process = _ImmediateProcess(0)
 
             def spawn(*_args, **_kwargs):
-                cfm = root / ".cfm" / "1"
-                cfm.mkdir(parents=True, exist_ok=True)
-                (cfm / "payload.bin").write_bytes(b"x" * 101)
+                compiled = root / ".cfr" / "4"
+                compiled.mkdir(parents=True, exist_ok=True)
+                (compiled / "payload.bin").write_bytes(b"x" * 101)
                 return process
 
             supervisor = self._supervisor(
