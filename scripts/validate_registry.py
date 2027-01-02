@@ -475,6 +475,12 @@ def validate_registry(root: Path = ROOT) -> list[str]:
                         )
         elif resource["acquisition"]["strategy"] == "collection":
             errors.append(f"{prefix}: non-collection resource cannot use acquisition.strategy='collection'")
+        if (
+            resource["kind"] != "collection"
+            and resource.get("release_tracking", {}).get("mode") == "default-branch"
+            and not {"ref", "tf_path"} <= set(resource["upstream"])
+        ):
+            errors.append(f"{prefix}: default-branch tracking needs upstream ref and tf_path")
 
     required_plugins = set(scope_doc["required_plugins"])
     required_resources = set(scope_doc["required_resources"])
@@ -500,6 +506,9 @@ def validate_registry(root: Path = ROOT) -> list[str]:
         errors.append("v1.3.yaml: must retain the historical required resources")
     if candidate_plugins - set(plugin_by_id):
         errors.append("v1.3.yaml: includes unregistered required plugins")
+    unregistered = sorted(candidate_resources - set(resource_by_id))
+    if unregistered:
+        errors.append(f"v1.3.yaml: includes unregistered resources: {', '.join(unregistered)}")
 
     errors += validate_candidate_research(root, vocab)
     errors += validate_runtime_environments(root)

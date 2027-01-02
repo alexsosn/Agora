@@ -188,13 +188,17 @@ class ReleaseSnapshots:
         and require-fresh reinstall() must obey this same trust boundary.
         """
         path = self._verify_locked(identity, operation=operation)
+        self.complete_empty_features(path, identity["resource_id"])
+        return path
+
+    def complete_empty_features(self, path: Path, resource_id: str) -> None:
+        """Repair a verified snapshot's compiled cache, one process at a time."""
         from .cfm_compat import complete_empty_compiled_features
 
-        with self.store._repository_lock("cfm-empty-" + identity["resource_id"]):
+        with self.store._repository_lock("cfm-empty-" + resource_id):
             complete_empty_compiled_features(
-                path, min_free_bytes=self.store.min_free_bytes,
+                path, min_free_bytes=int(self.store.min_free_bytes),
             )
-        return path
 
     @staticmethod
     def _prepared(identity: dict[str, str], path: Path):

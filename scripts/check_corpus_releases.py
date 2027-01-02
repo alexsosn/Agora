@@ -164,12 +164,16 @@ def _archive_update(
     if len(archive) != size or hashlib.sha256(archive).hexdigest() != digest:
         raise ReleaseDiscoveryError(f"{asset['name']} does not match its published digest")
     old = resource["acquisition"]["archive"]
+    # Some datasets state no version of their own, or an unrelated one. An entry
+    # that is named after its release stays named after its release.
+    pinned = tag_version(resource["release_tracking"]["tag"], old["release_tag"])
+    follows_release = str(old["version"]) == str(pinned)
     new = {
         "release_tag": release["tag_name"],
         "asset_name": asset["name"],
         "sha256": digest,
         "compressed_bytes": size,
-        "version": dataset_version(archive),
+        "version": str(version) if follows_release else dataset_version(archive),
     }
     return (
         ("ref", resource["upstream"]["ref"], commit),
@@ -240,10 +244,13 @@ def _branch_update(resource: dict[str, Any], api: Any, root: Path) -> Update | N
     )
     if index:
         return Update(resource["id"], base[:12], head[:12], url, version, index_revision=head)
+    # Other editions in the same folder are not newer versions of this one.
+    edition = re.match(r"(?:.*[^\d.])?", upstream["tf_path"].rpartition("/")[2]).group()
     versions = []
     for name in api.directories(upstream["repository"], folder, head):
-        if re.fullmatch(r"\d+(\.\d+)*", name):
-            versions.append((tuple(map(int, name.split("."))), name))
+        match = re.fullmatch(re.escape(edition) + r"(\d+(?:\.\d+)*)", name)
+        if match:
+            versions.append((tuple(map(int, match[1].split("."))), name))
     if not versions:
         raise ReleaseDiscoveryError(f"no dataset version under {folder}")
     path = f"{folder}/{max(versions)[1]}"

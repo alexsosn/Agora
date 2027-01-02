@@ -11,7 +11,6 @@ from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any, Mapping
 
-from . import cfm_compat
 from .catalog import Catalog, ResourceSpec
 from .cold_compile import ColdCompileCancelled
 from .load_safety import (
@@ -30,7 +29,7 @@ from .resolver import (
     dataset_version,
     member_id_from_path,
 )
-from .release_snapshots import RELEASE_RECEIPT
+from .release_snapshots import RELEASE_RECEIPT, ReleaseSnapshots
 
 
 class ContextFabricService:
@@ -690,9 +689,8 @@ class ContextFabricService:
                             if (prepared.path / RELEASE_RECEIPT).is_file():
                                 # prepare() repairs only an existing compiled cache,
                                 # so the first load needs the same repair.
-                                cfm_compat.complete_empty_compiled_features(
-                                    prepared.path,
-                                    min_free_bytes=int(self.store.min_free_bytes),
+                                ReleaseSnapshots(self.store).complete_empty_features(
+                                    prepared.path, prepared.resource_id
                                 )
                         self._update_active(active_id, phase="warm-load")
                 except TimeoutError as exc:

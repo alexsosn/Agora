@@ -111,6 +111,20 @@ class RegistryValidationTests(unittest.TestCase):
         errors = self.validate_mutation("registry/resources.yaml", mutate)
         self.assertTrue(any("unknown controlled-vocabulary value 'klingon'" in error for error in errors), errors)
 
+    def test_default_branch_tracking_without_a_dataset_path_is_rejected(self):
+        def mutate(doc):
+            resource = next(item for item in doc["resources"] if item["id"] == "aleppo")
+            del resource["upstream"]["tf_path"]
+
+        errors = self.validate_mutation("registry/resources.yaml", mutate)
+        self.assertTrue(any("aleppo" in error and "tf_path" in error for error in errors), errors)
+
+    def test_release_scope_cannot_name_an_unregistered_resource(self):
+        errors = self.validate_mutation(
+            "registry/v1.3.yaml", lambda doc: doc["required_resources"].append("no-such-corpus")
+        )
+        self.assertTrue(any("no-such-corpus" in error for error in errors), errors)
+
     def test_malformed_plugin_id_is_rejected_by_schema(self):
         def mutate(doc):
             doc["plugins"][0]["id"] = "Bad Plugin ID"

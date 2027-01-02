@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -100,6 +101,18 @@ class EmptyCFMFeature263Tests(unittest.TestCase):
         from agora_context_fabric.service import ContextFabricService
 
         events = []
+        lock = self.store._repository_lock
+
+        @contextmanager
+        def recorded_lock(key, *args, **kwargs):
+            if key.startswith("cfm-empty-"):
+                events.append("lock")
+            with lock(key, *args, **kwargs):
+                yield
+            if key.startswith("cfm-empty-"):
+                events.append("unlock")
+
+        self.store._repository_lock = recorded_lock
         compiler = SimpleNamespace(run=lambda **kwargs: (events.append("compile"), self._compiled()))
         loader = SimpleNamespace(
             load=lambda *args, **kwargs: events.append("load") or {"name": "x"}, get=lambda name: None
@@ -113,7 +126,7 @@ class EmptyCFMFeature263Tests(unittest.TestCase):
             side_effect=lambda path, **kwargs: events.append("repair"),
         ), patch.object(service, "_prepared_dict", return_value={}):
             service.load("empty-cfm-regression")
-        self.assertEqual(events, ["compile", "repair", "load"])
+        self.assertEqual(events, ["compile", "lock", "repair", "unlock", "load"])
 
     @unittest.skipUnless(HAS_CFABRIC, "requires Context-Fabric runtime; exercised in native release consumer CI")
     def test_verified_cached_reinstall_also_repairs_valid_empty_compiled_features(self):

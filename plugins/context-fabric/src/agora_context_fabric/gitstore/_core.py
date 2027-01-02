@@ -740,7 +740,6 @@ class GitStore:
                 "fetch",
                 "--quiet",
                 "--no-tags",
-                "--no-write-fetch-head",
                 "--recurse-submodules=no",
                 "--filter=blob:none",
                 "origin",
