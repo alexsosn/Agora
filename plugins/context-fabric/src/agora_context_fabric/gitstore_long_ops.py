@@ -210,9 +210,7 @@ class GitStore(_BaseGitStore):
             )
             self._ensure_free_reserve()
             export_revision = self._run("rev-parse", "FETCH_HEAD", cwd=export_repo)
-            command = ["git", "-C", str(export_repo), "archive", "--format=tar", export_revision]
-            if relative != ".":
-                command += ["--", relative]
+            command = self._prepare_archive(export_repo, export_revision, relative)
             with stderr_path.open("wb") as stderr_file:
                 process = _core_module.subprocess.Popen(
                     command,

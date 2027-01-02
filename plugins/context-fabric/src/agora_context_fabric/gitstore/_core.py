@@ -21,6 +21,8 @@ GIB = 1024**3
 DEFAULT_SNAPSHOT_SOFT_LIMIT_BYTES = 3 * GIB
 DEFAULT_MIN_FREE_BYTES = 6 * GIB
 _ABANDONED_EVICTION_GRACE_SECONDS = 300
+# Object ids travel as arguments; 500 stay well inside the Windows command limit.
+_BLOB_FETCH_BATCH = 500
 
 
 class CacheLease:
@@ -716,6 +718,38 @@ class GitStore:
             encoding="utf-8",
         )
 
+    def _prepare_archive(self, export_repo: Path, revision: str, relative: str) -> list[str]:
+        """Download one subtree's files together and return the command archiving it.
+
+        In a blob-filtered repository ``git archive <commit> -- <path>`` can fetch
+        every file of the whole commit, each over its own connection. Archive the
+        subtree itself, and request its missing files in batches beforehand.
+        """
+        command = ["git", "-C", str(export_repo), "archive", "--format=tar"]
+        treeish = revision
+        if relative != ".":
+            treeish = f"{revision}:{relative}"
+            command.append(f"--prefix={relative}/")
+        objects = self._run(
+            "rev-list", "--objects", "--missing=print", treeish, cwd=export_repo
+        )
+        missing = [line[1:] for line in objects.splitlines() if line.startswith("?")]
+        for start in range(0, len(missing), _BLOB_FETCH_BATCH):
+            self._ensure_free_reserve()
+            self._run(
+                "fetch",
+                "--quiet",
+                "--no-tags",
+                "--no-write-fetch-head",
+                "--recurse-submodules=no",
+                "--filter=blob:none",
+                "origin",
+                *missing[start : start + _BLOB_FETCH_BATCH],
+                cwd=export_repo,
+            )
+        self._ensure_free_reserve()
+        return [*command, treeish]
+
     @staticmethod
     def _raise_archive_process_error(
         process: subprocess.Popen[bytes],
@@ -781,9 +815,7 @@ class GitStore:
             )
             self._ensure_free_reserve()
             export_revision = self._run("rev-parse", "FETCH_HEAD", cwd=export_repo)
-            command = ["git", "-C", str(export_repo), "archive", "--format=tar", export_revision]
-            if relative != ".":
-                command += ["--", relative]
+            command = self._prepare_archive(export_repo, export_revision, relative)
             with stderr_path.open("wb") as stderr_file:
                 process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=stderr_file)
                 assert process.stdout is not None
