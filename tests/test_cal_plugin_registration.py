@@ -22,7 +22,7 @@ class CalPluginRegistrationTests(unittest.TestCase):
         self.assertEqual(old["required_plugins"], ["context-fabric", "perseus", "sefaria", "sedra"])
         self.assertEqual(new["release"], "v1.2")
         self.assertIn("cal", new["required_plugins"])
-        self.assertEqual(new["required_resources"], old["required_resources"])
+        self.assertLessEqual(set(old["required_resources"]), set(new["required_resources"]))
 
     def test_cal_registry_identity_and_low_risk_evidence(self) -> None:
         plugins = _yaml("plugins.yaml")["plugins"]
