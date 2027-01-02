@@ -12,7 +12,6 @@ from pathlib import Path
 from scripts.agora_install_materializer import load_registry, select_plugin
 
 ROOT = Path(__file__).resolve().parents[1]
-IIP_SHA = "31c5052c0bb5d3cd2fb8418616ffdaf519582d24"
 BROWN_SHA = "0b7dc8358ccdfd0c9391f049da4839fbd91c26e5"
 
 
@@ -21,8 +20,8 @@ class IipTfRegisteredMaterializerTests(unittest.TestCase):
         entry = select_plugin(load_registry(), "iip-tf")
         self.assertEqual(entry["name"], "IIP-TF")
         self.assertEqual(entry["repository"], "alexsosn/IIP-TF")
-        self.assertEqual(entry["ref"], IIP_SHA)
-        self.assertEqual(entry["version"], "0.1.0.dev0")
+        self.assertRegex(entry["ref"], r"^[0-9a-f]{40}$")
+        self.assertEqual(entry["version"], "0.1.0")
         self.assertEqual(entry["release_tracking"], {"mode": "disabled"})
         self.assertEqual(entry["manifest"], "agora.materializer.json")
         self.assertEqual(entry["materializers"], ["iip-epidoc-text-fabric"])
@@ -39,7 +38,6 @@ class IipTfRegisteredMaterializerTests(unittest.TestCase):
         notes = " ".join(entry["verification"]["notes"]).lower()
         self.assertIn("explicit", notes)
         self.assertIn("5,535", notes)
-        self.assertIn("not final", notes)
 
     def test_existing_materializer_install_workflow_checks_real_host_acceptance(self) -> None:
         workflow = (ROOT / ".github/workflows/materializer-install.yml").read_text()

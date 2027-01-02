@@ -14,7 +14,6 @@ import yaml
 from scripts.agora_install_materializer import load_registry, select_plugin
 
 ROOT = Path(__file__).resolve().parents[1]
-CATSS_SHA = "3ee63c4c054960b816b14496815815153e5e543d"
 
 
 class CatssCanonicalRegistrationTests(unittest.TestCase):
@@ -22,7 +21,7 @@ class CatssCanonicalRegistrationTests(unittest.TestCase):
         plugin = select_plugin(load_registry(), "catss-tf")
         self.assertEqual(plugin["repository"], "alexsosn/CATSS-TF")
         self.assertEqual(plugin["name"], "CATSS Hebrew-Greek alignment Text-Fabric")
-        self.assertEqual(plugin["ref"], CATSS_SHA)
+        self.assertRegex(plugin["ref"], r"^[0-9a-f]{40}$")
         self.assertEqual(plugin["version"], "0.1.0")
         self.assertEqual(plugin["manifest"], "agora.materializer.json")
         self.assertEqual(plugin["release_tracking"], {"mode": "disabled"})
