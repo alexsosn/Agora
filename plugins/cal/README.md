@@ -6,7 +6,9 @@ Data/service terms are **upstream-dependent**: upstream CAL and underlying editi
 
 ## First successful use
 
-Install uv/uvx, enable CAL in the Agora plugin marketplace, and allow the local `cal-mcp` server to initialize. Listing the tools, including `cal_bibliography_recent` and `cal_convert_script`, requires no CAL request. Only `cal_token_analysis_api`, `cal_kwic_api` and `cal_colloc_api` need a key: they read the user's own `CAL_API_KEY` from the server's environment. Agora's generated launchers set no environment and store no key, so without one those tools answer `api_key_required` with CAL's key-request instructions and make no CAL request; the other tools need no key. Agora has not verified keyed use.
+Install uv/uvx, enable CAL in the Agora plugin marketplace, and allow the local `cal-mcp` server to initialize. Listing the tools, including `cal_bibliography_recent` and `cal_convert_script`, requires no CAL request. Only `cal_token_analysis_api`, `cal_line_analysis_api`, `cal_kwic_api`, `cal_colloc_api`, `cal_greek_text_api` and `cal_compare_api` need a key: they read the user's own `CAL_API_KEY` from the server's environment. Agora's generated launchers set no environment and store no key, so without one those tools answer `api_key_required` with CAL's key-request instructions and make no CAL request; the other tools need no key. Agora has not verified keyed use.
+
+To compare Genesis 22:1–3 with a key, call `cal_compare_api` with `{"witness1":"540011","witness2":"51001","passages":"2201-2203"}`. CAL aligns the second text with the first. Without a key, use `cal_targum_parallel` to read a verse side by side. For concordances and collocations use `include_xrefs` to include lexicon cross-references. The old `include_variants` option is no longer accepted.
 
 For one CAL provider reachability smoke, call the published tool with one fixed lookup; perform **one CAL** logical operation, not repeated retries:
 
