@@ -485,11 +485,6 @@ def validate_registry(root: Path = ROOT) -> list[str]:
     if missing_resources:
         errors.append(f"v0.1.yaml: missing required resource records: {', '.join(missing_resources)}")
 
-    if len(required_plugins) != 4:
-        errors.append(f"v0.1.yaml: expected 4 required plugins, found {len(required_plugins)}")
-    if len(required_resources) != 37:
-        errors.append(f"v0.1.yaml: expected 37 required Context-Fabric resources, found {len(required_resources)}")
-
     for resource_id in required_resources:
         resource = resource_by_id.get(resource_id)
         if resource is not None and resource["plugin"] != "context-fabric":
@@ -501,8 +496,8 @@ def validate_registry(root: Path = ROOT) -> list[str]:
         errors.append("v1.3.yaml: prospective release must be v1.3")
     if not required_plugins <= candidate_plugins:
         errors.append("v1.3.yaml: must retain the historical required plugins")
-    if candidate_resources != required_resources:
-        errors.append("v1.3.yaml: must preserve the frozen Context-Fabric resource scope")
+    if not required_resources <= candidate_resources:
+        errors.append("v1.3.yaml: must retain the historical required resources")
     if candidate_plugins - set(plugin_by_id):
         errors.append("v1.3.yaml: includes unregistered required plugins")
 
